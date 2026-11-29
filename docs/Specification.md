@@ -144,7 +144,7 @@
 |24/11/26|0.21.2|Updated unit testing description for ParameterMetaData|
 |27/11/26|0.21.3|Updated unit testing description for ImageOperationDirectory|
 |28/11/26|0.21.4|Updated unit testing description for Node instantiation with default user_input port value|
-
+|29/11/26|0.21.5|Planned unit testing for main.py FastAPI functions|
 # 2. Premise and Aims
 Over the last 10 years, a lot of my research has been based on image analysis. I have developed my own workflows using one or a combination of FIJI, Python and C#. With the ease of high-definition microscopy at various levels, thorough, repeatable and robust image analysis is becoming more and more important – even with the advent of AI, there will always be a role for classical image analysis. However, getting into analysing your own images can have quite a high barrier to entry. This is exacerbated by some of the weaknesses in the image analysis tools mentioned above:
 1.	It’s hard to compare the output to the input, particularly when stringing together multiple steps.
@@ -1068,6 +1068,34 @@ This uses the class FrontendPortDescription, which includes:
 |:--        |:--    |:--                |
 | check input | send in input not as image_operation | TypeError: expected image_operation type|
 |test output| send in corect input | output as expected|
+
+### 8.7.4 main.py
+|Component  | Test  | Expected Outcome  | 
+|:--        |:--    |:--                |
+|get_operations|test normal function | status_code = 200 <br> response is a dictionary <br> dictionary has right length <br> dictionary contains all ImageOperations|
+|get_types| test normal function |status_code = 200 <br> response is a dictionary <br> dictionary has right length <br> dictionary contains all type policies|
+|get_new_node|present valid node|status_code = 200 <br> returned status is completed <br> node created|
+|get_new_node|present invalid node|status_code = 200 <br> returned status is failed <br> node not created|
+|get_add_connection|present valid connection|status_code = 200 <br> returned status is completed <br> connection created|
+|get_add_connection|present invalid connection|status_code = 200 <br> returned status is failed <br> connection not created|
+|get_remove|present single valid node|status_code = 200 <br> returned status is completed <br> node removed|
+|get_remove|present multiple valid nodes|status_code = 200 <br> returned status is completed <br> nodes removed|
+|get_remove|present single valid connection|status_code = 200 <br> returned status is completed <br> connection removed|
+|get_remove|present multiple valid connections|status_code = 200 <br> returned status is completed <br> connections removed|
+|get_remove|present combination of nodes and connection|status_code = 200 <br> returned status is completed <br> everything removed|
+|get_remove*|present non existent node|status_code = 200 <br> returned status is completed|
+|get_remove*|present non existent connection|status_code = 200 <br> returned status is completed|
+|get_set_params|present valid change|status_code = 200 <br> returned status is completed<br> parameter correctly changed|
+|get_set_params|present invalid change - incorrect node|status_code = 200 <br> returned status is failed|
+|get_set_params|present invalid change - incorrect port|status_code = 200 <br> returned status is failed|
+|get_set_params|present invalid change - incorrect value|status_code = 200 <br> returned status is failed|
+|get_image|present valid node and port|status_code = 200 <br> returned status is completed<br>Returns correct values<br>returns correct image|
+|get_image**|present valid invalid node|status_code = 200 <br> returned status is completed<br>Returns default values<br>returns blank image|
+|get_image**|present valid invalid port|status_code = 200 <br> returned status is completed<br>Returns default values<br>returns blank image|
+|get_image**|present valid invalid value|status_code = 200 <br> returned status is failed|
+|get_image**|present valid invalid type|status_code = 200 <br> returned status is failed|
+*Note that remove returns completed if the item is not present in the workflow dictionaries after function run - for invalid node or connection keys, it will always return completed
+**For now, behaviour here is to return a blank image for incorrect port/node (to return a blank image on window instantiation) but an error in other cases. This may change.
 # 9 Versioning
 
 Versioning and changelogs are implemented using the "keep a changelog" 1.1 format (https://keepachangelog.com/en/1.1.0/).
