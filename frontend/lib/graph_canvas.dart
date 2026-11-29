@@ -3,6 +3,7 @@ import 'package:node_program_editor/node_program_editor.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'notifiers.dart';
+import 'app_http.dart';
 
 
 
@@ -177,8 +178,8 @@ class CustomNodeEditorController extends NodeEditorController
   void onNodeAdd(NodeInstance node) async
   {
       // tells backend to create a node and awaits response
-      var response = await http.post(
-      Uri.parse('http://127.0.0.1:8000/new_node'),
+      var response = await AppHttp.client.post(
+      Uri.parse('${AppHttp.baseUrl}/new_node'),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },
@@ -194,6 +195,10 @@ class CustomNodeEditorController extends NodeEditorController
       {
         deleteNode(node.id);
       }
+    }
+    else
+    {
+      deleteNode(node.id);
     }
   }
 
@@ -242,8 +247,8 @@ class CustomNodeEditorController extends NodeEditorController
   
   void onSetParams(NodeId id, Map<String, Object?> values) async
   {
-    var response = await http.post(
-    Uri.parse('http://127.0.0.1:8000/set_params'),
+    var response = await AppHttp.client.post(
+    Uri.parse('${AppHttp.baseUrl}/set_params'),
     headers: <String, String>{
       'Content-Type': 'application/json; charset=UTF-8',
     },
@@ -518,7 +523,6 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   gridColor: null, majorGridColor: null, backgroundColor: null,
                 );
 
-
                 final nodePallete = NodePalette(
                   controller: controller,
                   mode: NodePaletteMode.drag,        // click, drag or both
@@ -532,7 +536,6 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   itemBuilder: null,                 // custom item (tap / drag still handled)
                   headerBuilder: null,               // custom category header
                   );
-                
                 
                 //Once the canvas is defined, need to add nodeMenuActions for right click context menu for nodes,
                 // to allow option to present image in either left or right canvas.
@@ -560,8 +563,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                                                           label: "View Right", 
                                                           onSelected: (controller, node) => showNode(node.id,"right"),);
                 final canvas = NodeCanvas(controller: controller, nodeMenuActions: [leftCanvasCommand, rightCanvasCommand],);
-
-                                
+          
                 final output = Row(spacing: 2, children: [
                   Expanded(child:
                     Container(decoration: BoxDecoration(
@@ -582,7 +584,6 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                     )),                  
                   ]);
                 return output;
-
                 } 
                 else {
                   return const Text('No data available');
