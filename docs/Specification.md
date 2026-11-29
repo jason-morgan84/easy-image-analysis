@@ -146,6 +146,8 @@
 |28/11/26|0.21.4|Updated unit testing description for Node instantiation with default user_input port value|
 |29/11/26|0.21.5|Planned unit testing for main.py FastAPI functions|
 |29/11/26|0.21.6|added description of FastAPI setup and functions in main.py|
+|29/11/26|0.21.7|Planned unit testing for flutter CustomNodeEditorController class|
+
 # 2. Premise and Aims
 Over the last 10 years, a lot of my research has been based on image analysis. I have developed my own workflows using one or a combination of FIJI, Python and C#. With the ease of high-definition microscopy at various levels, thorough, repeatable and robust image analysis is becoming more and more important – even with the advent of AI, there will always be a role for classical image analysis. However, getting into analysing your own images can have quite a high barrier to entry. This is exacerbated by some of the weaknesses in the image analysis tools mentioned above:
 1.	It’s hard to compare the output to the input, particularly when stringing together multiple steps.
@@ -1113,6 +1115,18 @@ It also has the following FastAPI functions to perform specific tasks:
 |get_image**|present valid invalid type|status_code = 200 <br> returned status is failed|
 *Note that remove returns completed if the item is not present in the workflow dictionaries after function run - for invalid node or connection keys, it will always return completed
 **For now, behaviour here is to return a blank image for incorrect port/node (to return a blank image on window instantiation) but an error in other cases. This may change.
+
+## 8.8 Frontend
+### 8.8.1 graph_canvas.dart
+#### 8.8.1.1 CustomNodeEditorController
+|Component  | Test  | Expected Outcome  | 
+|:--        |:--    |:--                |
+|add_nodes |add node with "completed" response|node added to graph|
+|add_nodes |add node with "failed" response|node added to graph then removed|
+|add_nodes |add node with no response|node added to graph then removed|
+|add_connections |add connection with "completed" response|connection added to graph|
+|add_connections |add connection with "failed" response|connection added to graph then removed|
+|add_connections |add connection with no response|connection added to graph then removed|
 # 9 Versioning
 
 Versioning and changelogs are implemented using the "keep a changelog" 1.1 format (https://keepachangelog.com/en/1.1.0/).
