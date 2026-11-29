@@ -1,0 +1,503 @@
+from main import app, get_workflow
+from core.frontend_operations import FrontendNodeDescription
+from fastapi.testclient import TestClient
+import pytest
+from core.workflow import WorkFlow
+from core.image_operation_directory import ImageOperationDirectory
+from core.type_policies import DataPolicy
+from core.data_checks import sample_data
+import numpy as np
+import base64
+import io
+from PIL import Image
+
+client = TestClient(app)
+
+def test_get_operations():
+    response = client.get("/operations")
+
+    logger = []
+
+    # set up image operation directory
+    image_operation_directory = ImageOperationDirectory(logger=logger)
+
+    # import ImageOperations
+    image_operation_directory.import_operations_dict()
+
+    # set up workflow
+    workflow = WorkFlow(image_operation_directory=image_operation_directory, 
+                        logger=logger)
+    
+    # check 200 status code
+    assert response.status_code == 200
+
+    # check response is dictionary
+    assert isinstance(response.json(), dict)
+
+    # check response is right length
+    assert len(response.json().keys()) == len(image_operation_directory.image_operation_list.keys())
+
+    # check each item in image_operation_list is in 
+    for item in image_operation_directory.image_operation_list.values():
+        assert item.name in response.json().keys()
+
+def test_get_types():
+    response = client.get("/types")
+  
+    # check 200 status code
+    assert response.status_code == 200
+
+    # check response is dictionary
+    assert isinstance(response.json(), dict)
+
+    # check response is right length
+    assert len(response.json().keys()) == len(DataPolicy.policies())
+
+    # check each item in DataPolicy.policies() is in 
+    for item in DataPolicy.policies():
+        assert item.name in response.json().keys()
+
+@pytest.fixture
+def test_workflow():
+    log = []
+    directory = ImageOperationDirectory(logger = log, testing = False)
+    directory.import_operations_dict()
+    test_wf = WorkFlow(logger = log, image_operation_directory = directory)
+
+    # create the following structure:
+    # node0
+    #   |
+    #   v
+    # node1 ------> node2
+    #   |             
+    #   V             
+    # node3         node4 ------> node5
+    #   |             |
+    #   V             V
+    # node6         node7
+
+    test_wf.add_node(directory["select_channel"]) # node0: node.select_channel.0
+    test_wf.add_node(directory["select_channel"]) # node1: node.select_channel.1
+    test_wf.add_node(directory["select_channel"]) # node2: node.select_channel.2
+    test_wf.add_node(directory["select_channel"]) # node3: node.select_channel.3
+    test_wf.add_node(directory["select_channel"]) # node4: node.select_channel.4
+    test_wf.add_node(directory["select_channel"]) # node5: node.select_channel.5
+    test_wf.add_node(directory["select_channel"]) # node6: node.select_channel.6
+    test_wf.add_node(directory["select_channel"]) # node7: node.select_channel.7
+
+    # connection.8
+    test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.0"].output_ports["image.output"],
+                            target_port = test_wf.nodes["node.select_channel.1"].input_ports["image.input"])
+    # connection.9
+    test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.1"].output_ports["image.output"],
+                            target_port = test_wf.nodes["node.select_channel.2"].input_ports["image.input"])
+    # connection.10
+    test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.1"].output_ports["image.output"],
+                            target_port = test_wf.nodes["node.select_channel.3"].input_ports["image.input"])
+    # connection.11
+    #test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.2"].output_ports["image.output"],
+                           # target_port = test_wf.nodes["node.select_channel.4"].input_ports["image.input"])
+    
+    test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.3"].output_ports["image.output"],
+                            target_port = test_wf.nodes["node.select_channel.6"].input_ports["image.input"])
+    
+    test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.4"].output_ports["image.output"],
+                            target_port = test_wf.nodes["node.select_channel.5"].input_ports["image.input"])
+
+    test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.4"].output_ports["image.output"],
+                            target_port = test_wf.nodes["node.select_channel.7"].input_ports["image.input"])
+
+
+    app.dependency_overrides[get_workflow] = lambda: test_wf
+    yield test_wf
+    app.dependency_overrides.clear()
+
+def test_get_new_node_valid_node(test_workflow):
+    payload = {"id": "new_node", 
+               "image_operation": "select_channel"}
+
+    response = client.post("/new_node", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # test that nodes in workflow
+    assert "new_node" in test_workflow.nodes.keys()
+
+def test_get_new_node_invalid_node(test_workflow):
+    payload = {"id": "new_node", 
+               "image_operation": "i_dont_exist"}
+
+    response = client.post("/new_node", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+    # test node not in workflow
+    assert "new_node" not in test_workflow.nodes.keys()
+
+def test_get_add_connection_valid_connection(test_workflow):
+    payload = {"id": "25", 
+               "source_node": "node.select_channel.2",
+               "source_port": "image.output",
+               "target_node": "node.select_channel.4",
+               "target_port": "image.input"}
+    
+    response = client.post("/add_connection", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # check connection has been added
+    assert "connection.25" in test_workflow.connections.keys()
+
+    # check correct downstream nodes returned
+    assert "node.select_channel.4" in data["downstream_nodes"]
+    assert "node.select_channel.5" in data["downstream_nodes"]
+    assert "node.select_channel.7" in data["downstream_nodes"]
+
+def test_get_add_connection_invalid_connection(test_workflow):
+    payload = {"id": "25", 
+               "source_node": "node.select_channel.1",
+               "source_port": "image.output",
+               "target_node": "node.select_channel.6",
+               "target_port": "image.input"}
+    
+    response = client.post("/add_connection", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+    # check connection has not been added
+    assert "connection.25" not in test_workflow.connections.keys()
+
+def test_remove_valid_node_only(test_workflow):
+    payload = {"nodes": ["node.select_channel.0"], 
+               "edges": []}
+
+    # check nodes exist
+    assert "node.select_channel.0" in test_workflow.nodes.keys()
+
+    response = client.post("/remove", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # test that nodes in workflow
+    assert "node.select_channel.0" not in test_workflow.nodes.keys()
+
+def test_remove_valid_multiple_nodes_only(test_workflow):
+    payload = {"nodes": ["node.select_channel.0", "node.select_channel.1"], 
+               "edges": []}
+
+    # check nodes exist
+    assert "node.select_channel.0" in test_workflow.nodes.keys()
+    assert "node.select_channel.1" in test_workflow.nodes.keys()
+    
+    response = client.post("/remove", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # test nodes removed
+    assert "node.select_channel.0" not in test_workflow.nodes.keys()
+    assert "node.select_channel.1" not in test_workflow.nodes.keys()
+
+def test_remove_valid_single_edge_only(test_workflow):
+    payload = {"nodes": [], 
+               "edges": ["8"]}
+
+    # check connections exist
+    assert "connection.8" in test_workflow.connections.keys()
+    
+    response = client.post("/remove", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # test connections removed
+    assert "connection.8" not in test_workflow.connections.keys()
+
+def test_remove_valid_multiple_edges_only(test_workflow):
+    payload = {"nodes": [], 
+               "edges": ["8","11"]}
+
+    # check connections exist
+    assert "connection.8" in test_workflow.connections.keys()
+    assert "connection.11" in test_workflow.connections.keys()
+    
+    response = client.post("/remove", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # test connections removed
+    assert "connection.8" not in test_workflow.connections.keys()
+    assert "connection.11" not in test_workflow.connections.keys()
+
+def test_remove_valid_node_and_edges_only(test_workflow):
+    payload = {"nodes": ["node.select_channel.3"], 
+               "edges": ["10","12"]}
+
+    # check elements exist
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "connection.10" in test_workflow.connections.keys()
+    assert "connection.12" in test_workflow.connections.keys()
+    
+    response = client.post("/remove", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # test elements removed
+    assert "node.select_channel.3" not in test_workflow.nodes.keys()
+    assert "connection.10" not in test_workflow.connections.keys()
+    assert "connection.12" not in test_workflow.connections.keys()
+
+def test_remove_invalid_node_only(test_workflow):
+    payload = {"nodes": ["i_dont_exist"], 
+               "edges": []}
+
+    # check elements don't exist
+    assert "i_dont_exist" not in test_workflow.nodes.keys()
+    
+    response = client.post("/remove", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    assert "i_dont_exist" not in test_workflow.nodes.keys()
+
+
+def test_remove_invalid_edges_only(test_workflow):
+    payload = {"nodes": [], 
+               "edges": ["555", "12"]}
+
+    # check elements exist
+    assert "connection.555" not in test_workflow.connections.keys()
+    assert "connection.12" in test_workflow.connections.keys()
+    
+    response = client.post("/remove", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # test elements removed
+    assert "connection.555" not in test_workflow.connections.keys()
+    assert "connection.12" not in test_workflow.connections.keys()
+
+def test_get_set_parameters_valid(test_workflow):
+    payload = {"node_id": "node.select_channel.3", 
+                "values": {"parameter.channel": 2}}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "parameter.channel" in test_workflow.nodes["node.select_channel.3"].input_ports.keys()
+    assert test_workflow.nodes["node.select_channel.3"].input_ports["parameter.channel"].data == 0
+
+    response = client.post("/set_params", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+    assert test_workflow.nodes["node.select_channel.3"].input_ports["parameter.channel"].data == 2
+  
+def test_get_set_parameters_invalid_node(test_workflow):
+    payload = {"node_id": "i_dont_exist", 
+                "values": {"parameter.channel": 2}}
+
+    assert "i_dont_exist" not in test_workflow.nodes.keys()
+   
+    response = client.post("/set_params", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+def test_get_set_parameters_invalid_port(test_workflow):
+    payload = {"node_id": "node.select_channel.3", 
+                "values": {"i_dont_exist": "two"}}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "i_dont_exist" not in test_workflow.nodes["node.select_channel.3"].input_ports.keys()
+    
+    response = client.post("/set_params", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+def test_get_set_parameters_invalid_value(test_workflow):
+    payload = {"node_id": "node.select_channel.3", 
+                "values": {"parameter.channel": "two"}}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "parameter.channel" in test_workflow.nodes["node.select_channel.3"].input_ports.keys()
+    assert test_workflow.nodes["node.select_channel.3"].input_ports["parameter.channel"].data == 0
+
+    response = client.post("/set_params", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+    assert test_workflow.nodes["node.select_channel.3"].input_ports["parameter.channel"].data == 0   
+
+def test_get_image(test_workflow):
+    payload = {"node": "node.select_channel.3", 
+               "port": "output",
+               "zoom": 1.0,
+               "z":0,
+               "c":0,
+               "centre_x":5,
+               "centre_y":5}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
+    test_port.data = sample_data(dtype=test_port.metadata.dtype,
+                                 shape=[1,1,512,512],
+                                 zero=False)
+
+    # check response is correct
+    response = client.post("/image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # check z_max and c_max are correct
+    assert data["z_max"] == 1
+    assert data["c_max"] == 1
+
+    # undo conversion of numpy image to base64
+    png_bytes = base64.b64decode(np.array(data["image_bytes"]))
+    buffer = io.BytesIO(png_bytes)
+    img = Image.open(buffer)
+    np_image = np.array(img)
+
+    # check output image is of the correct shape and not all 0s
+    assert np_image.shape == (512,512,3)
+    assert np_image.max() != 0
+
+def test_get_image_incorrect_port(test_workflow):
+    payload = {"node": "node.select_channel.3", 
+               "port": "i_dont_exist",
+               "zoom": 1.0,
+               "z":0,
+               "c":0,
+               "centre_x":5,
+               "centre_y":5}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "i_dont_exist" not in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+
+    # check response is correct
+    response = client.post("/image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # check z_max and c_max are correct
+    assert data["z_max"] == 1
+    assert data["c_max"] == 1
+
+    # undo conversion of numpy image to base64
+    png_bytes = base64.b64decode(np.array(data["image_bytes"]))
+    buffer = io.BytesIO(png_bytes)
+    img = Image.open(buffer)
+    np_image = np.array(img)
+
+    # check output image is of the correct shape and all 0s (for default image returned on error)
+    assert np_image.shape == (512,512,3)
+    assert np_image.max() == 0
+
+def test_get_image_incorrect_node(test_workflow):
+    payload = {"node": "i_dont_exist", 
+               "port": "i_dont_exist",
+               "zoom": 1.0,
+               "z":0,
+               "c":0,
+               "centre_x":5,
+               "centre_y":5}
+
+    assert "i_dont_exist" not in test_workflow.nodes.keys()
+
+    # check response is correct
+    response = client.post("/image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # check z_max and c_max are correct
+    assert data["z_max"] == 1
+    assert data["c_max"] == 1
+
+    # undo conversion of numpy image to base64
+    png_bytes = base64.b64decode(np.array(data["image_bytes"]))
+    buffer = io.BytesIO(png_bytes)
+    img = Image.open(buffer)
+    np_image = np.array(img)
+
+    # check output image is of the correct shape and all 0s (for default image returned on error)
+    assert np_image.shape == (512,512,3)
+    assert np_image.max() == 0
+
+def test_get_image_incorrect_value(test_workflow):
+    payload = {"node": "node.select_channel.3", 
+               "port": "output",
+               "zoom": 1.0,
+               "z":15, # incorrect value
+               "c":0,
+               "centre_x":5,
+               "centre_y":5}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
+    test_port.data = sample_data(dtype=test_port.metadata.dtype,
+                                 shape=[1,1,512,512],
+                                 zero=False)
+
+    # check response is correct
+    response = client.post("/image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+def test_get_image_incorrect_type(test_workflow):
+    payload = {"node": "node.select_channel.3", 
+               "port": "output",
+               "zoom": 1.0,
+               "z":"zero", # incorrect type
+               "c":0,
+               "centre_x":5,
+               "centre_y":5}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
+    test_port.data = sample_data(dtype=test_port.metadata.dtype,
+                                 shape=[1,1,512,512],
+                                 zero=False)
+
+    # check response is correct
+    response = client.post("/image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
