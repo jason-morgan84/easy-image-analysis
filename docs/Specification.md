@@ -145,6 +145,7 @@
 |27/11/26|0.21.3|Updated unit testing description for ImageOperationDirectory|
 |28/11/26|0.21.4|Updated unit testing description for Node instantiation with default user_input port value|
 |29/11/26|0.21.5|Planned unit testing for main.py FastAPI functions|
+|29/11/26|0.21.6|added description of FastAPI setup and functions in main.py|
 # 2. Premise and Aims
 Over the last 10 years, a lot of my research has been based on image analysis. I have developed my own workflows using one or a combination of FIJI, Python and C#. With the ease of high-definition microscopy at various levels, thorough, repeatable and robust image analysis is becoming more and more important – even with the advent of AI, there will always be a role for classical image analysis. However, getting into analysing your own images can have quite a high barrier to entry. This is exacerbated by some of the weaknesses in the image analysis tools mentioned above:
 1.	It’s hard to compare the output to the input, particularly when stringing together multiple steps.
@@ -650,8 +651,24 @@ This uses the class FrontendPortDescription, which includes:
 * user_input_method: for parameters. the defined user input method
 * user_input_options: for parameters, any options associated with user input methoduser_input_options
 
+# 5.4 FastAPI setup and functions in main.py
+
+Data will be transferred between the API and frontend using FastAPI in python and http in flutter.
+
+main.py does the following on startup:
+* creates the main class variables (ImageOperationDictionary, WorkFlow and log) and performs preliminary setup.
+* creates lists dictionary of all available ImageOperations (in dictionary of FrontendNodeDescription class) and all possible types (in dictionary of FrontendTypeDescription) and presents to front end for setup (using app.get("/operations") and app.get("/types"))
+
+It also has the following FastAPI functions to perform specific tasks:
+* get_new_node: on creation of a new node by the user, uses *workflow.add_node* to add a node with provided id to API workflow. Returns status as "completed" if new node is in workflow.nodes dictionary or "failed" if it isn't, along with list of downstream nodes affected by creation (in all predictable circumstances, this will be no nodes).
+* get_add_connection: on creation of a new connection by the user, uses *workflow.add_connection* to add a connection using id provided to API by frontend. Returns status as "completed" if new node is in workflow.nodes dictionary or "failed" if it isn't. If sucessful, also provides list of affected downstream nodes.
+* get_remove: on removal of node(s) or connection(s) by user, receives a list of all node and connection ids to be removed. Uses *workflow.remove*. **Note: this considers a success if all nodes and connections are not found in the relevant dictionaries, not that they were previously present and are now removed**. Returns status as "completed" if successful and "failed" if not.
+* get_set_params: on editing node UI parameter(s) by user, uses *workflow.edit_node* to change value(s). Returns "completed" if all provided node parameters are changed to their given values, along with list of affected downstream nodes, "failed" if not.
+* get_image: On request by frontend, uses *create_image* to convert output of a specific node and port to a RGB image, then converts that to a png and 64 bit string byte stream. When sucesfful, returns "completed", no. channels (c_max) and no. Z slices (z_max). **NOTE ON BEHAVIOUR**: Currently, to return a blank image on UI setup (when no port or node is provided), if get_image can't find the given node or port, it will return a "completed" alongside a blank (black) image and c_max = z_max = 1. If it's provided with incorrect data (an out of range z value for example) it will return "failed".
+
 # 6 System Frontend and UI
 
+## 6.2 Planned UI layout
 ![UI diagram](/docs/UI.svg)
  
 1.	Input* image view
