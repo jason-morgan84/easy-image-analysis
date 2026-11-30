@@ -12,6 +12,32 @@ void main() {
   late List<http.Request> recordedRequests;
   late Future<http.Response> Function(http.Request) mockHandler;
 
+  final mockRegistry = NodeRegistry(definitions: 
+  [
+    NodeDefinition(
+      type: "test_load_image", 
+      title: "Test Load Image",
+      ports: [
+        PortSpec.output("image",label: "image", type:PortType("8bit_image"))
+      ],
+      params:[
+        ParamSpec("path", TextParam())
+      ]),
+      NodeDefinition(
+        type: "select_channel", 
+        title: "select_channel",
+        ports: [
+          PortSpec.input("input_image", type:PortType("8bit_image")),
+          PortSpec.output("output_image", type:PortType("8bit_image"))
+        ],
+        params:[
+          ParamSpec("channel", IntParam())
+        ]
+        )
+    ]
+  );
+
+
   setUp(() {
     recordedRequests = [];
     mockHandler = (request) async => http.Response('{}', 200);
@@ -46,30 +72,7 @@ void main() {
         return http.Response('Not Found', 404);
       };
       // create mock controller with two possible nodes, test_load_image and select_channel
-      final mockRegistry = NodeRegistry(definitions: 
-      [
-        NodeDefinition(
-          type: "test_load_image", 
-          title: "Test Load Image",
-          ports: [
-            PortSpec.output("image",label: "image", type:PortType("8bit_image"))
-          ],
-          params:[
-            ParamSpec("path", TextParam())
-          ]),
-          NodeDefinition(
-            type: "select_channel", 
-            title: "select_channel",
-            ports: [
-              PortSpec.input("input_image", type:PortType("8bit_image")),
-              PortSpec.output("output_image", type:PortType("8bit_image"))
-            ],
-            params:[
-              ParamSpec("channel", IntParam())
-            ]
-            )
-        ]
-      );
+
       final mockController = CustomNodeEditorController(registry: mockRegistry);
 
       // create two new nodes with overridden addNode
@@ -84,19 +87,327 @@ void main() {
 
       expect(recordedRequests.length, 2);
       final firstPayload = json.decode(recordedRequests[0].body);
+      final secondPayload = json.decode(recordedRequests[1].body);
+
       expect(firstPayload["image_operation"], "test_load_image");
       expect(firstPayload["id"], "node.test_load_image.0");
+
+      expect(secondPayload["image_operation"], "select_channel");
+      expect(secondPayload["id"], "node.select_channel.1");
 
 
       expect(mockController.graph.nodeCount, 2);
 
         
     });
-    test('removes node when API rejects', () async { print("Hello"); });
-    test('removes node when API doesnt return 200', () async { print("Hello"); });
+    test('removes node when API rejects', () async 
+    { 
+            // set up mock http API returns
+      mockHandler = (request) async {
+        if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "failed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      final firstNode = mockController.addNode("test_load_image", position: Offset(0, 0));
+      final secondNode = mockController.addNode("select_channel", position: Offset(0, 0));
+      expect(mockController.graph.nodeCount, 2);
+      await pumpEventQueue();
+
+      // check addNode override id working as expected
+      expect(firstNode.id.value, "node.test_load_image.0");
+      expect(secondNode.id.value, "node.select_channel.1");
+      expect(mockController.identifier, 2);
+
+      expect(recordedRequests.length, 2);
+      final firstPayload = json.decode(recordedRequests[0].body);
+      final secondPayload = json.decode(recordedRequests[1].body);
+
+      expect(firstPayload["image_operation"], "test_load_image");
+      expect(firstPayload["id"], "node.test_load_image.0");
+
+      expect(secondPayload["image_operation"], "select_channel");
+      expect(secondPayload["id"], "node.select_channel.1");
+
+
+      expect(mockController.graph.nodeCount, 0); 
+    });
+    test('removes node when API doesnt return 200', () async 
+    {
+           
+            // set up mock http API returns
+      mockHandler = (request) async {
+        if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            400,
+          );
+        }
+        return http.Response('Not Found', 404);
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      final firstNode = mockController.addNode("test_load_image", position: Offset(0, 0));
+      final secondNode = mockController.addNode("select_channel", position: Offset(0, 0));
+      expect(mockController.graph.nodeCount, 2);
+      await pumpEventQueue();
+
+      // check addNode override id working as expected
+      expect(firstNode.id.value, "node.test_load_image.0");
+      expect(secondNode.id.value, "node.select_channel.1");
+      expect(mockController.identifier, 2);
+
+      // get requests sent to http
+      expect(recordedRequests.length, 2);
+      final firstPayload = json.decode(recordedRequests[0].body);
+      final secondPayload = json.decode(recordedRequests[1].body);
+
+      // check requests are as expected
+      expect(firstPayload["image_operation"], "test_load_image");
+      expect(firstPayload["id"], "node.test_load_image.0");
+
+      expect(secondPayload["image_operation"], "select_channel");
+      expect(secondPayload["id"], "node.select_channel.1");
+
+
+      expect(mockController.graph.nodeCount, 0); 
+
+    });
   });
-  testWidgets('Your test here', (tester) async {
-    // Any call from CustomNodeEditorController, graph_canvas.dart, 
-    // or your ImageCanvas automatically hits your MockClient!
+  group('addConnections', () {
+    
+    test('keeps connection when API confirms', () async 
+    {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0));
+      mockController.addNode("select_channel", position: Offset(0, 0));
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 2);
+
+      // create connection between the two nodes
+      final connection = mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+      expect(mockController.graph.edgeCount, 1);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[2].body);
+
+      // check requests are as expected
+      expect(firstPayload["id"], connection!.id.value);
+      expect(firstPayload["source_node"], "node.test_load_image.0");
+      expect(firstPayload["source_port"], "image");
+      expect(firstPayload["target_node"], "node.select_channel.1");
+      expect(firstPayload["target_port"], "input_image");
+
+      // check edgeCount still 1 after queue completed (not been deleted after)
+      expect(mockController.graph.edgeCount, 1);
+
+    });
+    test('deletes connection when API fails', () async 
+    {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "failed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0));
+      mockController.addNode("select_channel", position: Offset(0, 0));
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 2);
+
+      // create connection between the two nodes
+      final connection = mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+      expect(mockController.graph.edgeCount, 1);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[2].body);
+
+      // check requests are as expected
+      expect(firstPayload["id"], connection!.id.value);
+      expect(firstPayload["source_node"], "node.test_load_image.0");
+      expect(firstPayload["source_port"], "image");
+      expect(firstPayload["target_node"], "node.select_channel.1");
+      expect(firstPayload["target_port"], "input_image");
+
+      // check edgeCount still 1 after queue completed (not been deleted after)
+      expect(mockController.graph.edgeCount, 0);
+      expect(mockController.graph.nodeCount, 2);
+
+    });
+
+    test('deletes connection when connection fails', () async 
+    {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "failed"
+            }),
+            400,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0));
+      mockController.addNode("select_channel", position: Offset(0, 0));
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 2);
+
+      // create connection between the two nodes
+      final connection = mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+      expect(mockController.graph.edgeCount, 1);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[2].body);
+
+      // check requests are as expected
+      expect(firstPayload["id"], connection!.id.value);
+      expect(firstPayload["source_node"], "node.test_load_image.0");
+      expect(firstPayload["source_port"], "image");
+      expect(firstPayload["target_node"], "node.select_channel.1");
+      expect(firstPayload["target_port"], "input_image");
+
+      // check edgeCount still 1 after queue completed (not been deleted after)
+      expect(mockController.graph.edgeCount, 0);
+      expect(mockController.graph.nodeCount, 2);
+
+    });
   });
+
+  group('setParams', () {
+    test('edits node parameter when API succeeds', () async 
+    {
+        mockHandler = (request) async {
+        if (request.url.path == '/set_params') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create new node with overridden addNode
+      mockController.addNode("select_channel", position: Offset(0, 0));
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 1);
+
+      
+    });
+  });
+
 }

@@ -224,8 +224,8 @@ class CustomNodeEditorController extends NodeEditorController
   
   void onConnectionAdd(Edge connection) async
   {
-      var response = await http.post(
-      Uri.parse('http://127.0.0.1:8000/add_connection'),
+      var response = await AppHttp.client.post(
+      Uri.parse('${AppHttp.baseUrl}/add_connection'),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },
@@ -247,8 +247,8 @@ class CustomNodeEditorController extends NodeEditorController
   
   void onSetParams(NodeId id, Map<String, Object?> values) async
   {
-    var response = await AppHttp.client.post(
-    Uri.parse('${AppHttp.baseUrl}/set_params'),
+      var response = await AppHttp.client.post(
+      Uri.parse('${AppHttp.baseUrl}/set_params'),
     headers: <String, String>{
       'Content-Type': 'application/json; charset=UTF-8',
     },
