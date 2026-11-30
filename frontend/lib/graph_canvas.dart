@@ -205,8 +205,8 @@ class CustomNodeEditorController extends NodeEditorController
   void onRemove(Iterable<NodeId> nodes, Iterable<EdgeId> edges) async
   {
       // tells backend to create a node and awaits response
-      var response = await http.post(
-      Uri.parse('http://127.0.0.1:8000/remove'),
+      var response = await AppHttp.client.post(
+      Uri.parse('${AppHttp.baseUrl}remove'),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },

@@ -201,7 +201,6 @@ void main() {
       mockHandler = (request) async {
         if (request.url.path == '/add_connection') 
         {
-          final body = json.decode(request.body);
           return http.Response(
             json.encode({
               "status": "completed"
@@ -473,8 +472,7 @@ void main() {
 
 
     });
-
-        test('does not edit node parameter when connection fails', () async 
+    test('does not edit node parameter when connection fails', () async 
     {
       mockHandler = (request) async {
         if (request.url.path == '/set_params') 
@@ -577,5 +575,99 @@ void main() {
 
     });
   });
+  group('remove',(){
+    test('remove single node', () async
+    {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
 
+    });
+    test('remove multiple nodes', () async
+    {
+
+    });
+    test('remove single edge', () async
+    {
+
+    });
+    test('remove multiple edges', () async
+    {
+
+    });
+    test('remove node and edge combinations', () async
+    {
+
+    });
+    test('return removed single node on API failure', () async
+    {
+
+    });
+    test('return removed multiple nodes on API failure', () async
+    {
+
+    });
+    test('return removed single edge on API failure', () async
+    {
+
+    });
+    test('return removed multiple edges on API failure', () async
+    {
+
+    });
+    test('return removed egde and node combination on API failure', () async
+    {
+
+    });
+    test('return removed single node on connection failure', () async
+    {
+
+    });
+    test('return removed multiple nodes on connection failure', () async
+    {
+
+    });
+    test('return removed single edge on connection failure', () async
+    {
+
+    });
+    test('return removed multiple edges on connection failure', () async
+    {
+
+    });
+    test('return removed egde and node combination on connection failure', () async
+    {
+
+    });
+  });
 }
