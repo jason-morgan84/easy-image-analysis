@@ -110,7 +110,7 @@ class NodeDescription{
               parameter.name: parameter,
       }
       : {};
-    // checks if node has multiple output ports - if so, adds parameter "primary_output" to 
+    // checks if node has multiple output ports - if so, adds parameter "primary_output_ui_only" to 
     // allow user to define the output they want presented to image views 
     List<String> outputPort = [];
     for (var port in ports.values)
@@ -122,7 +122,7 @@ class NodeDescription{
     }
     if (outputPort.length > 1)
     {
-      parameters["primary_output"] = (ParameterDescription.fromDict({'id': "primary_output", 'name': "Primary Output", 'user_input_method': "dropdown", 'user_input_options':{'values':outputPort}, 'ui_only': true}));
+      parameters["primary_output_ui_only"] = (ParameterDescription.fromDict({'id': "primary_output_ui_only", 'name': "Primary Output", 'user_input_method': "dropdown", 'user_input_options':{'values':outputPort}, 'ui_only': true}));
     }
 
   }
@@ -254,6 +254,8 @@ class CustomNodeEditorController extends NodeEditorController
     },
     body: json.encode({"node_id": id.value, "values": values}),
   );
+  if (response.statusCode == 200)
+  {
   var responseDecode = json.decode(response.body);
   if (responseDecode["status"] == "failed")
   {
@@ -271,6 +273,11 @@ class CustomNodeEditorController extends NodeEditorController
         rightCanvas.updateImageSelection(rightCanvas.NodeID!, rightCanvas.PortID!, leftCanvas.Z!);
       }
     }
+  }
+  else
+  {
+    undo();
+  }
 
   }
   
@@ -358,11 +365,10 @@ class CustomNodeEditorController extends NodeEditorController
   void setParams(NodeId id, Map<String, Object?> values) 
   {
     super.setParams(id, values);
-    final String nodeName = id.value.split(".")[1];
     Map<String, Object?> backendParameters = {};
     for (var parameter in values.keys)
     {
-      if (nodeDefinitionsList[nodeName]?.parameters[parameter]?.uiOnly == false)
+      if (parameter != "primary_output_ui_only")
       {
         backendParameters[parameter] = values[parameter];
       }
@@ -545,9 +551,9 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                 {
                   final Map<String,ImageStateController> imageControllerMap = {'left': leftCanvas, 'right': rightCanvas}; 
                   late String portId;
-                  if (controller.graph.node(node)!.params.containsKey("primary_output"))
+                  if (controller.graph.node(node)!.params.containsKey("primary_output_ui_only"))
                   {
-                    portId = controller.graph.node(node)!.params["primary_output"].toString();
+                    portId = controller.graph.node(node)!.params["primary_output_ui_only"].toString();
                   }
                   else
                   {
