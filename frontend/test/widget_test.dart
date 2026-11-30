@@ -1,12 +1,11 @@
 import 'package:frontend/graph_canvas.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frontend/main.dart';
 import 'package:frontend/app_http.dart';
 import 'package:http/testing.dart';
 import 'package:node_program_editor/node_program_editor.dart';
 import 'dart:convert';
+import 'package:frontend/notifiers.dart';
 
 void main() {
   late List<http.Request> recordedRequests;
@@ -31,7 +30,7 @@ void main() {
           PortSpec.output("output_image", type:PortType("8bit_image"))
         ],
         params:[
-          ParamSpec("channel", IntParam())
+          ParamSpec("channel", IntParam(),defaultValue: 0)
         ]
         )
     ]
@@ -374,12 +373,13 @@ void main() {
   group('setParams', () {
     test('edits node parameter when API succeeds', () async 
     {
-        mockHandler = (request) async {
+      mockHandler = (request) async {
         if (request.url.path == '/set_params') 
         {
           return http.Response(
             json.encode({
-              "status": "completed"
+              "status": "completed",
+              "downstream_nodes": ["node.select_channel.0"]
             }),
             200,
           );
@@ -396,7 +396,6 @@ void main() {
           );
         }
         return http.Response('Not Found', 404);
-        
       };
       // create mock controller with two possible nodes, test_load_image and select_channel
       final mockController = CustomNodeEditorController(registry: mockRegistry);
@@ -406,7 +405,176 @@ void main() {
       await pumpEventQueue();
       expect(mockController.graph.nodeCount, 1);
 
-      
+      // check parameter has default value 0
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],0);
+
+      // set parameter value to 2
+      mockController.setParams(NodeId("node.select_channel.0"), {"channel":2}); 
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],2);
+      await pumpEventQueue();
+
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[1].body);
+      expect(firstPayload["node_id"], "node.select_channel.0");
+      expect(firstPayload["values"], {"channel": 2});
+
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],2);
+
+
+    });
+    test('does not edit node parameter when API fails', () async 
+    {
+      mockHandler = (request) async {
+        if (request.url.path == '/set_params') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "failed",
+              "downstream_nodes": ["node.select_channel.0"]
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create new node with overridden addNode
+      mockController.addNode("select_channel", position: Offset(0, 0));
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 1);
+
+      // check parameter has default value 0
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],0);
+
+      // set parameter value to 2
+      mockController.setParams(NodeId("node.select_channel.0"), {"channel":2}); 
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],2);
+      await pumpEventQueue();
+
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[1].body);
+      expect(firstPayload["node_id"], "node.select_channel.0");
+      expect(firstPayload["values"], {"channel": 2});
+
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],0);
+
+
+    });
+
+        test('does not edit node parameter when connection fails', () async 
+    {
+      mockHandler = (request) async {
+        if (request.url.path == '/set_params') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "downstream_nodes": ["node.select_channel.0"]
+            }),
+            400,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create new node with overridden addNode
+      mockController.addNode("select_channel", position: Offset(0, 0));
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 1);
+
+      // check parameter has default value 0
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],0);
+
+      // set parameter value to 2
+      mockController.setParams(NodeId("node.select_channel.0"), {"channel":2}); 
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],2);
+      await pumpEventQueue();
+
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[1].body);
+      expect(firstPayload["node_id"], "node.select_channel.0");
+      expect(firstPayload["values"], {"channel": 2});
+
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],0);
+
+
+    });
+    test('check onSetParams updates image listener', () async 
+    {
+      int notifyCount = 0;
+      leftCanvas.addListener(() {
+        notifyCount++;
+      });
+
+
+      mockHandler = (request) async {
+        if (request.url.path == '/set_params') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "downstream_nodes": ["node.select_channel.0"]
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create new node with overridden addNode
+      mockController.addNode("select_channel", position: Offset(0, 0));
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 1);
+
+      // updates image selection to be created node
+      leftCanvas.updateImageSelection("node.select_channel.0", "channel", 0);
+      expect(notifyCount, 1);
+
+      // set parameter value to 2
+      mockController.setParams(NodeId("node.select_channel.0"), {"channel":2}); 
+      await pumpEventQueue();
+
+      expect(notifyCount, 2);
+
     });
   });
 
