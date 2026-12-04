@@ -148,6 +148,7 @@
 |29/11/26|0.21.6|added description of FastAPI setup and functions in main.py|
 |29/11/26|0.21.7|Planned unit testing for flutter CustomNodeEditorController class addNode and connect functions|
 |30/11/26|0.21.8|Planned unit testing for flutter CustomNodeEditorController class setParams and remove functions|
+|04/12/26|0.21.9|Planned unit testing for flutter CustomNodeEditorController class undo and redo functions|
 
 # 2. Premise and Aims
 Over the last 10 years, a lot of my research has been based on image analysis. I have developed my own workflows using one or a combination of FIJI, Python and C#. With the ease of high-definition microscopy at various levels, thorough, repeatable and robust image analysis is becoming more and more important – even with the advent of AI, there will always be a role for classical image analysis. However, getting into analysing your own images can have quite a high barrier to entry. This is exacerbated by some of the weaknesses in the image analysis tools mentioned above:
@@ -1146,6 +1147,19 @@ It also has the following FastAPI functions to perform specific tasks:
 |remove |remove single edge with no proper response|edge removed then returned|
 |remove |remove multiple edges with no proper response|edges removed then returned|
 |remove |remove combination of nodes and edges with no proper response|elements removed then returned|
+|undo/redo|undo/redo addNode|Node removed then returned|
+|undo/redo|undo/redo addNode on API failure|Node returned on undo and removed on redo|
+|undo/redo|undo/redo addNode on connection failure|Node returned on undo and removed on redo|
+|undo/redo|undo/redo addConnection|Connection removed then returned|
+|undo/redo|undo/redo addNode on API failure|Connection returned on undo and removed on redo|
+|undo/redo|undo/redo addNode on connection failure|Connection returned on undo and removed on redo|
+|undo/redo|undo/redo setParams|Parameter changed undone then redone|
+|undo/redo|undo/redo addNode on API failure|Parameter changed not done|
+|undo/redo|undo/redo addNode on connection failure|Parameter changed not done|
+|undo/redo|undo/redo remove|Items returned then removed|
+|undo/redo|undo/redo addNode on API failure|Items removed on undo and returned on redo|
+|undo/redo|undo/redo addNode on connection failure|Items removed on undo and returned on redo|
+
 # 9 Versioning
 
 Versioning and changelogs are implemented using the "keep a changelog" 1.1 format (https://keepachangelog.com/en/1.1.0/).
