@@ -619,18 +619,7 @@ void main() {
       mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
       await pumpEventQueue();
       expect(mockController.graph.nodeCount, 1);
-      /*
-      // create connection between the three nodes
-      mockController.connect(
-        PortRef(NodeId("node.test_load_image.0"), "image"),
-        PortRef(NodeId("node.select_channel.1"), "input_image"));
 
-      mockController.connect(
-        PortRef(NodeId("node.select_channel.1"), "output_image"),
-        PortRef(NodeId("node.select_channel.2"), "input_image"));
-      await pumpEventQueue();
-      expect(mockController.graph.edgeCount, 2);
-      */
       mockController.remove(nodes: [NodeId("node.test_load_image.0")]);
       await pumpEventQueue();
       
@@ -773,7 +762,7 @@ void main() {
     });
     test('remove multiple edges', () async
     {
-                  mockHandler = (request) async {
+      mockHandler = (request) async {
         if (request.url.path == '/add_connection') 
         {
           return http.Response(
@@ -846,46 +835,752 @@ void main() {
     });
     test('remove node and edge combinations', () async
     {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
 
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.1
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.2
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 3);
+      
+      // create connection between the three nodes
+      mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+      
+      mockController.connect(
+        PortRef(NodeId("node.select_channel.1"), "output_image"),
+        PortRef(NodeId("node.select_channel.2"), "input_image"));
+        
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 2);
+      final firstEdgeToRemove = mockController.graph.edges.first;
+      final secondEdgeToRemove = mockController.graph.edges.last;
+      mockController.remove(
+        edges: [firstEdgeToRemove.id,secondEdgeToRemove.id],
+        nodes: [NodeId("node.test_load_image.0"), NodeId("node.select_channel.1")]);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[5].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], [NodeId("node.test_load_image.0").value, NodeId("node.select_channel.1").value]);
+      expect(firstPayload["edges"], [firstEdgeToRemove.id.value, secondEdgeToRemove.id.value]);
+
+      // check edgecount reduced to 0
+      expect(mockController.graph.edgeCount, 0);
+      expect(mockController.graph.nodeCount, 1);
     });
     test('return removed single node on API failure', () async
     {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "failed"
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 1);
+
+      mockController.remove(nodes: [NodeId("node.test_load_image.0")]);
+      expect(mockController.graph.nodeCount, 0);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[1].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], ["node.test_load_image.0"]);
+      expect(firstPayload["edges"], []);
+
+      // check nodecount reduced to 0
+      expect(mockController.graph.nodeCount, 1);
 
     });
     test('return removed multiple nodes on API failure', () async
     {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "failed"
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.1
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 2);
+
+      mockController.remove(nodes: [NodeId("node.test_load_image.0"), NodeId("node.select_channel.1")]);
+      expect(mockController.graph.nodeCount, 0);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[2].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], ["node.test_load_image.0", "node.select_channel.1"]);
+      expect(firstPayload["edges"], []);
+
+      // check nodecount reduced to 0
+      expect(mockController.graph.nodeCount, 2);
 
     });
     test('return removed single edge on API failure', () async
     {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "failed"
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.1
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 2);
+      
+      // create connection between the three nodes
+      mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 1);
+      final edgeToRemove = mockController.graph.edges.first;
+      mockController.remove(edges: [edgeToRemove.id]);
+      expect(mockController.graph.edgeCount, 0);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[3].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], []);
+      expect(firstPayload["edges"], [edgeToRemove.id.value]);
+
+      // check edgecount reduced to 0
+      expect(mockController.graph.edgeCount, 1);
 
     });
     test('return removed multiple edges on API failure', () async
     {
+        mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "failed"
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
 
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.1
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.2
+      await pumpEventQueue();
+      
+      // create connection between the three nodes
+      mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+      
+      mockController.connect(
+        PortRef(NodeId("node.select_channel.1"), "output_image"),
+        PortRef(NodeId("node.select_channel.2"), "input_image"));
+        
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 2);
+      final firstEdgeToRemove = mockController.graph.edges.first;
+      final secondEdgeToRemove = mockController.graph.edges.last;
+      mockController.remove(edges: [firstEdgeToRemove.id,secondEdgeToRemove.id]);
+      expect(mockController.graph.edgeCount, 0);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[5].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], []);
+      expect(firstPayload["edges"], [firstEdgeToRemove.id.value, secondEdgeToRemove.id.value]);
+
+      // check edgecount reduced to 0
+      expect(mockController.graph.edgeCount, 2);
     });
     test('return removed egde and node combination on API failure', () async
     {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "failed"
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.1
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.2
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 3);
+      
+      // create connection between the three nodes
+      mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+      
+      mockController.connect(
+        PortRef(NodeId("node.select_channel.1"), "output_image"),
+        PortRef(NodeId("node.select_channel.2"), "input_image"));
+        
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 2);
+      final firstEdgeToRemove = mockController.graph.edges.first;
+      final secondEdgeToRemove = mockController.graph.edges.last;
+      mockController.remove(
+        edges: [firstEdgeToRemove.id,secondEdgeToRemove.id],
+        nodes: [NodeId("node.test_load_image.0"), NodeId("node.select_channel.1")]);
+      expect(mockController.graph.edgeCount, 0);
+      expect(mockController.graph.nodeCount, 1);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[5].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], [NodeId("node.test_load_image.0").value, NodeId("node.select_channel.1").value]);
+      expect(firstPayload["edges"], [firstEdgeToRemove.id.value, secondEdgeToRemove.id.value]);
+
+      // check edgecount reduced to 0
+      expect(mockController.graph.edgeCount, 2);
+      expect(mockController.graph.nodeCount, 3);
 
     });
     test('return removed single node on connection failure', () async
-    {
+      {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            400,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 1);
+
+      mockController.remove(nodes: [NodeId("node.test_load_image.0")]);
+      expect(mockController.graph.nodeCount, 0);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[1].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], ["node.test_load_image.0"]);
+      expect(firstPayload["edges"], []);
+
+      // check nodecount reduced to 0
+      expect(mockController.graph.nodeCount, 1);
 
     });
+
     test('return removed multiple nodes on connection failure', () async
     {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            400,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.1
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 2);
+
+      mockController.remove(nodes: [NodeId("node.test_load_image.0"), NodeId("node.select_channel.1")]);
+      expect(mockController.graph.nodeCount, 0);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[2].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], ["node.test_load_image.0", "node.select_channel.1"]);
+      expect(firstPayload["edges"], []);
+
+      // check nodecount reduced to 0
+      expect(mockController.graph.nodeCount, 2);
 
     });
     test('return removed single edge on connection failure', () async
     {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            400,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.1
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 2);
+      
+      // create connection between the three nodes
+      mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 1);
+      final edgeToRemove = mockController.graph.edges.first;
+      mockController.remove(edges: [edgeToRemove.id]);
+      expect(mockController.graph.edgeCount, 0);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[3].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], []);
+      expect(firstPayload["edges"], [edgeToRemove.id.value]);
+
+      // check edgecount reduced to 0
+      expect(mockController.graph.edgeCount, 1);
 
     });
     test('return removed multiple edges on connection failure', () async
     {
+        mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            400,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
 
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.1
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.2
+      await pumpEventQueue();
+      
+      // create connection between the three nodes
+      mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+      
+      mockController.connect(
+        PortRef(NodeId("node.select_channel.1"), "output_image"),
+        PortRef(NodeId("node.select_channel.2"), "input_image"));
+        
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 2);
+      final firstEdgeToRemove = mockController.graph.edges.first;
+      final secondEdgeToRemove = mockController.graph.edges.last;
+      mockController.remove(edges: [firstEdgeToRemove.id,secondEdgeToRemove.id]);
+      expect(mockController.graph.edgeCount, 0);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[5].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], []);
+      expect(firstPayload["edges"], [firstEdgeToRemove.id.value, secondEdgeToRemove.id.value]);
+
+      // check edgecount reduced to 0
+      expect(mockController.graph.edgeCount, 2);
     });
     test('return removed egde and node combination on connection failure', () async
     {
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            400,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.1
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.2
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 3);
+      
+      // create connection between the three nodes
+      mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+      
+      mockController.connect(
+        PortRef(NodeId("node.select_channel.1"), "output_image"),
+        PortRef(NodeId("node.select_channel.2"), "input_image"));
+        
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 2);
+      final firstEdgeToRemove = mockController.graph.edges.first;
+      final secondEdgeToRemove = mockController.graph.edges.last;
+      mockController.remove(
+        edges: [firstEdgeToRemove.id,secondEdgeToRemove.id],
+        nodes: [NodeId("node.test_load_image.0"), NodeId("node.select_channel.1")]);
+      expect(mockController.graph.edgeCount, 0);
+      expect(mockController.graph.nodeCount, 1);
+      await pumpEventQueue();
+      
+      // get request to http
+      final firstPayload = json.decode(recordedRequests[5].body);
+
+      // check requests are as expected
+      expect(firstPayload["nodes"], [NodeId("node.test_load_image.0").value, NodeId("node.select_channel.1").value]);
+      expect(firstPayload["edges"], [firstEdgeToRemove.id.value, secondEdgeToRemove.id.value]);
+
+      // check edgecount reduced to 0
+      expect(mockController.graph.edgeCount, 2);
+      expect(mockController.graph.nodeCount, 3);
 
     });
   });
