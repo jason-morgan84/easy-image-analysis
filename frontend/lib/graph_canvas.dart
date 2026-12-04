@@ -206,7 +206,7 @@ class CustomNodeEditorController extends NodeEditorController
   {
       // tells backend to create a node and awaits response
       var response = await AppHttp.client.post(
-      Uri.parse('${AppHttp.baseUrl}remove'),
+      Uri.parse('${AppHttp.baseUrl}/remove'),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },
