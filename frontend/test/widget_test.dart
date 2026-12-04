@@ -368,7 +368,6 @@ void main() {
 
     });
   });
-
   group('setParams', () {
     test('edits node parameter when API succeeds', () async 
     {
@@ -1581,6 +1580,44 @@ void main() {
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 2);
       expect(mockController.graph.nodeCount, 3);
+
+    });
+  });
+  group('undo/redo', () {
+    test('undo/redo addNode', () async{
+
+    });
+    test('undo/redo addNode on API failure', () async{
+
+    });
+    test('undo/redo addNode on connection failure', () async{
+
+    });
+    test('undo/redo addConenctions', () async{
+
+    });
+    test('undo/redo addConenctions on API failure', () async{
+
+    });
+    test('undo/redo addConenctions on connection failure', () async{
+
+    });
+    test('undo/redo setParams', () async{
+
+    });
+    test('undo/redo setParams on API failure', () async{
+
+    });
+    test('undo/redo setParams on connection failure', () async{
+
+    });
+    test('undo/redo remove', () async{
+
+    });
+    test('undo/redo remove on API failure', () async{
+
+    });
+    test('undo/redo remove on connection failure', () async{
 
     });
   });
