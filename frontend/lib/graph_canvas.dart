@@ -213,11 +213,18 @@ class CustomNodeEditorController extends NodeEditorController
       body: json.encode({"nodes": nodes.toList(), "edges": edges.toList()}),
     );
     var responseDecode = json.decode(response.body);
-    if (responseDecode["status"] == "failed")
+    if (response.statusCode == 200)
     {
-      // if removal wasn't sucessful on backend, undo removal on frontend
-      undo();
+      if (responseDecode["status"] == "failed")
+      {
+        // if removal wasn't sucessful on backend, undo removal on frontend
+        undo();
 
+      }
+    }
+    else
+    {
+      undo();
     }
 
   }
