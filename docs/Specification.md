@@ -1147,18 +1147,11 @@ It also has the following FastAPI functions to perform specific tasks:
 |remove |remove single edge with no proper response|edge removed then returned|
 |remove |remove multiple edges with no proper response|edges removed then returned|
 |remove |remove combination of nodes and edges with no proper response|elements removed then returned|
-|undo/redo|undo/redo addNode|Node removed then returned|
-|undo/redo|undo/redo addNode on API failure|Node returned on undo and removed on redo|
-|undo/redo|undo/redo addNode on connection failure|Node returned on undo and removed on redo|
-|undo/redo|undo/redo addConnection|Connection removed then returned|
-|undo/redo|undo/redo addNode on API failure|Connection returned on undo and removed on redo|
-|undo/redo|undo/redo addNode on connection failure|Connection returned on undo and removed on redo|
-|undo/redo|undo/redo setParams|Parameter changed undone then redone|
-|undo/redo|undo/redo addNode on API failure|Parameter changed not done|
-|undo/redo|undo/redo addNode on connection failure|Parameter changed not done|
-|undo/redo|undo/redo remove|Items returned then removed|
-|undo/redo|undo/redo addNode on API failure|Items removed on undo and returned on redo|
-|undo/redo|undo/redo addNode on connection failure|Items removed on undo and returned on redo|
+|undo/redo*|undo/redo addNode|Node removed then returned|
+|undo/redo*|undo/redo addConnection|Connection removed then returned|
+|undo/redo*|undo/redo setParams|Parameter changed undone then redone|
+|undo/redo*|undo/redo remove|Items returned then removed|
+*undo/redo uses existing onNodeNode, onConnectionAdd, onSetParams and onRemove functions. These have been already been tested for proper behaviour on failure of API/connection so are not tested again here.
 
 # 9 Versioning
 

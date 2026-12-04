@@ -1585,40 +1585,78 @@ void main() {
   });
   group('undo/redo', () {
     test('undo/redo addNode', () async{
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
 
-    });
-    test('undo/redo addNode on API failure', () async{
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 1);
 
-    });
-    test('undo/redo addNode on connection failure', () async{
+      // check undo removes node
+      mockController.undo();
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 0);
+
+      // check redo adds node back
+      mockController.redo();
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 1);
+
+      // get request to http
+      final undoPayload = json.decode(recordedRequests[1].body);
+      final redoPayload = json.decode(recordedRequests[2].body);
+
+      // check requests are as expected
+      expect(undoPayload["nodes"], ["node.test_load_image.0"]);
+      expect(redoPayload["id"], "node.test_load_image.0");
 
     });
     test('undo/redo addConenctions', () async{
 
     });
-    test('undo/redo addConenctions on API failure', () async{
 
-    });
-    test('undo/redo addConenctions on connection failure', () async{
-
-    });
     test('undo/redo setParams', () async{
 
     });
-    test('undo/redo setParams on API failure', () async{
 
-    });
-    test('undo/redo setParams on connection failure', () async{
-
-    });
     test('undo/redo remove', () async{
 
     });
-    test('undo/redo remove on API failure', () async{
 
-    });
-    test('undo/redo remove on connection failure', () async{
-
-    });
   });
 }
