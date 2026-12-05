@@ -1648,13 +1648,230 @@ void main() {
     });
     test('undo/redo addConenctions', () async{
 
-    });
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+            
+      // create mock controller with two possible nodes, test_load_image and select_channel
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
 
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0));
+      mockController.addNode("select_channel", position: Offset(0, 0));
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 2);
+
+      // create connection between the two nodes
+      final connection = mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 1);
+      final edgeId = connection!.id;
+
+      // check undo removes connection
+      mockController.undo();
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 2);
+      expect(mockController.graph.edgeCount, 0);
+      
+      // check redo adds connection back
+      mockController.redo();
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 2);
+      expect(mockController.graph.edgeCount, 1);
+
+      // get request to http
+      final undoPayload = json.decode(recordedRequests[3].body);
+      final redoPayload = json.decode(recordedRequests[4].body);
+
+      // check requests are as expected
+      expect(undoPayload["edges"], [edgeId]);
+      expect(redoPayload["id"], edgeId);
+
+
+
+    });
     test('undo/redo setParams', () async{
+      mockHandler = (request) async {
+        if (request.url.path == '/set_params') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "downstream_nodes": ["node.select_channel.0"]
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create new node with overridden addNode
+      mockController.addNode("select_channel", position: Offset(0, 0));
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 1);
+
+      // check parameter has default value 0
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],0);
+
+      // set parameter value to 2
+      mockController.setParams(NodeId("node.select_channel.0"), {"channel":2}); 
+      await pumpEventQueue();
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],2);
+
+      // check undo reverts parameter value to 0
+      mockController.undo();
+      await pumpEventQueue();
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],0);
+
+      // check redo sets parameter value back to 2
+      mockController.redo();
+      await pumpEventQueue();
+      expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],2);
+
+      // get request to http
+      final undoPayload = json.decode(recordedRequests[2].body);
+      final redoPayload = json.decode(recordedRequests[3].body);
+      expect(undoPayload["node_id"], "node.select_channel.0");
+      expect(undoPayload["values"], {"channel": 0});
+      expect(redoPayload["node_id"], "node.select_channel.0");
+      expect(redoPayload["values"], {"channel": 2});
 
     });
-
     test('undo/redo remove', () async{
+      mockHandler = (request) async {
+        if (request.url.path == '/add_connection') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+            }),
+            200,
+          );
+        }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed"
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+        
+      };
+      
+      // create mock controller with three possible nodes, test_load_image and 2 select_channels
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      mockController.addNode("test_load_image", position: Offset(0, 0)); // node.test_load_image.0
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.1
+      mockController.addNode("select_channel", position: Offset(0, 0)); // node.select_channel.2
+      await pumpEventQueue();
+      expect(mockController.graph.nodeCount, 3);
+      
+      // create connection between the three nodes
+      final firstConnection = mockController.connect(
+        PortRef(NodeId("node.test_load_image.0"), "image"),
+        PortRef(NodeId("node.select_channel.1"), "input_image"));
+      
+      final secondConnection = mockController.connect(
+        PortRef(NodeId("node.select_channel.1"), "output_image"),
+        PortRef(NodeId("node.select_channel.2"), "input_image"));
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 2);
+
+      mockController.remove(
+        edges: [firstConnection!.id,secondConnection!.id],
+        nodes: [NodeId("node.test_load_image.0"), NodeId("node.select_channel.1")]);
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 0);
+      expect(mockController.graph.nodeCount, 1);
+
+      // check undo restores nodes and edges
+      mockController.undo();
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 2);
+      expect(mockController.graph.nodeCount, 3);
+
+      // check redo restores nodes and edges
+      mockController.redo();
+      await pumpEventQueue();
+      expect(mockController.graph.edgeCount, 0);
+      expect(mockController.graph.nodeCount, 1);
+      
+      // get request to http
+      final undoPayloadAddNode1 = json.decode(recordedRequests[6].body);
+      final undoPayloadAddNode2 = json.decode(recordedRequests[7].body);
+      final undoPayloadAddConnection1 = json.decode(recordedRequests[8].body);
+      final undoPayloadAddConnection2 = json.decode(recordedRequests[9].body);
+
+      final redoPayload = json.decode(recordedRequests[10].body);
+
+      // check requests are as expected
+      expect(undoPayloadAddNode1["id"], "node.test_load_image.0");
+      expect(undoPayloadAddNode2["id"], "node.select_channel.1");
+      expect(undoPayloadAddConnection1["id"], firstConnection.id);
+      expect(undoPayloadAddConnection2["id"], secondConnection.id);
+      expect(redoPayload["nodes"], [NodeId("node.test_load_image.0").value, NodeId("node.select_channel.1").value]);
+      expect(redoPayload["edges"], [firstConnection.id, secondConnection.id]);
 
     });
 
