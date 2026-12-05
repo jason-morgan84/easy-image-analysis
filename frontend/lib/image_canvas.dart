@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 import 'package:frontend/notifiers.dart';
-import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'dart:convert';
+import 'app_http.dart';
 
 class ImageData {
   late int zMax;
@@ -17,8 +17,8 @@ class ImageData {
 }
 
 Future <ImageData> getImageData(String nodeID, String portID, int z, int c, int centreX, int centreY, double zoom) async {
-    final response = await http.post(
-    Uri.parse('http://127.0.0.1:8000/image'),
+      var response = await AppHttp.client.post(
+      Uri.parse('${AppHttp.baseUrl}/image'),
     headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },
@@ -31,12 +31,22 @@ Future <ImageData> getImageData(String nodeID, String portID, int z, int c, int 
       "centre_y": centreY, 
       "zoom": zoom}),
     );
-    if (response.statusCode == 200) {
-      final decodedNodeDescription = (jsonDecode(response.body) as Map<String, dynamic>);
-      final receivedImageData = ImageData.fromDict(decodedNodeDescription);
-      return receivedImageData;
-  } else {
-    throw Exception('Failed to load ImageOperationListItem');
+    if (response.statusCode == 200) 
+    {
+      var responseDecode = json.decode(response.body) as Map<String, dynamic>;
+      if (responseDecode["status"] == "completed" )
+      {
+        final receivedImageData = ImageData.fromDict(responseDecode);
+        return receivedImageData;
+      }
+      else
+      {
+        throw Exception('Failed to load image data');
+      }
+    }
+    else 
+    {
+      throw Exception('Failed to load image data');
     }
 }
 
