@@ -90,7 +90,15 @@ class NodeDescription{
   String alerts = "";
   late Map<String, PortDescription> ports;
   late Map<String, ParameterDescription> parameters;
-
+  NodeDescription.setup({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.docs,
+    required this.alerts,
+    required this.ports,
+    required this.parameters,
+  });
   NodeDescription.fromDict(Map<String, dynamic> json) {
     id = (json['id'] as String?) ?? "";
     name = (json['name'] as String?) ?? "";
@@ -461,9 +469,6 @@ class CustomNodeEditorController extends NodeEditorController
 
   }
 }
-
-
-
 
 class WorkflowCanvas extends StatefulWidget {
   const WorkflowCanvas({super.key});
