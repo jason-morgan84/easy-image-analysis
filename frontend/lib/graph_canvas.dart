@@ -471,7 +471,11 @@ class CustomNodeEditorController extends NodeEditorController
 }
 
 class WorkflowCanvas extends StatefulWidget {
-  const WorkflowCanvas({super.key});
+  final Future<List<dynamic>>? initDataFuture;
+  const WorkflowCanvas({
+    super.key,
+    this.initDataFuture,
+    });
   @override
     State<WorkflowCanvas> createState() => _WorkflowCanvasState();
 }
@@ -482,7 +486,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
   void initState() {
     super.initState();
     // Fires both network calls simultaneously in isolation
-    _initDataFuture = Future.wait([getNodeDefinitionsList(), getTypeList()]);
+    _initDataFuture = widget.initDataFuture ?? Future.wait([getNodeDefinitionsList(), getTypeList()]);
   }
 
   @override
