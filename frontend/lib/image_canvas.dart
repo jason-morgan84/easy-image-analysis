@@ -52,7 +52,12 @@ Future <ImageData> getImageData(String nodeID, String portID, int z, int c, int 
 
 class ImageCanvas extends StatefulWidget {
   final ImageStateController imageController;
-  const ImageCanvas({super.key, required this.imageController});
+  final Future<ImageData>? imageFuture;
+  const ImageCanvas({
+    super.key, 
+    required this.imageController, 
+    this.imageFuture
+  });
   @override
     State<ImageCanvas> createState() => _ImageCanvasState();
 }
@@ -68,12 +73,12 @@ class _ImageCanvasState extends State<ImageCanvas> {
   @override
   void initState() {
     super.initState();
-    _imageFuture = getImageData(widget.imageController.NodeID ?? "", widget.imageController.PortID ?? "", _z, _c, _centre_x, _centre_y, _zoom);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.NodeID ?? "", widget.imageController.PortID ?? "", _z, _c, _centre_x, _centre_y, _zoom);
   }
   @override
   void didUpdateWidget(covariant ImageCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _imageFuture = getImageData(widget.imageController.NodeID ?? "", widget.imageController.PortID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, _zoom);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.NodeID ?? "", widget.imageController.PortID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, _zoom);
     }
 
   double _currentSliderValue = 1;
