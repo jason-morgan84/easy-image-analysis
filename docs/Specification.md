@@ -149,7 +149,7 @@
 |29/11/26|0.21.7|Planned unit testing for flutter CustomNodeEditorController class addNode and connect functions|
 |30/11/26|0.21.8|Planned unit testing for flutter CustomNodeEditorController class setParams and remove functions|
 |04/12/26|0.21.9|Planned unit testing for flutter CustomNodeEditorController class undo and redo functions|
-
+|05/12/26|0.21.10|Planned unit testing for flutter image_canvas.dart|
 # 2. Premise and Aims
 Over the last 10 years, a lot of my research has been based on image analysis. I have developed my own workflows using one or a combination of FIJI, Python and C#. With the ease of high-definition microscopy at various levels, thorough, repeatable and robust image analysis is becoming more and more important – even with the advent of AI, there will always be a role for classical image analysis. However, getting into analysing your own images can have quite a high barrier to entry. This is exacerbated by some of the weaknesses in the image analysis tools mentioned above:
 1.	It’s hard to compare the output to the input, particularly when stringing together multiple steps.
@@ -1153,6 +1153,25 @@ It also has the following FastAPI functions to perform specific tasks:
 |undo/redo*|undo/redo remove|Items returned then removed|
 *undo/redo uses existing onNodeNode, onConnectionAdd, onSetParams and onRemove functions. These have been already been tested for proper behaviour on failure of API/connection so are not tested again here.
 
+#### 8.8.1.2 WorkflowCanvas class
+|Component  | Test  |
+|:--        |:--    |
+|WorkflowCanvas | NodeCanvas and NodePalette render as expected|
+|WorkflowCanvas | Using context menu to send a node output to a ImageStateController notifier works as expected|
+
+### 8.8.2 image_canvas.dart
+|Component  | Test  | Expected Outcome  | 
+|:--        |:--    |:--                |
+|getImageData|Call getImageData with succesful response from API| returns expected data|
+|getImageData|Call getImageData with failed response from API| returns error|
+|getImageData|Call getImageData with failed connection| returns error|
+
+### 8.8.2.2 ImageCanvas Widget
+|Component  | Test  |
+|:--        |:--    |
+|ImageCanvas|Widget is not shown until image data returned|
+|ImageCanvas|Widget is shown once image data returned|
+|ImageCanvas|Widget reacts as expected to changing Z-slice through slider|
 # 9 Versioning
 
 Versioning and changelogs are implemented using the "keep a changelog" 1.1 format (https://keepachangelog.com/en/1.1.0/).
