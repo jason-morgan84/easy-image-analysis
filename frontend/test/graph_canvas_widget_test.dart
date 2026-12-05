@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:frontend/app_http.dart';
 import 'package:frontend/graph_canvas.dart';
+import 'package:frontend/notifiers.dart';
 import 'package:node_program_editor/node_program_editor.dart';
 
 // Import WorkflowCanvas, leftCanvas, rightCanvas, AppHttp, and your node/type models
@@ -79,6 +80,56 @@ void main() {
   });
   testWidgets('showNode updates leftCanvas when View Left is clicked in node menu',
       (WidgetTester tester) async {
+
+    // set up fake node definition
+    final mockNodeDefs = {
+      'select_channel': NodeDescription.setup(
+        id: 'select_channel',
+        name: 'Select channel',
+        category: 'Selection',
+        docs: '',
+        alerts: '',
+        ports: {},
+        parameters: {},
+      ),
+    };
+
+    // set up canvas and palette with mock nodes
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WorkflowCanvas(
+          initDataFuture: Future.value([mockNodeDefs, <dynamic>[]]), // Replace <dynamic> with your PortType model class
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // drag "Select channel" node from NodePalette to NodeCanvas
+    final paletteItem = find.descendant(
+      of: find.byType(NodePalette),
+      matching: find.text('Select channel'),
+    );
+    await tester.drag(paletteItem, const Offset(-400, 0));
+    await tester.pumpAndSettle();
+
+    // right-click the node on NodeCanvas to open its context menu
+    final canvasNode = find.descendant(
+      of: find.byType(NodeCanvas),
+      matching: find.text('Select channel'),
+    );
+    expect(canvasNode, findsOneWidget);
+    await tester.tap(canvasNode, buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+
+    // click "View Left" to trigger showNode(node.id, "left")
+    expect(find.text('View Left'), findsOneWidget);
+    await tester.tap(find.text('View Left'));
+    await tester.pumpAndSettle();
+
+    // check that leftCanvas updated
+    expect(leftCanvas.NodeID, 'node.select_channel.0');
+    expect(leftCanvas.PortID, 'output');
+    expect(leftCanvas.Z, 0);
   });
 
 }
