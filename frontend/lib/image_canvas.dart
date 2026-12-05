@@ -4,6 +4,27 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'dart:convert';
 
+
+
+/*
+LOCK IMAGE LOGIC:
+* Each canvas has its own "Lock Image" button.
+* When pressed, the button calls onLockImage().
+    * Button is a visible toggle
+* This communicates with the API, giving it the identifier of that canvas (left or right) and the current node/port.
+* The API then saves the entire output image (all channels, all z-slinces) to a dictionary (with key the canvas identifier)
+* On changing anything to do with that node (z-slice, channels, zoom, pan) the API checks if the canvas is locked.
+* If the canvas is locked (defined by dictionary key matching current canvas identifier being present), 
+  it uses the saved image to generate a new image for the frontend.
+* Once the canvas is unlocked, the key for that canvas is removed from the dictionary.
+
+TODO:
+* Create "Lock Image" button.
+* update getImageData() to carry canvas identifier.
+* create onLockImage() function
+* create API response to onLockImage()
+* Update API get_image() function to check for locked canvas
+*/
 class ImageData {
   late int zMax;
   late int cMax;
