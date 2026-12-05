@@ -1,0 +1,238 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:frontend/app_http.dart';
+import 'package:frontend/image_canvas.dart';
+import 'package:frontend/notifiers.dart';
+
+void main() {
+  late Future<http.Response> Function(http.Request) mockHandler;
+  late List<http.Request> recordedRequests;
+  const String valid1x1PngBase64 ='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==';
+
+  setUp(() {
+    // Auto-confirm /new_node so dragging a node from NodePalette keeps it on the canvas
+    recordedRequests = [];
+    mockHandler = (request) async => http.Response('{}', 200);
+    AppHttp.client = MockClient((request) async {
+      recordedRequests.add(request);
+      return mockHandler(request);
+    });
+  });
+
+  tearDown(() {
+    AppHttp.client = http.Client();
+  });
+
+  testWidgets('ImageCanvas loads z-stack image data and renders the image',
+      (WidgetTester tester) async 
+  {
+    mockHandler = (request) async {
+        if (request.url.path == '/image') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "z_max": 5,
+              "c_max": 3,
+              "image_bytes": valid1x1PngBase64,
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+      };
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    // Use a Completer for _initDataFuture
+    final completer = Completer<ImageData>();
+
+await tester.pumpWidget(
+  MaterialApp(
+    home: Scaffold(
+      body: ListenableBuilder(
+        listenable: leftCanvas,
+        builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+      ),
+    ),
+  ),
+);
+
+    // check loading text shows while waiting and no other widgets
+    expect(find.byType(Text), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+    expect(find.byType(Slider), findsNothing);
+
+
+    completer.complete(ImageData.fromDict({
+      "z_max": 5, 
+      "c_max": 3, 
+      "image_bytes": valid1x1PngBase64}));
+    
+    await tester.pumpAndSettle();
+
+    // check  NodeCanvas & NodePalette are present and the loading indicator are not
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.byType(Slider), findsOneWidget);
+
+  });
+    testWidgets('ImageCanvas loads single z-slice image data and renders the image',
+      (WidgetTester tester) async 
+  {
+      mockHandler = (request) async {
+        if (request.url.path == '/image') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "z_max": 1,
+              "c_max": 3,
+              "image_bytes": valid1x1PngBase64,
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+      };
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    // Use a Completer for _initDataFuture
+    final completer = Completer<ImageData>();
+
+await tester.pumpWidget(
+  MaterialApp(
+    home: Scaffold(
+      body: ListenableBuilder(
+        listenable: leftCanvas,
+        builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+      ),
+    ),
+  ),
+);
+
+    // check loading text shows while waiting and no other widgets
+    expect(find.byType(Text), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+    expect(find.byType(Slider), findsNothing);
+
+
+    completer.complete(ImageData.fromDict({
+      "z_max": 1, 
+      "c_max": 3, 
+      "image_bytes": valid1x1PngBase64}));
+    
+    await tester.pumpAndSettle();
+
+    // check  NodeCanvas & NodePalette are present and the loading indicator are not
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.byType(Slider), findsNothing);
+
+  });
+  testWidgets('ImageCanvas updates when imageController is updated externally',
+    (WidgetTester tester) async 
+  {
+    mockHandler = (request) async {
+    if (request.url.path == '/image') 
+    {
+      return http.Response(
+        json.encode({
+          "status": "completed",
+          "z_max": 4,
+          "c_max": 3,
+          "image_bytes": valid1x1PngBase64,
+        }),
+        200,
+      );
+    }
+    return http.Response('Not Found', 404);
+  };
+  tester.view.physicalSize = const Size(1920, 1080);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: ListenableBuilder(
+          listenable: leftCanvas,
+          builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  leftCanvas.updateImageSelection("test_node", "test_port", 2);  
+  await tester.pumpAndSettle();
+
+  final payload = json.decode(recordedRequests[1].body);
+  expect(payload["node"],"test_node");
+  expect(payload["port"],"test_port");
+  expect(payload["z"],2);
+
+
+  // check  NodeCanvas & NodePalette are present and the loading indicator are not
+  expect(find.byType(Image), findsOneWidget);
+  expect(find.byType(Slider), findsOneWidget);
+
+  });
+  testWidgets('ImageCanvas updates when z-stack slider is updated',
+    (WidgetTester tester) async 
+  {
+    mockHandler = (request) async {
+    if (request.url.path == '/image') 
+    {
+      return http.Response(
+        json.encode({
+          "status": "completed",
+          "z_max": 5,
+          "c_max": 3,
+          "image_bytes": valid1x1PngBase64,
+        }),
+        200,
+      );
+    }
+    return http.Response('Not Found', 404);
+  };
+  tester.view.physicalSize = const Size(1920, 1080);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: ListenableBuilder(
+          listenable: leftCanvas,
+          builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  // set current z value to 0
+  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  await tester.pumpAndSettle();
+
+  // check the slider is there
+  final sliderFinder = find.byType(Slider);
+  expect(sliderFinder, findsOneWidget);
+
+  // tap the slider (will be in the middle, so z should equal 2 (centre of 0,1,2,3,4))
+  await tester.tap(sliderFinder);
+  await tester.pumpAndSettle();
+
+  final payload = json.decode(recordedRequests[2].body);
+  expect(payload["node"],"test_node");
+  expect(payload["port"],"test_port");
+  expect(payload["z"],2);
+
+  });
+}
