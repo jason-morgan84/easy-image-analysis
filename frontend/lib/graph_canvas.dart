@@ -402,11 +402,15 @@ class CustomNodeEditorController extends NodeEditorController
           onConnectionAdd(connection);
         }
       }
-      else if (c is AddElementsCommand){
+      else if (c is AddElementsCommand)
+      {
         final nodeIDs = [for (final node in c.nodes) node.id];
         final edgeIDs = [for (final edge in c.edges) edge.id];
         onRemove(nodeIDs, edgeIDs);
-
+      }
+      else if (c is SetParamsCommand)
+      {
+        onSetParams(c.id, c.before);
       }
     }
   }
@@ -433,7 +437,10 @@ class CustomNodeEditorController extends NodeEditorController
         final nodeIDs = [for (final node in c.nodes) node.id];
         final edgeIDs = [for (final edge in c.edges) edge.id];
         onRemove(nodeIDs, edgeIDs);
-        
+      }
+      else if (c is SetParamsCommand)
+      {
+        onSetParams(c.id, c.after);
       }
     }
   }
