@@ -104,6 +104,12 @@ class _ImageCanvasState extends State<ImageCanvas> {
               return Center(child: Stack(
                 children: [
                   Image.memory(snapshot.data!.imageBytes, width: 512, height: 512, gaplessPlayback: true,),
+                  IconButton(
+                    onPressed: (){}, 
+                    style: ButtonStyle(
+                      backgroundColor:WidgetStateProperty.all(Colors.grey.shade100), 
+                      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))), 
+                    icon: Icon(Icons.lock, color: Colors.grey.shade800,)),
                   if (snapshot.data!.zMax != 1)
                     Positioned(bottom:0, left:0, right:0, child: Opacity(
                       opacity: 0.3,
