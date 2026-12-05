@@ -193,7 +193,7 @@ async def get_image(request: Request,
         # convert whatever data type data is held in to ImageInt for create_image
         try:
             image = image_port.metadata.dtype.to(value=image_port.data, dtype=DataPolicy.ImageInt)
-        except Exception as E:
+        except Exception as e:
             log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
         # generate empty image if no node passed in (for instantiation)
     else:
