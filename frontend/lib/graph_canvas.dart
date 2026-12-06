@@ -47,12 +47,14 @@ class ParameterDescription{
   late ParamType type;
   late Map<String,dynamic> options;
   late bool uiOnly;
+  late bool readOnly;
 
   ParameterDescription.fromDict(Map<String, dynamic> json) {
     name = (json['id'] as String?) ?? "";
     label = (json['name'] as String?) ?? "";
     options = (json['user_input_options'] as Map<String,dynamic>);
     uiOnly = (json['ui_only'] as bool?) ?? false;
+    readOnly = (json['ui_only'] as bool?) ?? false;
     if ((json['user_input_method'] as String?) == "integer")
     {
       type = IntParam(min: options["min"] ?? 0, 
@@ -118,7 +120,8 @@ class NodeDescription{
               parameter.name: parameter,
       }
       : {};
-    // checks if node has multiple output ports - if so, adds parameter "primary_output_ui_only" to 
+    // defines "primary_output_ui_only" parameter. If the node has a single output port,  
+    //checks if node has multiple output ports - if so, adds parameter "primary_output_ui_only" to 
     // allow user to define the output they want presented to image views 
     List<String> outputPort = [];
     for (var port in ports.values)
@@ -132,9 +135,9 @@ class NodeDescription{
     {
       parameters["primary_output_ui_only"] = (ParameterDescription.fromDict({'id': "primary_output_ui_only", 'name': "Primary Output", 'user_input_method': "dropdown", 'user_input_options':{'values':outputPort}, 'ui_only': true}));
     }
-
   }
 }
+
 Future<Map<String,NodeDescription>> getNodeDefinitionsList() async {
     final response = await http.get(
     Uri.parse('http://127.0.0.1:8000/operations'),
@@ -281,7 +284,7 @@ class CustomNodeEditorController extends NodeEditorController
       // update image if it currently shows an updated downstream node
       if (responseDecode["downstream_nodes"].contains(leftCanvas.NodeID) || leftCanvas.NodeID == id)
       {
-        leftCanvas.updateImageSelection(leftCanvas.NodeID!, leftCanvas.PortID!,leftCanvas.Z!);
+        leftCanvas.updateImageSelection(leftCanvas.NodeID!, leftCanvas.PortID!, leftCanvas.Z!);
       }
       if (responseDecode["downstream_nodes"].contains(rightCanvas.NodeID)|| rightCanvas.NodeID == id)
       {
@@ -574,13 +577,17 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                 {
                   final Map<String,ImageStateController> imageControllerMap = {'left': leftCanvas, 'right': rightCanvas}; 
                   late String portId;
+                  // if the node has the parameter "primary_output_ui_only" (defined in NodeDescription class),
+                  // then use the value of that parameter as the primary output port to present to the imageController
                   if (controller.graph.node(node)!.params.containsKey("primary_output_ui_only"))
                   {
                     portId = controller.graph.node(node)!.params["primary_output_ui_only"].toString();
                   }
+                  // if the node doesn't have that parameter, then it only has one output port so use the first port
+                  // where isOutput is true
                   else
                   {
-                    portId = "output";
+                    portId = controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput).id;
                   }
                   imageControllerMap[direction]!.updateImageSelection(node.value, portId, imageControllerMap[direction]!.Z ?? 0);
 
