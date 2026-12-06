@@ -38,6 +38,9 @@ types_dict = {}
 for item in all_data_types:
     types_dict[item.name] = item.__dict__
 
+# set up map to hold canvas locked status
+locked_canvas_map = {}
+
 # set up FastAPI
 app = FastAPI()
 
@@ -215,3 +218,30 @@ async def get_image(request: Request,
     except Exception as e:
         log(logger,ExportError,f"error creating image: {e}","main.py","get_image",".".join([node_id,port_id]))
         return {"status": "failed", "error":{e}}
+
+@app.post("/lock_image")
+async def get_lock_image(request: Request):
+    data = await request.json()
+    node_id = data.get('node_id')
+    port_id = ".".join(["image",data.get('port_id')])
+    is_locked = data.get('is_locked')
+    canvas_id = data.get('canvas_id')
+    if is_locked:
+        try:
+            locked_canvas_map[canvas_id] = {"metadata": workflow.nodes[node_id].output_ports[port_id].metadata.copy(),
+                                            "data": workflow.nodes[node_id].output_ports[port_id].data.copy()}
+            return {"status": "completed"}
+        except Exception as e:
+            log(logger,ExportError,f"error locking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
+            return {"status": "failed"}
+
+    else:
+        try:
+            if canvas_id in locked_canvas_map:
+                del locked_canvas_map[canvas_id]
+            return {"status": "completed"}
+        except Exception as e:
+            log(logger,ExportError,f"error unlocking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
+            return {"status": "failed"}
+        
+

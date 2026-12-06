@@ -22,8 +22,11 @@ TODO:
 * DONE - Create "Lock Image" button.
 * DONE - update getImageData() to carry canvas identifier.
 * DONE - create onLockImage() function
-* create API response to onLockImage()
+* unit test onLockImage() function
+* DONE - create API response to onLockImage()
+* unit test API response to onLockImage()
 * Update API get_image() function to check for locked canvas
+* unit test API get_image() function changes
 */
 class ImageData {
   late int zMax;
@@ -83,7 +86,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
   Future<void> onLockImage() async 
   { 
     var response = await AppHttp.client.post(
-      Uri.parse('${AppHttp.baseUrl}/remove'),
+      Uri.parse('${AppHttp.baseUrl}/lock_image'),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },
