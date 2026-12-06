@@ -176,7 +176,7 @@ async def get_image(request: Request,
 
     data = await request.json()
     node_id = data.get('node')
-    port_id = ".".join(["image",data.get('port')])
+    port_id = data.get('port')
     z = data.get('z')
     c = data.get('c')
     zoom = data.get('zoom')
