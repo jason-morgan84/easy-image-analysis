@@ -150,6 +150,7 @@
 |30/11/26|0.21.8|Planned unit testing for flutter CustomNodeEditorController class setParams and remove functions|
 |04/12/26|0.21.9|Planned unit testing for flutter CustomNodeEditorController class undo and redo functions|
 |06/12/26|0.22.1|Planned unit testing for main.py get_lock_image function|
+|06/12/26|0.22.2|Added unit tests for main.py get_image for locked canvas|
 
 # 2. Premise and Aims
 Over the last 10 years, a lot of my research has been based on image analysis. I have developed my own workflows using one or a combination of FIJI, Python and C#. With the ease of high-definition microscopy at various levels, thorough, repeatable and robust image analysis is becoming more and more important – even with the advent of AI, there will always be a role for classical image analysis. However, getting into analysing your own images can have quite a high barrier to entry. This is exacerbated by some of the weaknesses in the image analysis tools mentioned above:
@@ -1112,6 +1113,7 @@ It also has the following FastAPI functions to perform specific tasks:
 |get_set_params|present invalid change - incorrect port|status_code = 200 <br> returned status is failed|
 |get_set_params|present invalid change - incorrect value|status_code = 200 <br> returned status is failed|
 |get_image|present valid node and port|status_code = 200 <br> returned status is completed<br>Returns correct values<br>returns correct image|
+|get_image|present canvas_id which is key in locked_canvas_map|status_code = 200 <br> returned status is completed <br> returns correct image|
 |get_image**|present valid invalid node|status_code = 200 <br> returned status is completed<br>Returns default values<br>returns blank image|
 |get_image**|present valid invalid port|status_code = 200 <br> returned status is completed<br>Returns default values<br>returns blank image|
 |get_image**|present valid invalid value|status_code = 200 <br> returned status is failed|
