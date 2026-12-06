@@ -9,6 +9,7 @@ from core.data_checks import sample_data
 import numpy as np
 import base64
 import io
+import copy
 from PIL import Image
 
 client = TestClient(app)
@@ -401,6 +402,45 @@ def test_get_image(test_workflow):
     assert np_image.shape == (512,512,3)
     assert np_image.max() != 0
 
+def test_get_image_lockmap(test_workflow, test_lockmap):
+    payload = {"node": "node.select_channel.3", 
+               "port": "output",
+               "zoom": 1.0,
+               "z":0,
+               "c":0,
+               "centre_x":5,
+               "centre_y":5,
+               "canvas_id": "left_canvas"}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
+    test_data = sample_data(dtype=test_port.metadata.dtype,
+                                 shape=[1,1,512,512],
+                                 zero=False)
+    test_lockmap["left_canvas"] = {"data": test_data,
+                                   "metadata": copy.copy(test_port.metadata)}
+
+    # check response is correct
+    response = client.post("/image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # check z_max and c_max are correct
+    assert data["z_max"] == 1
+    assert data["c_max"] == 1
+
+    # undo conversion of numpy image to base64
+    png_bytes = base64.b64decode(np.array(data["image_bytes"]))
+    buffer = io.BytesIO(png_bytes)
+    img = Image.open(buffer)
+    np_image = np.array(img)
+
+    # check output image is of the correct shape and not all 0s
+    assert np_image.shape == (512,512,3)
+    assert np_image.max() != 0
+
 def test_get_image_incorrect_port(test_workflow):
     payload = {"node": "node.select_channel.3", 
                "port": "i_dont_exist",
@@ -511,7 +551,7 @@ def test_get_image_incorrect_type(test_workflow):
 def test_get_lock_image_lock(test_workflow, test_lockmap):
     payload = {"canvas_id": "left_canvas",
                "node_id": "node.select_channel.1",
-               "port_id": "image.output",
+               "port_id": "output",
                "is_locked": True}
 
     assert "node.select_channel.1" in test_workflow.nodes.keys()
@@ -532,13 +572,13 @@ def test_get_lock_image_lock(test_workflow, test_lockmap):
 
     # check lock_map metadata is correct
     lockmap_metadata = test_lockmap["left_canvas"]["metadata"]
-    port_metadata = test_workflow.nodes[payload["node_id"]].output_ports[payload["port_id"]].metadata
+    port_metadata = test_workflow.nodes[payload["node_id"]].output_ports[".".join(["image",payload["port_id"]])].metadata
     for key, value in lockmap_metadata.__dict__.items():
         assert value == port_metadata.__dict__[key]
 
     # check lock_map data is correct
     lockmap_data = test_lockmap["left_canvas"]["data"]
-    port_metadata = test_workflow.nodes[payload["node_id"]].output_ports[payload["port_id"]].data
+    port_metadata = test_workflow.nodes[payload["node_id"]].output_ports[".".join(["image",payload["port_id"]])].data
 
     for n, pixel in enumerate(lockmap_data.ravel()):
         assert port_metadata.ravel()[n] == pixel
@@ -546,12 +586,12 @@ def test_get_lock_image_lock(test_workflow, test_lockmap):
 def test_get_lock_image_unlock(test_workflow, test_lockmap):
     payload_lock = {"canvas_id": "left_canvas",
                 "node_id": "node.select_channel.1",
-                "port_id": "image.output",
+                "port_id": "output",
                 "is_locked": True}
 
     payload_unlock = {"canvas_id": "left_canvas",
                 "node_id": "node.select_channel.1",
-                "port_id": "image.output",
+                "port_id": "output",
                 "is_locked": False}
 
     assert "node.select_channel.1" in test_workflow.nodes.keys()
@@ -572,13 +612,13 @@ def test_get_lock_image_unlock(test_workflow, test_lockmap):
 
     # check lock_map metadata is correct
     lockmap_metadata = test_lockmap["left_canvas"]["metadata"]
-    port_metadata = test_workflow.nodes[payload_lock["node_id"]].output_ports[payload_lock["port_id"]].metadata
+    port_metadata = test_workflow.nodes[payload_lock["node_id"]].output_ports[".".join(["image",payload_lock["port_id"]])].metadata
     for key, value in lockmap_metadata.__dict__.items():
         assert value == port_metadata.__dict__[key]
 
     # check lock_map data is correct
     lockmap_data = test_lockmap["left_canvas"]["data"]
-    port_metadata = test_workflow.nodes[payload_lock["node_id"]].output_ports[payload_lock["port_id"]].data
+    port_metadata = test_workflow.nodes[payload_lock["node_id"]].output_ports[".".join(["image",payload_lock["port_id"]])].data
 
     """unlock canvas"""
     # check response is correct

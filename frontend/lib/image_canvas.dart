@@ -24,9 +24,10 @@ TODO:
 * DONE - create onLockImage() function
 * unit test onLockImage() function
 * DONE - create API response to onLockImage()
-* unit test API response to onLockImage()
-* Update API get_image() function to check for locked canvas
-* unit test API get_image() function changes
+* DONE - unit test API response to onLockImage()
+* DONE - Update API get_image() function to check for locked canvas
+* DONE - unit test API get_image() function changes
+* Update specification with logic
 */
 class ImageData {
   late int zMax;
