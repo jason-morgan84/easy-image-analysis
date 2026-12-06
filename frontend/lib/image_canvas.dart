@@ -3,7 +3,7 @@ import 'package:frontend/notifiers.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'dart:convert';
-
+import 'app_http.dart';
 
 
 /*
@@ -19,9 +19,9 @@ LOCK IMAGE LOGIC:
 * Once the canvas is unlocked, the key for that canvas is removed from the dictionary.
 
 TODO:
-* Create "Lock Image" button.
-* update getImageData() to carry canvas identifier.
-* create onLockImage() function
+* DONE - Create "Lock Image" button.
+* DONE - update getImageData() to carry canvas identifier.
+* DONE - create onLockImage() function
 * create API response to onLockImage()
 * Update API get_image() function to check for locked canvas
 */
@@ -37,30 +37,6 @@ class ImageData {
   }
 }
 
-Future <ImageData> getImageData(String nodeID, String portID, int z, int c, int centreX, int centreY, double zoom) async {
-    final response = await http.post(
-    Uri.parse('http://127.0.0.1:8000/image'),
-    headers: <String, String>{
-        'Content-Type': 'application/json; charset=UTF-8',
-      },
-    body: json.encode({
-      "node": nodeID, 
-      "port": portID, 
-      "z": z, 
-      "c": c, 
-      "centre_x": centreX, 
-      "centre_y": centreY, 
-      "zoom": zoom}),
-    );
-    if (response.statusCode == 200) {
-      final decodedNodeDescription = (jsonDecode(response.body) as Map<String, dynamic>);
-      final receivedImageData = ImageData.fromDict(decodedNodeDescription);
-      return receivedImageData;
-  } else {
-    throw Exception('Failed to load ImageOperationListItem');
-    }
-}
-
 class ImageCanvas extends StatefulWidget {
   final ImageStateController imageController;
   const ImageCanvas({super.key, required this.imageController});
@@ -74,17 +50,74 @@ class _ImageCanvasState extends State<ImageCanvas> {
   int _centre_y = 256;
   int _centre_x = 256;
   double _zoom = 1.0;
+  bool _isLocked = false;
+
+  Future <ImageData> getImageData(String nodeID, String portID, int z, int c, int centreX, int centreY, double zoom) async {
+    final response = await http.post(
+    Uri.parse('http://127.0.0.1:8000/image'),
+    headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+    body: json.encode({
+      "node": nodeID, 
+      "port": portID, 
+      "z": z, 
+      "c": c, 
+      "centre_x": centreX, 
+      "centre_y": centreY, 
+      "zoom": zoom,
+      "canvas_id": widget.imageController.canvasID}),
+    );
+    if (response.statusCode == 200) 
+    {
+      final decodedNodeDescription = (jsonDecode(response.body) as Map<String, dynamic>);
+      final receivedImageData = ImageData.fromDict(decodedNodeDescription);
+      return receivedImageData;
+    } 
+    else 
+    {
+      throw Exception('Failed to load ImageOperationListItem');
+    }
+  }
+
+  Future<void> onLockImage() async 
+  { 
+    var response = await AppHttp.client.post(
+      Uri.parse('${AppHttp.baseUrl}/remove'),
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: json.encode({
+        "is_locked": _isLocked, 
+        "canvas_id": widget.imageController.canvasID, 
+        "node_id": widget.imageController.nodeID, 
+        "port_id": widget.imageController.portID}),
+    );
+    if (response.statusCode == 200)
+    {
+      var responseDecode = json.decode(response.body);
+      if (responseDecode["status"] == "failed")
+      {
+        _isLocked = !_isLocked;
+      }
+    }
+    else
+    {
+      _isLocked = !_isLocked;
+    }
+
+  }
 
   late Future<ImageData> _imageFuture;
   @override
   void initState() {
     super.initState();
-    _imageFuture = getImageData(widget.imageController.NodeID ?? "", widget.imageController.PortID ?? "", _z, _c, _centre_x, _centre_y, _zoom);
+    _imageFuture = getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", _z, _c, _centre_x, _centre_y, _zoom);
   }
   @override
   void didUpdateWidget(covariant ImageCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _imageFuture = getImageData(widget.imageController.NodeID ?? "", widget.imageController.PortID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, _zoom);
+    _imageFuture = getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, _zoom);
     }
 
   double _currentSliderValue = 1;
@@ -105,11 +138,16 @@ class _ImageCanvasState extends State<ImageCanvas> {
                 children: [
                   Image.memory(snapshot.data!.imageBytes, width: 512, height: 512, gaplessPlayback: true,),
                   IconButton(
-                    onPressed: (){}, 
+                    onPressed: () {
+                      setState(() {
+                        _isLocked = !_isLocked;
+                        onLockImage();
+                      });
+                    }, 
                     style: ButtonStyle(
                       backgroundColor:WidgetStateProperty.all(Colors.grey.shade100), 
                       shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))), 
-                    icon: Icon(Icons.lock, color: Colors.grey.shade800,)),
+                    icon: Icon(_isLocked ? Icons.lock : Icons.lock_open, color: Colors.grey.shade800,)),
                   if (snapshot.data!.zMax != 1)
                     Positioned(bottom:0, left:0, right:0, child: Opacity(
                       opacity: 0.3,
@@ -124,7 +162,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           setState(() 
                           {
                           _currentSliderValue = value;
-                          widget.imageController.updateImageSelection(widget.imageController.NodeID!, widget.imageController.PortID!, value.toInt()-1);
+                          widget.imageController.updateImageSelection(widget.imageController.nodeID!, widget.imageController.portID!, value.toInt()-1);
                           });
                         }
                         )
