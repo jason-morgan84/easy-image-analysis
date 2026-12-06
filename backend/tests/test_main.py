@@ -1,4 +1,4 @@
-from main import app, get_workflow
+from main import app, get_workflow, get_locked_canvas_map
 from core.frontend_operations import FrontendNodeDescription
 from fastapi.testclient import TestClient
 import pytest
@@ -110,6 +110,13 @@ def test_workflow():
 
     app.dependency_overrides[get_workflow] = lambda: test_wf
     yield test_wf
+    app.dependency_overrides.clear()
+
+@pytest.fixture
+def test_lockmap():
+    lockmap = {}
+    app.dependency_overrides[get_locked_canvas_map] = lambda: lockmap
+    yield lockmap
     app.dependency_overrides.clear()
 
 def test_get_new_node_valid_node(test_workflow):
@@ -287,7 +294,6 @@ def test_remove_invalid_node_only(test_workflow):
     assert data["status"] == "completed"
 
     assert "i_dont_exist" not in test_workflow.nodes.keys()
-
 
 def test_remove_invalid_edges_only(test_workflow):
     payload = {"nodes": [], 
@@ -501,3 +507,113 @@ def test_get_image_incorrect_type(test_workflow):
     assert response.status_code == 200 
     data = response.json()
     assert data["status"] == "failed"
+
+def test_get_lock_image_lock(test_workflow, test_lockmap):
+    payload = {"canvas_id": "left_canvas",
+               "node_id": "node.select_channel.1",
+               "port_id": "image.output",
+               "is_locked": True}
+
+    assert "node.select_channel.1" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.1"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.1"].output_ports["image.output"]
+    test_port.data = sample_data(dtype=test_port.metadata.dtype,
+                                 shape=[1,1,512,512],
+                                 zero=False)
+
+    # check response is correct
+    response = client.post("/lock_image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # check locked_canvas_map has been updated
+    assert "left_canvas" in test_lockmap.keys()
+
+    # check lock_map metadata is correct
+    lockmap_metadata = test_lockmap["left_canvas"]["metadata"]
+    port_metadata = test_workflow.nodes[payload["node_id"]].output_ports[payload["port_id"]].metadata
+    for key, value in lockmap_metadata.__dict__.items():
+        assert value == port_metadata.__dict__[key]
+
+    # check lock_map data is correct
+    lockmap_data = test_lockmap["left_canvas"]["data"]
+    port_metadata = test_workflow.nodes[payload["node_id"]].output_ports[payload["port_id"]].data
+
+    for n, pixel in enumerate(lockmap_data.ravel()):
+        assert port_metadata.ravel()[n] == pixel
+
+def test_get_lock_image_unlock(test_workflow, test_lockmap):
+    payload_lock = {"canvas_id": "left_canvas",
+                "node_id": "node.select_channel.1",
+                "port_id": "image.output",
+                "is_locked": True}
+
+    payload_unlock = {"canvas_id": "left_canvas",
+                "node_id": "node.select_channel.1",
+                "port_id": "image.output",
+                "is_locked": False}
+
+    assert "node.select_channel.1" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.1"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.1"].output_ports["image.output"]
+    test_port.data = sample_data(dtype=test_port.metadata.dtype,
+                                shape=[1,1,512,512],
+                                zero=False)
+    """lock canvas"""
+    # check response is correct
+    response = client.post("/lock_image", json=payload_lock)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # check locked_canvas_map has been updated
+    assert "left_canvas" in test_lockmap.keys()
+
+    # check lock_map metadata is correct
+    lockmap_metadata = test_lockmap["left_canvas"]["metadata"]
+    port_metadata = test_workflow.nodes[payload_lock["node_id"]].output_ports[payload_lock["port_id"]].metadata
+    for key, value in lockmap_metadata.__dict__.items():
+        assert value == port_metadata.__dict__[key]
+
+    # check lock_map data is correct
+    lockmap_data = test_lockmap["left_canvas"]["data"]
+    port_metadata = test_workflow.nodes[payload_lock["node_id"]].output_ports[payload_lock["port_id"]].data
+
+    """unlock canvas"""
+    # check response is correct
+    response = client.post("/lock_image", json=payload_unlock)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+
+    # check locked_canvas_map has been updated
+    assert "left_canvas" not in test_lockmap.keys()
+
+def test_get_lock_image_invalid_node(test_workflow, test_lockmap):
+    payload = {"canvas_id": "left_canvas",
+               "node_id": "I'm not real",
+               "port_id": "image.output",
+               "is_locked": True}
+
+    # check response is correct
+    response = client.post("/lock_image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+    assert "left_canvas" not in test_lockmap.keys()
+
+def test_get_lock_image_invalid_port(test_workflow, test_lockmap):
+    payload = {"canvas_id": "left_canvas",
+               "node_id": "node.select_channel.1",
+               "port_id": "no_port_here",
+               "is_locked": True}
+
+    # check response is correct
+    response = client.post("/lock_image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+    assert "left_canvas" not in test_lockmap.keys()
