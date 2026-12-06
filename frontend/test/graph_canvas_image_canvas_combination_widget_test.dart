@@ -100,19 +100,26 @@ void main() {
         category: 'Selection',
         docs: '',
         alerts: '',
-        ports: {},
+        ports: {"output_image": PortDescription.fromDict({
+          'id': 'port.output_image',
+          'name': 'Output Image',
+          'type': 'image',
+        })},
         parameters: {
         'Channel': ParameterDescription.fromDict({
-          'id': 'Channel',
+          'id': 'parameter.channel',
           'name': 'Channel',
-          'user_input_method': 'int',
-          'user_input_options': {'default': 0, 'user_input_method': "integer"},
+          'user_input_method': 'integer',
+          'user_input_options': {'default': 0},
         })},
       ),
     };
     final mockTypes = <TypeListItem>[];
 
+
+
     final completer = Completer<List<dynamic>>();
+    final workflowCanvas = WorkflowCanvas(initDataFuture: completer.future);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -125,9 +132,7 @@ void main() {
               SizedBox(
                 width: 600,
                 height: 512,
-                child: WorkflowCanvas(
-                  initDataFuture: completer.future,
-                ),
+                child: workflowCanvas
               ),
             ],
           ),
@@ -159,28 +164,26 @@ void main() {
     await tester.tap(find.text('View Left'));
     await tester.pumpAndSettle();
 
-    // open edit menu (double click) then change channel paramter to 2
+    // open edit menu (double click) then change channel paramter to 2 then apply
     await tester.tap(canvasNode, buttons: kSecondaryButton);
     await tester.pumpAndSettle();
     expect(find.text('Edit'), findsOneWidget);
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
-    print('--- VISIBLE TEXTS ---');
-    for (final widget in tester.widgetList<Text>(find.byType(Text))) {
-      print('Text: "${widget.data}"');
-    }
-    print('TextFields count: ${tester.widgetList(find.byType(TextField)).length}');
 
     await tester.enterText(find.widgetWithText(TextField, '0'), '2');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
 
-    await tester.tap(find.text('Accept'));
+    await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
 
+
+
     // check that the most recent request was to update image on parameter change
-    final payload = json.decode(recordedRequests[1].body);
-    expect(payload["node"],"test_node");
-    expect(payload["port"],"test_port");
+    final payload = json.decode(recordedRequests[4].body);
+    expect(payload["node"],"node.select_channel.0");
+    expect(payload["port"],"port.output_image");
     expect(payload["z"],0);
   });
 }
