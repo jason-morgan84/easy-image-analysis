@@ -151,6 +151,7 @@
 |04/12/26|0.21.9|Planned unit testing for flutter CustomNodeEditorController class undo and redo functions|
 |06/12/26|0.22.1|Planned unit testing for main.py get_lock_image function|
 |06/12/26|0.22.2|Added unit tests for main.py get_image for locked canvas|
+|07/12/26|0.22.3|Added description of lock canvas logic to UI section of specification|
 
 |05/12/26|0.21.10|Planned unit testing for flutter image_canvas.dart|
 # 2. Premise and Aims
@@ -690,6 +691,21 @@ It also has the following FastAPI functions to perform specific tasks:
 10.	Channel options view toggle (allows selection of LUTs, what channels are visible etc)
 
 *both views can be toggled to view the outputs of other nodes by clicking the node (for the output view) or shift-clicking the node (for the input view). Zoom using mouse wheel, double right clicking/left clicking. Pan by dragging and/or scroll bars. 
+
+## 6.3 Widgets
+## 6.3.2 ImageCanvas
+### 6.3.2.1 onLockImage
+
+Lock image logic:
+* Each canvas has its own "Lock Image" button.
+* When pressed, the button calls onLockImage().
+    - Button is a visible toggle
+* This communicates with the API, giving it the identifier of that canvas (left or right) and the current node/port.
+* The API then saves the entire output image (all channels, all z-slinces) to a dictionary (with key the canvas identifier)
+* On changing anything to do with that node (z-slice, channels, zoom, pan) the API checks if the canvas is locked.
+* If the canvas is locked (defined by dictionary key matching current canvas identifier being present), 
+  it uses the saved image to generate a new image for the frontend.
+* Once the canvas is unlocked, the key for that canvas is removed from the dictionary.
 # 7 Development Plan
 ## Stage 0 - Planning
 * Plan overall design.
