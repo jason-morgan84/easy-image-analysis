@@ -127,8 +127,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // check that leftCanvas updated
-    expect(leftCanvas.NodeID, 'node.select_channel.0');
-    expect(leftCanvas.PortID, 'output');
+    expect(leftCanvas.nodeID, 'node.select_channel.0');
+    expect(leftCanvas.portID, 'output');
     expect(leftCanvas.Z, 0);
   });
 

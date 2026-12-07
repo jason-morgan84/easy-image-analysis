@@ -8,6 +8,7 @@ from core.error_handling import log, GraphError, ExportError
 from PIL import Image
 import io
 import base64
+import copy
 
 # set up logger
 logger = []
@@ -38,6 +39,9 @@ types_dict = {}
 for item in all_data_types:
     types_dict[item.name] = item.__dict__
 
+# set up map to hold canvas locked status
+locked_canvas_map = {}
+
 # set up FastAPI
 app = FastAPI()
 
@@ -45,6 +49,8 @@ app = FastAPI()
 def get_workflow() -> WorkFlow:
     return workflow
 
+def get_locked_canvas_map():
+    return locked_canvas_map
 # get data from all ImageOperations in format to present to frontend
 all_image_operations = []
 for id, ImageOperation in image_operation_directory.image_operation_list.items():
@@ -172,7 +178,8 @@ async def get_set_params(request: Request,
         
 @app.post("/image")
 async def get_image(request: Request,
-                    wf: WorkFlow = Depends(get_workflow)):
+                    wf: WorkFlow = Depends(get_workflow),
+                    map: dict = Depends(get_locked_canvas_map)):
 
     data = await request.json()
     node_id = data.get('node')
@@ -182,11 +189,17 @@ async def get_image(request: Request,
     zoom = data.get('zoom')
     centre_x = data.get('centre_x')
     centre_y = data.get('centre_y')
+    canvas_id = data.get('canvas_id')
 
-
-
-
-    if node_id in wf.nodes.keys() and port_id in wf.nodes[node_id].output_ports.keys():
+    if canvas_id in map.keys():
+        locked_metadata = map[canvas_id]["metadata"]
+        locked_data = map[canvas_id]["data"]
+        try:
+            image = locked_metadata.dtype.to(value=locked_data, dtype=DataPolicy.ImageInt)
+        except Exception as e:
+            log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
+    
+    elif node_id in wf.nodes.keys() and port_id in wf.nodes[node_id].output_ports.keys():
         # get port of interest for image
         image_port = wf.nodes[node_id].output_ports[port_id]
 
@@ -215,3 +228,32 @@ async def get_image(request: Request,
     except Exception as e:
         log(logger,ExportError,f"error creating image: {e}","main.py","get_image",".".join([node_id,port_id]))
         return {"status": "failed", "error":{e}}
+
+@app.post("/lock_image")
+async def get_lock_image(request: Request,
+                         wf: WorkFlow = Depends(get_workflow),
+                         map: dict = Depends(get_locked_canvas_map)):
+    data = await request.json()
+    node_id = data.get('node_id')
+    port_id = ".".join(["image",data.get('port_id')])
+    is_locked = data.get('is_locked')
+    canvas_id = data.get('canvas_id')
+    if is_locked:
+        try:
+            map[canvas_id] = {"metadata": copy.copy(wf.nodes[node_id].output_ports[port_id].metadata),
+                                            "data": copy.copy(wf.nodes[node_id].output_ports[port_id].data)}
+            return {"status": "completed"}
+        except Exception as e:
+            log(logger,ExportError,f"error locking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
+            return {"status": "failed"}
+
+    else:
+        try:
+            if canvas_id in map:
+                del map[canvas_id]
+            return {"status": "completed"}
+        except Exception as e:
+            log(logger,ExportError,f"error unlocking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
+            return {"status": "failed"}
+        
+

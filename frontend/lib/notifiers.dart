@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 
 class ImageStateController extends ChangeNotifier {
-  String? NodeID;
-  String? PortID;
+  String? nodeID;
+  String? portID;
   int? Z;
+  final String? canvasID;
+
+  ImageStateController({required this.canvasID});
 
   void updateImageSelection(String nodeID, String portID, int z)
   {
-    NodeID = nodeID; 
-    PortID = portID; 
+    this.nodeID = nodeID; 
+    this.portID = portID; 
     Z = z;
     notifyListeners();
   }
 }
 
-ImageStateController leftCanvas = ImageStateController();
+ImageStateController leftCanvas = ImageStateController(canvasID: "left_canvas");
 
-ImageStateController rightCanvas = ImageStateController();
+ImageStateController rightCanvas = ImageStateController(canvasID: "right_canvas");
