@@ -43,7 +43,7 @@ void main() {
         }
         return http.Response('Not Found', 404);
       };
-      final ImageData image = await getImageData("test_node", "test_port",0,0,256,256,1.0);
+      final ImageData image = await getImageData("test_node", "test_port","left_canvas",0,0,256,256,1.0);
 
       // check payload is as expected
       final payload = json.decode(recordedRequests[0].body);
@@ -81,7 +81,7 @@ void main() {
         return http.Response('Not Found', 404);
       };
 
-      expect(getImageData("test_node", "test_port", 0, 0, 256, 256, 1.0), throwsException,);
+      expect(getImageData("test_node", "test_port", "left_canvas", 0, 0, 256, 256, 1.0), throwsException,);
 
 
     });
@@ -105,7 +105,7 @@ void main() {
         return http.Response('Not Found', 404);
       };
 
-      expect(getImageData("test_node", "test_port", 0, 0, 256, 256, 1.0), throwsException,);
+      expect(getImageData("test_node", "test_port", "left_canvas", 0, 0, 256, 256, 1.0), throwsException,);
 
 
     });

@@ -17,27 +17,7 @@ class ImageData {
   }
 }
 
-class ImageCanvas extends StatefulWidget {
-  final ImageStateController imageController;
-    final Future<ImageData>? imageFuture;
-  const ImageCanvas({
-    super.key, 
-    required this.imageController, 
-    this.imageFuture
-  });
-  @override
-    State<ImageCanvas> createState() => _ImageCanvasState();
-}
-class _ImageCanvasState extends State<ImageCanvas> {
-  // Safe: Handled once per page lifecycle
-  int _z = 0;
-  int _c = 0;
-  int _centre_y = 256;
-  int _centre_x = 256;
-  double _zoom = 1.0;
-  bool _isLocked = false;
-
-  Future <ImageData> getImageData(String nodeID, String portID, int z, int c, int centreX, int centreY, double zoom) async {
+  Future <ImageData> getImageData(String nodeID, String portID, String canvasID, int z, int c, int centreX, int centreY, double zoom) async {
     var response = await AppHttp.client.post(
       Uri.parse('${AppHttp.baseUrl}/image'),
     headers: <String, String>{
@@ -51,7 +31,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
       "centre_x": centreX, 
       "centre_y": centreY, 
       "zoom": zoom,
-      "canvas_id": widget.imageController.canvasID}),
+      "canvas_id": canvasID}),
     );
     if (response.statusCode == 200) 
     {
@@ -71,6 +51,27 @@ class _ImageCanvasState extends State<ImageCanvas> {
       throw Exception('Failed to load image data');
     }
   }
+
+
+class ImageCanvas extends StatefulWidget {
+  final ImageStateController imageController;
+    final Future<ImageData>? imageFuture;
+  const ImageCanvas({
+    super.key, 
+    required this.imageController, 
+    this.imageFuture
+  });
+  @override
+    State<ImageCanvas> createState() => _ImageCanvasState();
+}
+class _ImageCanvasState extends State<ImageCanvas> {
+  // Safe: Handled once per page lifecycle
+  int _z = 0;
+  int _c = 0;
+  int _centre_y = 256;
+  int _centre_x = 256;
+  double _zoom = 1.0;
+  bool _isLocked = false;
 
   // when onLockImage is called, sends lock state and canvas_id alon with node_id and port_id to be locked to to the API.
   // the API creates a copy of the current output of that port to be used to generate all images
@@ -109,12 +110,12 @@ class _ImageCanvasState extends State<ImageCanvas> {
   @override
   void initState() {
     super.initState();
-    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", _z, _c, _centre_x, _centre_y, _zoom);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.canvasID ?? "", _z, _c, _centre_x, _centre_y, _zoom);
   }
   @override
   void didUpdateWidget(covariant ImageCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, _zoom);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "",  widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, _zoom);
     }
 
   double _currentSliderValue = 1;
