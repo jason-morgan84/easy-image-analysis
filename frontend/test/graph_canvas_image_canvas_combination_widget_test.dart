@@ -104,6 +104,7 @@ void main() {
           'id': 'port.output_image',
           'name': 'Output Image',
           'type': 'image',
+          'is_input': false
         })},
         parameters: {
         'Channel': ParameterDescription.fromDict({

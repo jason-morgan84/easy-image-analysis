@@ -89,8 +89,19 @@ void main() {
         category: 'Selection',
         docs: '',
         alerts: '',
-        ports: {},
-        parameters: {},
+        ports: {"output_image": PortDescription.fromDict({
+          'id': 'port.output_image',
+          'name': 'Output Image',
+          'type': 'image',
+          'is_input': false
+        })},
+        parameters: {
+        'Channel': ParameterDescription.fromDict({
+          'id': 'parameter.channel',
+          'name': 'Channel',
+          'user_input_method': 'integer',
+          'user_input_options': {'default': 0},
+        })},
       ),
     };
 
@@ -128,7 +139,7 @@ void main() {
 
     // check that leftCanvas updated
     expect(leftCanvas.nodeID, 'node.select_channel.0');
-    expect(leftCanvas.portID, 'output');
+    expect(leftCanvas.portID, 'port.output_image');
     expect(leftCanvas.Z, 0);
   });
 
