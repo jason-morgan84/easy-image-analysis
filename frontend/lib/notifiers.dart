@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'app_http.dart';
 
-class ImageStateController extends ChangeNotifier {
+class ImageStateController extends ChangeNotifier 
+{
   String? nodeID;
   String? portID;
   int? Z;
+  bool isLocked = false;
   final String? canvasID;
 
   ImageStateController({required this.canvasID});
@@ -14,6 +18,35 @@ class ImageStateController extends ChangeNotifier {
     this.portID = portID; 
     Z = z;
     notifyListeners();
+  }
+  Future<void> onLockImage() async 
+  { 
+    var response = await AppHttp.client.post(
+      Uri.parse('${AppHttp.baseUrl}/lock_image'),
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: json.encode({
+        "is_locked": isLocked, 
+        "canvas_id": canvasID, 
+        "node_id": nodeID, 
+        "port_id": portID}),
+    );
+    if (response.statusCode == 200)
+    {
+      var responseDecode = json.decode(response.body);
+
+      // if the API fails or communications fail, undoes locking/unlocking the canvas
+      if (responseDecode["status"] == "failed")
+      {
+        isLocked = !isLocked;
+      }
+    }
+    else
+    {
+      isLocked = !isLocked;
+    }
+
   }
 }
 

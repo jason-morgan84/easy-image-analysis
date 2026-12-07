@@ -71,40 +71,11 @@ class _ImageCanvasState extends State<ImageCanvas> {
   int _centre_y = 256;
   int _centre_x = 256;
   double _zoom = 1.0;
-  bool _isLocked = false;
 
   // when onLockImage is called, sends lock state and canvas_id alon with node_id and port_id to be locked to to the API.
   // the API creates a copy of the current output of that port to be used to generate all images
   // on tha canvas until it is unlocked.
-  Future<void> onLockImage() async 
-  { 
-    var response = await AppHttp.client.post(
-      Uri.parse('${AppHttp.baseUrl}/lock_image'),
-      headers: <String, String>{
-        'Content-Type': 'application/json; charset=UTF-8',
-      },
-      body: json.encode({
-        "is_locked": _isLocked, 
-        "canvas_id": widget.imageController.canvasID, 
-        "node_id": widget.imageController.nodeID, 
-        "port_id": widget.imageController.portID}),
-    );
-    if (response.statusCode == 200)
-    {
-      var responseDecode = json.decode(response.body);
 
-      // if the API fails or communications fail, undoes locking/unlocking the canvas
-      if (responseDecode["status"] == "failed")
-      {
-        _isLocked = !_isLocked;
-      }
-    }
-    else
-    {
-      _isLocked = !_isLocked;
-    }
-
-  }
 
   late Future<ImageData> _imageFuture;
   @override
@@ -138,14 +109,14 @@ class _ImageCanvasState extends State<ImageCanvas> {
                   IconButton(
                     onPressed: () {
                       setState(() {
-                        _isLocked = !_isLocked;
-                        onLockImage();
+                        widget.imageController.isLocked = !widget.imageController.isLocked;
+                        widget.imageController.onLockImage();
                       });
                     }, 
                     style: ButtonStyle(
                       backgroundColor:WidgetStateProperty.all(Colors.grey.shade100), 
                       shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))), 
-                    icon: Icon(_isLocked ? Icons.lock : Icons.lock_open, color: Colors.grey.shade800,)),
+                    icon: Icon(widget.imageController.isLocked ? Icons.lock : Icons.lock_open, color: Colors.grey.shade800,)),
                   if (snapshot.data!.zMax != 1)
                     Positioned(bottom:0, left:0, right:0, child: Opacity(
                       opacity: 0.3,
