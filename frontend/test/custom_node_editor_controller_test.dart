@@ -275,6 +275,15 @@ void main() {
             200,
           );
         }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed",
+            }),
+            200,
+          );
+        }
         return http.Response('Not Found', 404);
         
       };
@@ -333,6 +342,16 @@ void main() {
             200,
           );
         }
+        else if (request.url.path == '/remove') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed",
+            }),
+            200,
+          );
+        }
+        
         return http.Response('Not Found', 404);
         
       };
@@ -422,12 +441,14 @@ void main() {
     });
     test('does not edit node parameter when API fails', () async 
     {
+      var count = 0;
       mockHandler = (request) async {
         if (request.url.path == '/set_params') 
         {
+          count = count + 1;
           return http.Response(
             json.encode({
-              "status": "failed",
+              "status": count == 1 ? "failed" : "completed",
               "downstream_nodes": ["node.select_channel.0"]
             }),
             200,
@@ -473,15 +494,17 @@ void main() {
     });
     test('does not edit node parameter when connection fails', () async 
     {
+      var count = 0;
       mockHandler = (request) async {
         if (request.url.path == '/set_params') 
         {
+          count = count + 1;
           return http.Response(
             json.encode({
               "status": "completed",
               "downstream_nodes": ["node.select_channel.0"]
             }),
-            400,
+            count == 1 ? 400:200,
           );
         }
         else if (request.url.path == '/new_node') 
