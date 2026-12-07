@@ -235,7 +235,7 @@ async def get_lock_image(request: Request,
                          map: dict = Depends(get_locked_canvas_map)):
     data = await request.json()
     node_id = data.get('node_id')
-    port_id = ".".join(["image",data.get('port_id')])
+    port_id = data.get('port_id')
     is_locked = data.get('is_locked')
     canvas_id = data.get('canvas_id')
     if is_locked:
