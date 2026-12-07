@@ -368,7 +368,7 @@ def test_get_set_parameters_invalid_value(test_workflow):
 
 def test_get_image(test_workflow):
     payload = {"node": "node.select_channel.3", 
-               "port": "output",
+               "port": "image.output",
                "zoom": 1.0,
                "z":0,
                "c":0,

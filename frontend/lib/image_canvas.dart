@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 import 'package:frontend/notifiers.dart';
-import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'app_http.dart';
@@ -74,13 +73,20 @@ class _ImageCanvasState extends State<ImageCanvas> {
     );
     if (response.statusCode == 200) 
     {
-      final decodedNodeDescription = (jsonDecode(response.body) as Map<String, dynamic>);
-      final receivedImageData = ImageData.fromDict(decodedNodeDescription);
-      return receivedImageData;
-    } 
+      var responseDecode = json.decode(response.body) as Map<String, dynamic>;
+      if (responseDecode["status"] == "completed" )
+      {
+        final receivedImageData = ImageData.fromDict(responseDecode);
+        return receivedImageData;
+      }
+      else
+      {
+        throw Exception('Failed to load image data');
+      }
+    }
     else 
     {
-      throw Exception('Failed to load ImageOperationListItem');
+      throw Exception('Failed to load image data');
     }
   }
 
@@ -116,12 +122,12 @@ class _ImageCanvasState extends State<ImageCanvas> {
   @override
   void initState() {
     super.initState();
-    _imageFuture = getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", _z, _c, _centre_x, _centre_y, _zoom);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.NodeID ?? "", widget.imageController.PortID ?? "", _z, _c, _centre_x, _centre_y, _zoom);
   }
   @override
   void didUpdateWidget(covariant ImageCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _imageFuture = getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, _zoom);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.NodeID ?? "", widget.imageController.PortID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, _zoom);
     }
 
   double _currentSliderValue = 1;
