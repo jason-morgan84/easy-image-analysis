@@ -154,7 +154,8 @@
 |06/12/26|0.22.2|Added unit tests for main.py get_image for locked canvas|
 |07/12/26|0.22.3|Added description of lock canvas logic to UI section of specification|
 |07/12/26|0.22.4|Planned unit testing for onLockImage|
-|08/12/26|0.22.4|Updated unit testing for main.py get_lock_image|
+|08/12/26|0.22.5|Updated unit testing for main.py get_lock_image|
+|08/12/26|0.22.6|Updated description of notifiers|
 
 # 2. Premise and Aims
 Over the last 10 years, a lot of my research has been based on image analysis. I have developed my own workflows using one or a combination of FIJI, Python and C#. With the ease of high-definition microscopy at various levels, thorough, repeatable and robust image analysis is becoming more and more important – even with the advent of AI, there will always be a role for classical image analysis. However, getting into analysing your own images can have quite a high barrier to entry. This is exacerbated by some of the weaknesses in the image analysis tools mentioned above:
@@ -696,9 +697,24 @@ It also has the following FastAPI functions to perform specific tasks:
 
 ## 6.3 Widgets
 ## 6.3.2 ImageCanvas
-### 6.3.2.1 onLockImage
 
-Lock image logic:
+## 6.4 Notifiers
+### 6.4.1 ImageStateController
+
+This defines the image content of any ImageCanvas widget (each ImageCanvas requires an ImageStateController). It holds the following variables:
+* nodeID - the ID of the current node shown
+* portID - the ID of the port within that node taht's being shown
+* z - the current z-slice shown
+
+It also holds a constant defining the ID of the canvas it's attached to, which is set at instantiation.
+
+Future versions will also define:
+* zoom
+* xCentre
+* yCentre
+On implementation of zoom and panning.
+
+It contains one function, onLockImage. This is responsible for communicating with the API when an image has been locked, allowing the API to store the current data from that image in a way that is protected from any WorkFlow changes that might effect it:
 * Each canvas has its own "Lock Image" button.
 * When pressed, the button calls onLockImage().
     - Button is a visible toggle
@@ -708,6 +724,19 @@ Lock image logic:
 * If the canvas is locked (defined by dictionary key matching current canvas identifier being present), 
   it uses the saved image to generate a new image for the frontend.
 * Once the canvas is unlocked, the key for that canvas is removed from the dictionary.
+
+### 6.4.2 ErrorDialogController
+This acts as a notifier to define when an error dialog should be shown. It contains three variables:
+* visible (set as false at instantiation) - whether an error dialog should be shown
+* title - the title of any error dialog
+* message - the message of any error dialog
+
+It also contains two functions:
+* popDialog - sets visible to true. This accepts a title and message and notifies listeners to changes.
+* killDialog - sets visible to false and notifies listeners
+
+Currently, ErrorDialogs are part of a stack in main.dart, controlled by errorController. If errorController.visible is false, an AlertDialog is not shown. If errorController.visible is True, and AlertDialog is shown with an "OK" button that calls errorController.killDialog. errorDialog.popDialog is pulled by various functions when an error occurs or a warning needs to be given.
+
 # 7 Development Plan
 ## Stage 0 - Planning
 * Plan overall design.
@@ -900,7 +929,6 @@ Lock image logic:
 ## 8.4 Backend Interface Classes
 
 ### 8.4.1 Port Class
-
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                | 
 |port_id setter |create port without port_id | ValueError: "port_id required for port instantiation" | No error|
@@ -917,6 +945,7 @@ Lock image logic:
 | data setter | Pass in data where metadata.dtype does not define dtype from DataTypes** | TypeError: port MetaData defines unexpected dtype| No error|
 * this error should be impossible to generate given current structure of Shape, it will give an error from Shape class instead. Leave in case of future changes to Shape class
 ** This error should also be impossible to generate given current structure of Metadata classes, wil give an error from ImageMetadata or ParameterMetadata instead.
+
 ### 8.4.2 Connection Class
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                | 
