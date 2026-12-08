@@ -194,7 +194,9 @@ class CustomNodeEditorController extends NodeEditorController
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },
-      body: json.encode({"image_operation": node.definition.type, "id": node.id}),
+      body: json.encode({
+        "image_operation": node.definition.type, 
+        "id": node.id}),
     );
     // decodes response from json to map
     if (response.statusCode == 200)
