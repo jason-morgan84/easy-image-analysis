@@ -12,7 +12,7 @@ void main() {
   HttpOverrides.global = null;
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Smoke test: live Flutter app talks to live FastAPI backend end-to-end',
+  testWidgets('Smoke test: test basic functionality with active API and frontend',
       (WidgetTester tester) async {
     // 1. Launch your real app (which hits http://127.0.0.1:8000 for node/type definitions)
     app.main();
@@ -30,6 +30,9 @@ void main() {
     await tester.drag(paletteLoad, const Offset(-300, -300));
     await tester.pumpAndSettle();
 
+    // check for no error dialog
+    expect(find.widgetWithText(AlertDialog, 'Error'), findsNothing);
+
     final loadNode = find.descendant(
       of: find.byType(NodeCanvas),
       matching: find.text('Load Image'),
@@ -43,6 +46,9 @@ void main() {
     );
     await tester.drag(paletteSelect, const Offset(-310, 100));
     await tester.pumpAndSettle();
+
+    // check for no error dialog
+    expect(find.widgetWithText(AlertDialog, 'Error'), findsNothing);
 
     final selectNode = find.descendant(
       of: find.byType(NodeCanvas),
@@ -59,13 +65,15 @@ void main() {
     final startPort = Offset(loadImageRect.center.dx, loadImageRect.bottom + 20);
     final endPort = Offset(selectChannelRect.center.dx, selectChannelRect.top);
 
-    // 3. Perform the simulated drag from output port to input port
+    // drag from output port to input port
     await tester.timedDragFrom(
       startPort,
       endPort - startPort, // Drag delta vector (dx, dy)
       const Duration(milliseconds: 300),
     );
     await tester.pumpAndSettle();
+    // check for no error dialog
+    expect(find.widgetWithText(AlertDialog, 'Error'), findsNothing);
 
     // set load image as left canvas
     await tester.tap(loadNode, buttons: kSecondaryButton);
@@ -73,16 +81,23 @@ void main() {
     await tester.tap(find.text('View Left'));
     await tester.pumpAndSettle();
 
+    // check for no error dialog
+    expect(find.widgetWithText(AlertDialog, 'Error'), findsNothing);
+
     // set select channel as right canvas
     await tester.tap(selectNode, buttons: kSecondaryButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text('View Right'));
     await tester.pumpAndSettle();
-    // TODO - WHAT CAN I VERIFY?
-    /*
-    await tester.tap(loadNode);
+    
+    // check for no error dialog
+    expect(find.widgetWithText(AlertDialog, 'Error'), findsNothing);
+    
+
+    // change Select Channel parameter
+    await tester.tap(selectNode);
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(loadNode);
+    await tester.tap(selectNode);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.widgetWithText(TextField, '0'), '2');
@@ -92,7 +107,16 @@ void main() {
     await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
 
-    // 6. Verify the real Python backend returned a valid PNG and ImageCanvas rendered it
-    expect(find.byType(Image), findsOneWidget);*/
+    // check for no error dialog
+    expect(find.widgetWithText(AlertDialog, 'Error'), findsNothing);
+
+    // click left canvas lock button
+    await tester.tap(find.byKey(const Key('lock_button_left_canvas')));
+    await tester.pumpAndSettle();
+
+    // check for no error dialog
+    expect(find.widgetWithText(AlertDialog, 'Error'), findsNothing);
+
+
   });
 }
