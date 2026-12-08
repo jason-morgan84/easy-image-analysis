@@ -45,6 +45,7 @@ void main() {
           }
           return http.Response('Not Found', 404);
         };
+        errorController.visible=false;
         final ImageData image = await getImageData("test_node", "test_port","left_canvas",0,0,256,256,1.0);
 
         // check payload is as expected
@@ -61,6 +62,8 @@ void main() {
         expect(image.zMax, 5); 
         expect(image.cMax, 3); 
         expect(image.imageBytes.length, 512 * 512);
+
+        expect(errorController.visible, false);
 
       });
       test('getImageData throws exception when API fails to generate image', () async 
@@ -82,10 +85,11 @@ void main() {
           }
           return http.Response('Not Found', 404);
         };
+        errorController.visible = false;
 
         expect(getImageData("test_node", "test_port", "left_canvas", 0, 0, 256, 256, 1.0), throwsException,);
 
-
+        //expect(errorController.visible, true);
       });
       test('getImageData throws exception when connection fails', () async 
       {
@@ -106,9 +110,9 @@ void main() {
           }
           return http.Response('Not Found', 404);
         };
-
+        errorController.visible = false;
         expect(getImageData("test_node", "test_port", "left_canvas", 0, 0, 256, 256, 1.0), throwsException,);
-
+       // expect(errorController.visible, true);
 
       });
   });
@@ -127,10 +131,13 @@ void main() {
         }
         return http.Response('Not Found', 404);
       };
+        errorController.visible = false;
+      
       await leftCanvas.onLockImage();
       final payload = json.decode(recordedRequests[0].body);
       expect(payload["is_locked"],false);
       expect(payload["canvas_id"],"left_canvas");
+      expect(errorController.visible, false);
     });
     test('onLockImage reverts is_locked on API failure',() async {
       mockHandler = (request) async {
@@ -145,12 +152,15 @@ void main() {
         }
         return http.Response('Not Found', 404);
       };
+      errorController.visible = false;
+      
       await leftCanvas.onLockImage();
       final payload = json.decode(recordedRequests[0].body);
       expect(payload["is_locked"],false);
       expect(payload["canvas_id"],"left_canvas");
 
       expect(leftCanvas.isLocked, true);
+      expect(errorController.visible, true);
     });
     test('onLockImage reverts is_locked on connection failure',() async {
       mockHandler = (request) async {
@@ -165,12 +175,15 @@ void main() {
         }
         return http.Response('Not Found', 404);
       };
+      errorController.visible = false;
+      leftCanvas.isLocked = false;
       await leftCanvas.onLockImage();
       final payload = json.decode(recordedRequests[0].body);
       expect(payload["is_locked"],false);
       expect(payload["canvas_id"],"left_canvas");
 
       expect(leftCanvas.isLocked, true);
+      expect(errorController.visible, true);
     });
   });
 }

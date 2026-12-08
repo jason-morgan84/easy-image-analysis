@@ -96,6 +96,7 @@ void main() {
 
 
       expect(mockController.graph.nodeCount, 2);
+      expect(errorController.visible, false);
 
         
     });
@@ -143,6 +144,7 @@ void main() {
 
 
       expect(mockController.graph.nodeCount, 0); 
+      expect(errorController.visible, true);
     });
     test('removes node when API doesnt return 200', () async 
     {
@@ -191,6 +193,7 @@ void main() {
 
 
       expect(mockController.graph.nodeCount, 0); 
+      expect(errorController.visible, true);
 
     });
   });
@@ -250,6 +253,7 @@ void main() {
 
       // check edgeCount still 1 after queue completed (not been deleted after)
       expect(mockController.graph.edgeCount, 1);
+      expect(errorController.visible, false);
 
     });
     test('deletes connection when API fails', () async 
@@ -316,6 +320,7 @@ void main() {
       // check edgeCount still 1 after queue completed (not been deleted after)
       expect(mockController.graph.edgeCount, 0);
       expect(mockController.graph.nodeCount, 2);
+      expect(errorController.visible, true);
 
     });
 
@@ -384,6 +389,7 @@ void main() {
       // check edgeCount still 1 after queue completed (not been deleted after)
       expect(mockController.graph.edgeCount, 0);
       expect(mockController.graph.nodeCount, 2);
+      expect(errorController.visible, true);
 
     });
   });
@@ -436,7 +442,7 @@ void main() {
       expect(firstPayload["values"], {"channel": 2});
 
       expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],2);
-
+      expect(errorController.visible, false);
 
     });
     test('does not edit node parameter when API fails', () async 
@@ -489,7 +495,7 @@ void main() {
       expect(firstPayload["values"], {"channel": 2});
 
       expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],0);
-
+      expect(errorController.visible, true);
 
     });
     test('does not edit node parameter when connection fails', () async 
@@ -542,7 +548,7 @@ void main() {
       expect(firstPayload["values"], {"channel": 2});
 
       expect(mockController.graph.node(NodeId("node.select_channel.0"))!.params["channel"],0);
-
+      expect(errorController.visible, true);
 
     });
     test('check onSetParams updates image listener', () async 
@@ -634,6 +640,7 @@ void main() {
         
       };
       
+      errorController.visible = false;
       // create mock controller with three possible nodes, test_load_image and 2 select_channels
       final mockController = CustomNodeEditorController(registry: mockRegistry);
 
@@ -654,6 +661,7 @@ void main() {
 
       // check nodecount reduced to 0
       expect(mockController.graph.nodeCount, 0);
+      expect(errorController.visible, false); 
 
     });
     test('remove multiple nodes', () async
@@ -713,11 +721,12 @@ void main() {
 
       // check nodecount reduced to 0
       expect(mockController.graph.nodeCount, 0);
+      expect(errorController.visible, false);
 
     });
     test('remove single edge', () async
     {
-            mockHandler = (request) async {
+      mockHandler = (request) async {
         if (request.url.path == '/add_connection') 
         {
           return http.Response(
@@ -780,6 +789,7 @@ void main() {
 
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 0);
+      expect(errorController.visible, false);
 
     });
     test('remove multiple edges', () async
@@ -853,6 +863,7 @@ void main() {
 
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 0);
+      expect(errorController.visible, false);
 
     });
     test('remove node and edge combinations', () async
@@ -929,6 +940,7 @@ void main() {
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 0);
       expect(mockController.graph.nodeCount, 1);
+      expect(errorController.visible, false);
     });
     test('return removed single node on API failure', () async
     {
@@ -987,6 +999,7 @@ void main() {
 
       // check nodecount reduced to 0
       expect(mockController.graph.nodeCount, 1);
+      expect(errorController.visible, true);
 
     });
     test('return removed multiple nodes on API failure', () async
@@ -1047,7 +1060,7 @@ void main() {
 
       // check nodecount reduced to 0
       expect(mockController.graph.nodeCount, 2);
-
+      expect(errorController.visible, true);  
     });
     test('return removed single edge on API failure', () async
     {
@@ -1115,7 +1128,7 @@ void main() {
 
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 1);
-
+      expect(errorController.visible, true);
     });
     test('return removed multiple edges on API failure', () async
     {
@@ -1188,6 +1201,7 @@ void main() {
 
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 2);
+      expect(errorController.visible, true);
     });
     test('return removed egde and node combination on API failure', () async
     {
@@ -1265,6 +1279,7 @@ void main() {
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 2);
       expect(mockController.graph.nodeCount, 3);
+      expect(errorController.visible, true);
 
     });
     test('return removed single node on connection failure', () async
@@ -1324,6 +1339,7 @@ void main() {
 
       // check nodecount reduced to 0
       expect(mockController.graph.nodeCount, 1);
+      expect(errorController.visible, true);
 
     });
 
@@ -1385,6 +1401,7 @@ void main() {
 
       // check nodecount reduced to 0
       expect(mockController.graph.nodeCount, 2);
+      expect(errorController.visible, true);
 
     });
     test('return removed single edge on connection failure', () async
@@ -1453,6 +1470,7 @@ void main() {
 
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 1);
+      expect(errorController.visible, true);
 
     });
     test('return removed multiple edges on connection failure', () async
@@ -1526,6 +1544,7 @@ void main() {
 
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 2);
+      expect(errorController.visible, true);
     });
     test('return removed egde and node combination on connection failure', () async
     {
@@ -1603,6 +1622,7 @@ void main() {
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 2);
       expect(mockController.graph.nodeCount, 3);
+      expect(errorController.visible, true);
 
     });
   });
@@ -1667,6 +1687,7 @@ void main() {
       // check requests are as expected
       expect(undoPayload["nodes"], ["node.test_load_image.0"]);
       expect(redoPayload["id"], "node.test_load_image.0");
+      expect(errorController.visible, false);
 
     });
     test('undo/redo addConenctions', () async{
@@ -1741,6 +1762,7 @@ void main() {
       // check requests are as expected
       expect(undoPayload["edges"], [edgeId]);
       expect(redoPayload["id"], edgeId);
+      expect(errorController.visible, false);
 
 
 
@@ -1803,6 +1825,7 @@ void main() {
       expect(undoPayload["values"], {"channel": 0});
       expect(redoPayload["node_id"], "node.select_channel.0");
       expect(redoPayload["values"], {"channel": 2});
+      expect(errorController.visible, false);
 
     });
     test('undo/redo remove', () async{
@@ -1839,7 +1862,7 @@ void main() {
         return http.Response('Not Found', 404);
         
       };
-      
+      errorController.visible = false;
       // create mock controller with three possible nodes, test_load_image and 2 select_channels
       final mockController = CustomNodeEditorController(registry: mockRegistry);
 
@@ -1895,7 +1918,7 @@ void main() {
       expect(undoPayloadAddConnection2["id"], secondConnection.id);
       expect(redoPayload["nodes"], [NodeId("node.test_load_image.0").value, NodeId("node.select_channel.1").value]);
       expect(redoPayload["edges"], [firstConnection.id, secondConnection.id]);
-
+      expect(errorController.visible, false);
     });
 
   });
