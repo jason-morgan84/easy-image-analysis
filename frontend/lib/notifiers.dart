@@ -53,3 +53,27 @@ class ImageStateController extends ChangeNotifier
 ImageStateController leftCanvas = ImageStateController(canvasID: "left_canvas");
 
 ImageStateController rightCanvas = ImageStateController(canvasID: "right_canvas");
+
+
+class ErrorDialogController extends ChangeNotifier
+{
+  bool visible = false;
+  String? title;
+  String? message;
+
+  void popDialog(String title, String message)
+  {
+    this.title = title; 
+    this.message = message; 
+    visible = true;
+    notifyListeners();
+  }
+
+  void killDialog()
+  {
+    visible = false;
+    notifyListeners();
+  }
+}
+
+ErrorDialogController errorController = ErrorDialogController();
