@@ -7,7 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
-## [1.0.0] - 2029-03-11
+## [2.0.0] - 2026-12-08
+
+### Milestone
+
+- Integration of API with functional (but basic) flutter UI using FastAPI.
+
+### Added
+
+- Flutter UI which includes:
+    * Two canvases to display chosen images.
+        - Slider to move between Z-slices.
+        - Lock button to hold image when changes are made to node.
+    * WorkFlow with canvas and node pallete, using node_program_editor.
+        - Customised NodeEditorController class communicates with API on changes to graph.
+- main.py which holds FastAPI functions for sending data to and receiving instructions from UI.
+- Expanded frontend_operations module to hold functions preparing API data for frontend.
+- Defined requirements for API parameter metadata to get parameters from UI.
+    * __note__ The new requirement for default values for parameters expected from UI has broken backwards compatibilty for ImageOperations, which need updating to version 2.0.
+
+### Changed
+- Testing of ImageOperations that require user input (in either ImageOperationDirectory import or image_operations_tests) now requires a defined default value rather than a separate test value.
+
+## [1.0.0] - 2026-11-03
 
 ### Milestone
 
@@ -31,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `shape` from `ParameterMetadata` - this was likely to be hard to define prior to creation in an ImageOperation.
 - Refactored `ImageOperation` to default input and output dictionaries None, to avoid ambiguity about when they were present.
 
-## [0.2.0] - 2029-09-25
+## [0.2.0] - 2026-09-25
 
 ### Added
 - 'ImageOperation' class created to hold an imported image analysis function.
