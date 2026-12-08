@@ -156,6 +156,7 @@
 |07/12/26|0.22.4|Planned unit testing for onLockImage|
 |08/12/26|0.22.5|Updated unit testing for main.py get_lock_image|
 |08/12/26|0.22.6|Updated description of notifiers|
+|08/12/26|0.22.7|Updated image_canvas and graph_canvas unit tests to check for errorController visibility|
 
 # 2. Premise and Aims
 Over the last 10 years, a lot of my research has been based on image analysis. I have developed my own workflows using one or a combination of FIJI, Python and C#. With the ease of high-definition microscopy at various levels, thorough, repeatable and robust image analysis is becoming more and more important – even with the advent of AI, there will always be a role for classical image analysis. However, getting into analysing your own images can have quite a high barrier to entry. This is exacerbated by some of the weaknesses in the image analysis tools mentioned above:
@@ -1194,16 +1195,16 @@ Currently, ErrorDialogs are part of a stack in main.dart, controlled by errorCon
 |remove |remove single edge with "completed" response|edge removed|
 |remove |remove multiple edges with "completed" response|edge removed|
 |remove |remove combination of nodes and edges with "completed" response|elements removed|
-|remove |remove single node with "failed" response|node removed then returned|
-|remove |remove multiple nodes with "failed" response|nodes removed then returned|
-|remove |remove single edge with "failed" response|edge removed then returned|
-|remove |remove multiple edges with "failed" response|edges removed then returned|
-|remove |remove combination of nodes and edges with "failed" response|elements removed then returned|
-|remove |remove single node with no proper response|node removed then returned|
-|remove |remove multiple nodes with no proper response|nodes removed then returned|
-|remove |remove single edge with no proper response|edge removed then returned|
-|remove |remove multiple edges with no proper response|edges removed then returned|
-|remove |remove combination of nodes and edges with no proper response|elements removed then returned|
+|remove |remove single node with "failed" response|node removed then returned and pops errorController|
+|remove |remove multiple nodes with "failed" response|nodes removed then returned and pops errorController|
+|remove |remove single edge with "failed" response|edge removed then returned and pops errorController|
+|remove |remove multiple edges with "failed" response|edges removed then returned and pops errorController|
+|remove |remove combination of nodes and edges with "failed" response|elements removed then returned and pops errorController|
+|remove |remove single node with no proper response|node removed then returned and pops errorController|
+|remove |remove multiple nodes with no proper response|nodes removed then returned and pops errorController|
+|remove |remove single edge with no proper response|edge removed then returned and pops errorController|
+|remove |remove multiple edges with no proper response|edges removed then returned and pops errorController|
+|remove |remove combination of nodes and edges with no proper response|elements removed then returned and pops errorController|
 |undo/redo*|undo/redo addNode|Node removed then returned|
 |undo/redo*|undo/redo addConnection|Connection removed then returned|
 |undo/redo*|undo/redo setParams|Parameter changed undone then redone|
@@ -1223,8 +1224,8 @@ Currently, ErrorDialogs are part of a stack in main.dart, controlled by errorCon
 |getImageData|Call getImageData with failed response from API| returns error|
 |getImageData|Call getImageData with failed connection| returns error|
 |onLockImage|Call onLockImage with succesful response from API| returns expected data|
-|onLockImage|Call onLockImage with failed response from API| reverts isLocked|
-|onLockImage|Call onLockImage with failed connection| reverts isLocked|
+|onLockImage|Call onLockImage with failed response from API| reverts isLocked and pops errorController|
+|onLockImage|Call onLockImage with failed connection| reverts isLocked and pops errorController|
 ### 8.8.2.2 ImageCanvas Widget
 |Component  | Test  |
 |:--        |:--    |
@@ -1232,6 +1233,15 @@ Currently, ErrorDialogs are part of a stack in main.dart, controlled by errorCon
 |ImageCanvas|Widget is shown once image data returned|
 |ImageCanvas|Widget reacts as expected to changing Z-slice through slider|
 
+## 8.9 Smoke test
+This tests a series of actions while API and frontend are connected. After each action, checks for AlertDialogs titled error signifying problems:
+* Drags Load Image node to canvas
+* Drags Select Channel node to canvas
+* Drags connection between nodes
+* Sets Load Image to left canvas
+* Sets Select Channel to right canvas
+* Changes Parameter for Select Channel
+* Locks left canvas
 
 # 9 Versioning
 
