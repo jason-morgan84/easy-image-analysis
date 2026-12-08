@@ -243,7 +243,16 @@ async def get_lock_image(request: Request,
     port_id = data.get('port_id')
     is_locked = data.get('is_locked')
     canvas_id = data.get('canvas_id')
-    if is_locked:
+    if not isinstance(canvas_id, str):
+        log(logger,ExportError,f"get_lock_image called with no canvas_id","main.py","get_lock_image")
+        return {"status": "failed"}
+    elif not isinstance(node_id, str):
+        log(logger,ExportError,f"get_lock_image called with no node_id","main.py","get_lock_image",canvas_id)
+        return {"status": "failed"}
+    elif not isinstance(port_id, str):
+        log(logger,ExportError,f"get_lock_image called with no port_id","main.py","get_lock_image",canvas_id)
+        return {"status": "failed"}
+    elif is_locked:
         try:
             map[canvas_id] = {"metadata": copy.copy(wf.nodes[node_id].output_ports[port_id].metadata),
                                             "data": copy.copy(wf.nodes[node_id].output_ports[port_id].data)}

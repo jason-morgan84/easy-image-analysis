@@ -644,10 +644,36 @@ def test_get_lock_image_invalid_node(test_workflow, test_lockmap):
 
     assert "left_canvas" not in test_lockmap.keys()
 
+def test_get_lock_image_no_node(test_workflow, test_lockmap):
+    payload = {"canvas_id": "left_canvas",
+               "port_id": "image.output",
+               "is_locked": True}
+
+    # check response is correct
+    response = client.post("/lock_image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+    assert "left_canvas" not in test_lockmap.keys()
+
 def test_get_lock_image_invalid_port(test_workflow, test_lockmap):
     payload = {"canvas_id": "left_canvas",
                "node_id": "node.select_channel.1",
                "port_id": "no_port_here",
+               "is_locked": True}
+
+    # check response is correct
+    response = client.post("/lock_image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+    assert "left_canvas" not in test_lockmap.keys()
+
+def test_get_lock_image_no_port(test_workflow, test_lockmap):
+    payload = {"canvas_id": "left_canvas",
+               "node_id": "node.select_channel.1",
                "is_locked": True}
 
     # check response is correct
