@@ -59,6 +59,11 @@ for id, ImageOperation in image_operation_directory.image_operation_list.items()
     except Exception as e:
         log(logger, f"failed to generate ImageOperation description for frontend for '{id}: {e}")
 
+    
+@app.get("/check_ready")
+async def get_operations():
+    return {"status": "ready"}
+
 @app.get("/operations")
 async def get_operations():
     operations_dict = {}
