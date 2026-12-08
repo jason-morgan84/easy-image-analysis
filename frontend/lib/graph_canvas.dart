@@ -5,10 +5,6 @@ import 'dart:convert';
 import 'notifiers.dart';
 import 'app_http.dart';
 
-
-
-
-
 // define a class to Type data imported from backend
 class TypeListItem{
   late String name;
@@ -39,7 +35,6 @@ class PortDescription{
     isInput = (json['is_input'] as bool?) ?? true;
   }
 }
-
 
 class ParameterDescription{
   late String name;
@@ -179,6 +174,7 @@ Future<List<TypeListItem>> getTypeList() async {
 }
 
 late Map<String,NodeDescription> nodeDefinitionsList;
+
 // extends NodeEditorController with custom commands for adding, deleting and editing nodes and
 // adding and deleting connections to call relevant backend functions
 class CustomNodeEditorController extends NodeEditorController
@@ -202,16 +198,17 @@ class CustomNodeEditorController extends NodeEditorController
     if (response.statusCode == 200)
     {
       var responseDecode = json.decode(response.body);
-
       // if the response is not that a node with the correct id was created in backend, delete the node from frontend
       if (responseDecode["status"] != "completed" || responseDecode["node"] != node.id)
       {
         deleteNode(node.id);
+        errorController.popDialog("Error", "API failed adding node");
       }
     }
     else
     {
       deleteNode(node.id);
+      errorController.popDialog("Error", "Connection failed adding node");
     }
   }
 
@@ -225,19 +222,21 @@ class CustomNodeEditorController extends NodeEditorController
       },
       body: json.encode({"nodes": nodes.toList(), "edges": edges.toList()}),
     );
-    var responseDecode = json.decode(response.body);
     if (response.statusCode == 200)
     {
+      var responseDecode = json.decode(response.body);
       if (responseDecode["status"] == "failed")
       {
         // if removal wasn't sucessful on backend, undo removal on frontend
         undo();
+        errorController.popDialog("Error", "API failed graph element removal");
 
       }
     }
     else
     {
       undo();
+      errorController.popDialog("Error", "Connection failed on graph element removal");
     }
 
   }
@@ -256,13 +255,20 @@ class CustomNodeEditorController extends NodeEditorController
         "target_node": connection.target.node,
         "target_port": connection.target.port}),
     );
-    var responseDecode = json.decode(response.body);
-    if (responseDecode["status"] == "failed")
+    if (response.statusCode == 200)
+    {
+      var responseDecode = json.decode(response.body);
+      if (responseDecode["status"] == "failed")
+      {
+        remove(edges:[connection.id]);
+        errorController.popDialog("Error", "API failed adding connection");
+      }
+    }
+    else
     {
       remove(edges:[connection.id]);
+      errorController.popDialog("Error", "Connection failed on adding connection");
     }
-
-
   }
   
   void onSetParams(NodeId id, Map<String, Object?> values) async
@@ -276,11 +282,12 @@ class CustomNodeEditorController extends NodeEditorController
   );
   if (response.statusCode == 200)
   {
-  var responseDecode = json.decode(response.body);
-  if (responseDecode["status"] == "failed")
-  {
-    undo();
-  }
+    var responseDecode = json.decode(response.body);
+    if (responseDecode["status"] == "failed")
+    {
+      undo();
+      errorController.popDialog("Error", "API failed changing parameter");
+    }
   else
     {
       // update image if it currently shows an updated downstream node
@@ -297,6 +304,7 @@ class CustomNodeEditorController extends NodeEditorController
   else
   {
     undo();
+    errorController.popDialog("Error", "Connection failed changing parameter");
   }
 
   }
@@ -484,6 +492,7 @@ class WorkflowCanvas extends StatefulWidget {
   @override
     State<WorkflowCanvas> createState() => _WorkflowCanvasState();
 }
+
 class _WorkflowCanvasState extends State<WorkflowCanvas> {
   // Safe: Handled once per page lifecycle
   late final Future<List<dynamic>> _initDataFuture;
