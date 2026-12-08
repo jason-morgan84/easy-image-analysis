@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Milestone
 
 - Integration of API with functional (but basic) flutter UI using FastAPI.
+- Moving forward, commits should specify scope (ui), (api) or (ui,api)
 
 ### Added
 
