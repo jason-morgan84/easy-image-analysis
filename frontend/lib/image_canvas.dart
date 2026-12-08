@@ -109,6 +109,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                 children: [
                   Image.memory(snapshot.data!.imageBytes, width: 512, height: 512, gaplessPlayback: true,),
                   IconButton(
+                    key: Key('lock_button_${widget.imageController.canvasID}'),
                     onPressed: () {
                       setState(() {
                         widget.imageController.isLocked = !widget.imageController.isLocked;
