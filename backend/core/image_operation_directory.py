@@ -159,7 +159,7 @@ class ImageOperationDirectory():
         """imports functions where major version is 1"""
         raise VersionError(f"ImportOperationDirectory not back compatible to major version 1, cannot import '{image_op}'")
 
-    def import_1(self, image_op):
+    def import_2(self, image_op):
         """imports functions where major version is 2"""
         imported_image_op = image_op()
         return imported_image_op
