@@ -210,6 +210,39 @@ In general, as long as the code only uses the permitted imports, doesn't generat
 
 ### UI Inputs
 
+The currently available input options for getting parameters from the user are:
+
+
+Integer (either slider or keyboard input):
+* user_input_method should be "integer"
+* user_input_options should include:
+    - "slider" - (optional) boolean value, defaults to false. Set to true if you want input using a slider
+    - "unit" - (optional) string value for units, defaults to ""
+    - "min" - (required for sliders) minimum value as integer
+    - "max" - (required for sliders) maximum value as integer
+    - "step" - (required for sliders) value by which slider increments
+
+Dropdown box:
+* user_input_method should be "dropdown"
+* user_input_options should include:
+    - "values" listing possible values as strings
+
+File open:
+* user_input_method should be "file_open"
+* user_input_options should include:
+    - "extensions" listing acceptable file extensions
+
+File close:
+* user_input_method should be "file_close"
+* user_input_options should include:
+    - "extensions" listing acceptable file extensions
+
+Text input:
+* user_input_method should be "text"
+* currently, any unrecognised input method will show a text box
+
+
+
 
 ## Testing ImageOperations
 
