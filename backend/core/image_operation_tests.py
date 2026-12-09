@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from core.image_operation_directory import ImageOperationDirectory
-from core.data_checks import check_data_dictionary_value, check_metadata_dictionary, check_data_dictionary
+from core.data_checks import check_data_dictionary_value, check_metadata_dictionary, check_data_dictionary, sample_data
 from core.metadata import ImageMetadata, ParameterMetadata
 from core.io_image_operations import LoadImage, SaveImage, LoadImageBinary
 from core.constants import DataPolicy, project_root_dir
@@ -15,6 +15,7 @@ from core.error_handling import ExportError
 import os
 import traceback
 import copy
+import numpy as np
 
 test_image_location = os.path.join(project_root_dir, "backend", "tests", "test_images")
 test_image_output_location = os.path.join(project_root_dir, "backend", "image_operations", "image_operation_test_output")
@@ -193,9 +194,16 @@ def test_sample_data(imported_function):
             raise RuntimeError(f"error creating test image data for function: {e}")
 
         # check if test input parameters have been passed
-        input_parameter = imported_function.test_input_parameters if hasattr(imported_function, "test_input_parameters") else None
-        if imported_function.input_parameter_metadata is not None and input_parameter is None:
-            raise RuntimeError(f"no sample test_input_parameters provided for function")
+        input_parameter = {}
+        if imported_function.input_parameter_metadata is not None:
+            for key, value in imported_function.input_parameter_metadata.items():
+                if value.user_input:
+                    if value.dtype.is_array:
+                        input_parameter[key] = np.array(value.ui_element_options["default"], value.dtype.numpy)
+                    else:
+                        input_parameter[key] = value.dtype.numpy(value.ui_element_options["default"])
+                else:
+                    input_parameter[key] = sample_data(dtype=value.dtype)
 
         # check if test input parameters are valid
         if imported_function.input_parameter_metadata is not None:
