@@ -10,7 +10,7 @@ import numpy as np
 import skimage as ski
 import math
 
-version = "1.0.0"
+version = "2.0.0"
 
 
 class ApplyThresholdValue(ImageOperation):

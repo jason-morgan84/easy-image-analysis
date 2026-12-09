@@ -3,7 +3,7 @@ from core.metadata import ImageMetadata, ParameterMetadata
 from core.shape import Shape
 from core.constants import DataPolicy
 
-version = "1.0.0"
+version = "2.0.0"
 class CodeCorrectUserInput(ImageOperation):  
     def __init__(self):
         super().__init__(

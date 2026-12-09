@@ -3,7 +3,7 @@ from core.shape import Shape
 from core.constants import DataPolicy
 from core.metadata import ImageMetadata
 
-version = "1.0.0"
+version = "2.0.0"
 
 class InvalidArguement(ImageOperation):
     def __init__(self):

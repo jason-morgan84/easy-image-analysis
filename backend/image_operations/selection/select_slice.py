@@ -10,7 +10,7 @@ from core.constants import DataPolicy
 from scipy import ndimage
 import numpy as np
 
-version = "1.0.0"
+version = "2.0.0"
 
 
 class SelectSlice(ImageOperation):

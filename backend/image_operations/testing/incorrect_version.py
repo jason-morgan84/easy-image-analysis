@@ -3,7 +3,7 @@ from core.metadata import ImageMetadata
 from core.shape import Shape
 from core.constants import DataPolicy
 
-version = "2"
+version = "12"
 
 class IncorrectVersion(ImageOperation):
     def __init__(self):

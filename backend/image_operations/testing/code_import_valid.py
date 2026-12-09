@@ -5,7 +5,7 @@ from core.metadata import ImageMetadata
 import math
 from numpy import ndarray
 
-version = "1.0.0"
+version = "2.0.0"
 class SameImage(ImageOperation):
     
     def __init__(self):

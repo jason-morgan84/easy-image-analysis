@@ -3,7 +3,7 @@ from core.metadata import ImageMetadata
 from core.shape import Shape
 from core.constants import DataPolicy
 import numpy as np
-version = "1.0.0"
+version = "2.0.0"
 class FloatInput(ImageOperation):
     
     def __init__(self):

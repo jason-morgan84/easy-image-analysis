@@ -3,7 +3,7 @@ from core.metadata import ImageMetadata
 from core.shape import Shape
 from core.constants import DataPolicy
 
-version = "2.0.0"
+version = "8.0.0"
 
 class UnexpectedVersion(ImageOperation):
     def __init__(self):

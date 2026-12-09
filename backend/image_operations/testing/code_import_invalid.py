@@ -5,7 +5,7 @@ from core.constants import DataPolicy
 import pytest
 from sys import path
 
-version = "1.0.0"
+version = "2.0.0"
 class SameImage(ImageOperation):
     
     def __init__(self):

@@ -18,7 +18,7 @@ import numpy as np
 """version number ImageOperation is designed for.
 This is required for modules to be imported, must be in major.minor.patch format
 """
-version = "1.0.0"
+version = "2.0.0"
 
 
 class GuassianFilter(ImageOperation):

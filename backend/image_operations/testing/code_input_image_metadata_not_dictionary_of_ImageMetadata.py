@@ -3,7 +3,7 @@ from core.metadata import ImageMetadata
 from core.shape import Shape
 from core.constants import DataPolicy
 
-version = "1.0.0"
+version = "2.0.0"
 class CodeInputImageMetadataNotDictionaryImageMetadata(ImageOperation):
     
     def __init__(self):
