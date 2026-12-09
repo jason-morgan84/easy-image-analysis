@@ -30,7 +30,8 @@ class ImageOperationDirectory():
         self.image_operation_list = {}
         self.testing = testing
         self.version_image_map = {"0": lambda attr: self.import_0(attr),
-                                  "1": lambda attr: self.import_1(attr)}
+                                  "1": lambda attr: self.import_1(attr),
+                                  "2": lambda attr: self.import_2(attr)}
         self.logger = logger if logger else []
         self.disallowed_modules = set()
 
@@ -156,6 +157,10 @@ class ImageOperationDirectory():
 
     def import_1(self, image_op):
         """imports functions where major version is 1"""
+        raise VersionError(f"ImportOperationDirectory not back compatible to major version 1, cannot import '{image_op}'")
+
+    def import_1(self, image_op):
+        """imports functions where major version is 2"""
         imported_image_op = image_op()
         return imported_image_op
     
