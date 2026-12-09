@@ -1,0 +1,66 @@
+
+"""standard imports required for all ImageOperation"""
+from core.image_operation import ImageOperation
+from core.metadata import ImageMetadata, ParameterMetadata
+from core.shape import Shape
+from core.constants import DataPolicy
+
+"""specific imports required for this function"""
+import numpy as np
+import skimage as ski
+import math
+
+version = "2.0.0"
+
+
+class Open(ImageOperation):
+    
+    def __init__(self):
+        super().__init__(
+            name="Open",
+            id="open", 
+            category="",
+            version="",
+            # An explanation to the user of what the function does and what its inputs are
+            docs= "Applies open to a binary image a set number of times. Erode applies an erosion followed by a dilation, removing noise and thin connections from the foreground while keeping the overall size roughly the same.",
+            alerts=None, 
+
+            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageBinary, 
+                                                  image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1), 
+                                                  image_map=Shape(c=0, z=1, y=2, x=3))},
+            input_parameter_metadata={"Iterations": ParameterMetadata(dtype=DataPolicy.ValueInt, 
+                                                                 user_input=True,
+                                                                 ui_element="integer",
+                                                                 ui_element_options={"slider": True, "min": 0, "max": 10, "step": 1, "default": 10})},
+            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageBinary,
+                                                            image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
+                                                            image_map=Shape(c=0, z=1, y=2, x=3))},
+
+            )
+                   
+    def execute(self):
+        """ get inputs from input dictionaries:"""
+        input_image = self.input_image["input"]
+        iterations = self.input_parameter["Iterations"]
+
+        output_image = np.zeros_like(input_image, np.uint8)
+
+        # for each slice/channel, open image n times
+        for n in range(iterations):
+            for c, channel in enumerate(input_image):
+                for z, slice in enumerate(channel):
+                    output_image[c][z] = ski.morphology.opening(input_image[c][z])
+
+        self.output_image = {"output": output_image}
+
+
+
+
+
+
+
+
+
+
+
+
