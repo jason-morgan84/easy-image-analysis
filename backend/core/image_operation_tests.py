@@ -160,7 +160,7 @@ def test_sample_data(imported_function):
         for key, value in imported_function.input_image_metadata.items():
             # load input image(s) that matches image_type (binarised or non-binarised) and adjust to image dtype
             if value.dtype == DataPolicy.ImageBinary:
-                image = LoadImageBinary().load_image(os.path.join(test_image_location, "test_image_binary.tif"), shape = "ZYX")
+                image = LoadImageBinary().load_image(os.path.join(test_image_location, "test_image_binary.tif"), shape = "ZCYX")
             else:
                 image = LoadImage().load_image(path = os.path.join(test_image_location, "test_image_8bit.tif"), shape = "ZCYX")
                 if value.dtype == DataPolicy.ImageFloat:
@@ -214,7 +214,6 @@ def test_sample_data(imported_function):
                                             identifier = "input_parameter")
             except Exception as e:
                 raise RuntimeError(f"error in test parameter data for function: {e}")
-        
         # run imported function with given image dictionary
         try:
             output_image, output_parameter = ImageOperationDirectory().test_function(function=imported_function, 
@@ -223,14 +222,15 @@ def test_sample_data(imported_function):
            
         except Exception as execution_exception:
             raise RuntimeError(f"function fails to run with sample data: {e}")
-                                                
+                                               
         # save output image
         if output_image:
             try:
                 for key, value in output_image.items():
-                    
-                    SaveImage().save_image(image = imported_function.output_image_metadata[key].dtype._convert(value = value, dtype=DataPolicy.ImageInt), 
+                    image_to_save = imported_function.output_image_metadata[key].dtype._convert(value = value, dtype=DataPolicy.ImageInt)
+                    SaveImage().save_image(image = image_to_save, 
                                         path = os.path.join(test_image_output_location, imported_function.id +"_"+ key + "_output.tif"))
+                    print(os.path.join(test_image_output_location, imported_function.id +"_"+ key + "_output.tif"))
             except Exception as e:
                 raise(ExportError(f"error saving image '{key}': {e}"))
 
