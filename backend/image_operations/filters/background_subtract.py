@@ -22,7 +22,7 @@ class BackgroundSubtract(ImageOperation):
             category="",
             version="",
             # An explanation to the user of what the function does and what its inputs are
-            docs= "Applis an auto threshold method to an entire image (including all present channels and z-slices) based on one of a number of auto thresholding methods.",
+            docs= "Applies an auto threshold method to an entire image (including all present channels and z-slices) based on one of a number of auto thresholding methods.",
             alerts= "Background subtract can be slow for large images or images with multiple slices or channels, particular when the radius is high.", 
 
             input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt, 
