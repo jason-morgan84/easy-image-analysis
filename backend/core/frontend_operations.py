@@ -6,7 +6,7 @@ from core.interface_classes import Node
 import cv2
 from core.constants import project_root_dir
 from core.image_operation import ImageOperation
-import copy
+from fastapi.encoders import jsonable_encoder
 
 lut_folder_location = os.path.join(project_root_dir, "frontend", "luts")
 
@@ -103,6 +103,12 @@ def create_frontend_node_description(image_operation):
         )
     frontend_node_description.ports = ports
     frontend_node_description.parameters = parameters
+
+    # checks that the description is serialisable for transmission to frontend - protects against hard to find issues when attempting to send via FastAPI
+    try:
+        jsonable_encoder(frontend_node_description)
+    except Exception as e:
+        raise ValueError(f"FrontendNodeDescription for '{image_operation.id}' contains non-JSON-serialisable data: {e}")
 
     return frontend_node_description
 

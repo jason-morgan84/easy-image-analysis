@@ -8,7 +8,6 @@ def test_type_checks():
         create_frontend_node_description("image_operation")
 
 def test_correct_output():
-
     # set up logger
     logger = []
 
@@ -50,5 +49,18 @@ def test_correct_output():
             assert port.is_input == True
             assert port.user_input_method == "integer"
             assert port.user_input_options == {"type": "slider", "min": 0, "max": 10, "step": 1, "slider": True}
+
+def test_non_serialisable_output():
+    # set up logger
+    logger = []
+
+    # set up image operation directory
+    image_operation_directory = ImageOperationDirectory(logger=logger,testing=True)
+
+    # import ImageOperations
+    image_operation_directory.import_operations_dict()
+
+    with pytest.raises(ValueError, match = "contains non-JSON-serialisable data"):
+        output = create_frontend_node_description(image_operation_directory.image_operation_list["code_input_parameter_metadata_non_serialisable_input"])
 
 
