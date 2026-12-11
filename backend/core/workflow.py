@@ -22,7 +22,7 @@ class WorkFlow:
     
     @property
     def image_operation_directory(self):
-        return self._image_operation_directiory
+        return self._image_operation_directory
 
     @image_operation_directory.setter
     def image_operation_directory(self, directory):

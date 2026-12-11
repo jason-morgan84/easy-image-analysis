@@ -93,12 +93,19 @@ async def get_new_node(request: Request,
         log(logger,GraphError,"error creating node: {e}","main.py","get_new_node",id)
 
     print(f"NODES: {wf.nodes.keys()}")
+
     if id in wf.nodes.keys() and wf.nodes[id].image_operation.id == image_operation:
         try:
             background_tasks.add_task(wf.update_graph)
         except Exception as e:
             print(f"failed to create background task: {e}")
-        return{"status": "completed", "node": id, "downstream_nodes": wf.get_downstream_nodes(id)}
+        output = {"status": "completed",
+               "downstream_nodes": wf.get_downstream_nodes(id)}
+
+        # if there's an alert associated with the node, pass it to the UI
+        if wf.image_operation_directory.image_operation_list[wf.nodes[id].image_operation.id].alerts:
+            output["warning"] = wf.image_operation_directory.image_operation_list[wf.nodes[id].image_operation.id].alerts
+        return output
     else:
         return{"status": "failed", "node": id}
 
@@ -229,7 +236,10 @@ async def get_image(request: Request,
         img.save(buffer, format="PNG")
         base64_str = base64.b64encode(buffer.getvalue()).decode("utf-8")
         
-        return {"status":"completed", "z_max": image_size["z"], "c_max": image_size["c"], "image_bytes": base64_str}
+        return {"status":"completed", 
+                "z_max": image_size["z"], 
+                "c_max": image_size["c"], 
+                "image_bytes": base64_str}
     except Exception as e:
         log(logger,ExportError,f"error creating image: {e}","main.py","get_image",".".join([node_id,port_id]))
         return {"status": "failed", "error":{e}}
