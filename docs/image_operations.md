@@ -248,7 +248,7 @@ Text input:
 
 To test your a new function, save it to the ImageOperations folder or a subfolder (note, folders for ImageOperations should not be nested more than a single folder deep). Then run in terminal (leaving function_folder blank if ImageOperation is not in a subfolder):
 ```
-python backend/core/image_operation_tests.py function_name function_folder
+python core/image_operation_tests.py function_name function_folder
 ```
 
 This test function will test the ImageOperation on sample biological data transformed to match input_image_metadata. To use the test function if input parameters are required, a dictionary of test inputs should be added to the ImageOperation as instance variable test_input_parameters.
