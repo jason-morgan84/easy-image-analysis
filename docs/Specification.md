@@ -159,6 +159,7 @@
 |08/12/26|0.22.7|Updated image_canvas and graph_canvas unit tests to check for errorController visibility|
 |11/12/26|0.23.0|Added unit test for main.py get_new_node() sending ImageOperation alerts|
 |11/12/26|0.23.1|Added unit test frontend_operations create_frontend_node_description for catching non-serialisable data|
+|11/12/26|0.23.2|Added unit test for customNodeController addNode for warning dialogue if added node associated with an alert|
 # 2. Premise and Aims
 Over the last 10 years, a lot of my research has been based on image analysis. I have developed my own workflows using one or a combination of FIJI, Python and C#. With the ease of high-definition microscopy at various levels, thorough, repeatable and robust image analysis is becoming more and more important – even with the advent of AI, there will always be a role for classical image analysis. However, getting into analysing your own images can have quite a high barrier to entry. This is exacerbated by some of the weaknesses in the image analysis tools mentioned above:
 1.	It’s hard to compare the output to the input, particularly when stringing together multiple steps.
@@ -1184,6 +1185,7 @@ Currently, ErrorDialogs are part of a stack in main.dart, controlled by errorCon
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 |add_nodes |add node with "completed" response|node added to graph|
+|add_nodes |notifiers warning dialogue if API returns that node has a user alert|errorController notifier updated|
 |add_nodes |add node sends warning when ImageOperation has an alert|warning sent to frontend|
 |add_nodes |add node with "failed" response|node added to graph then removed|
 |add_nodes |add node with no response|node added to graph then removed|

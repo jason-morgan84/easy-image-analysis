@@ -100,6 +100,57 @@ void main() {
 
         
     });
+
+    test('warns on node alert', () async 
+    {
+      // set up mock http API returns
+      mockHandler = (request) async {
+        if (request.url.path == '/new_node') 
+        {
+          final body = json.decode(request.body);
+          return http.Response(
+            json.encode({
+              "status": "completed",
+              "node": body["id"],
+              "warning": "Warning message",
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+      };
+      // create mock controller with two possible nodes, test_load_image and select_channel
+
+      final mockController = CustomNodeEditorController(registry: mockRegistry);
+
+      // create two new nodes with overridden addNode
+      final firstNode = mockController.addNode("test_load_image", position: Offset(0, 0));
+      final secondNode = mockController.addNode("select_channel", position: Offset(0, 0));
+      await pumpEventQueue();
+
+      // check addNode override id working as expected
+      expect(firstNode.id.value, "node.test_load_image.0");
+      expect(secondNode.id.value, "node.select_channel.1");
+      expect(mockController.identifier, 2);
+
+      expect(recordedRequests.length, 2);
+      final firstPayload = json.decode(recordedRequests[0].body);
+      final secondPayload = json.decode(recordedRequests[1].body);
+
+      expect(firstPayload["image_operation"], "test_load_image");
+      expect(firstPayload["id"], "node.test_load_image.0");
+
+      expect(secondPayload["image_operation"], "select_channel");
+      expect(secondPayload["id"], "node.select_channel.1");
+
+
+      expect(mockController.graph.nodeCount, 2);
+      expect(errorController.title, "Warning");
+      expect(errorController.message, "Warning message");
+      expect(errorController.visible, true);
+
+        
+    });
     test('removes node when API rejects', () async 
     { 
             // set up mock http API returns
