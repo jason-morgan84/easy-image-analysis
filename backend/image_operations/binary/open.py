@@ -46,11 +46,13 @@ class Open(ImageOperation):
         output_image = np.zeros_like(input_image, np.uint8)
 
         # for each slice/channel, open image n times
-        for n in range(iterations):
-            for c, channel in enumerate(input_image):
-                for z, slice in enumerate(channel):
-                    output_image[c][z] = ski.morphology.opening(input_image[c][z])
-
+        for c, channel in enumerate(input_image):
+            for z, slice in enumerate(channel):
+                working_image = slice.copy()
+                for n in range(iterations):
+                    working_image = ski.morphology.opening(working_image)
+                output_image[c][z] = working_image.copy()
+                
         self.output_image = {"output": output_image}
 
 

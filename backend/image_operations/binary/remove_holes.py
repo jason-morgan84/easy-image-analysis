@@ -31,7 +31,7 @@ class RemoveHoles(ImageOperation):
             input_parameter_metadata={"Max Size": ParameterMetadata(dtype=DataPolicy.ValueInt, 
                                                                  user_input=True,
                                                                  ui_element="integer",
-                                                                 ui_element_options={"default": 64})},
+                                                                 ui_element_options={"default": 64, min:0, max:1000})},
             output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageBinary,
                                                             image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                             image_map=Shape(c=0, z=1, y=2, x=3))},
@@ -48,7 +48,7 @@ class RemoveHoles(ImageOperation):
         # for each slice/channel, remove holes smaller than max_size
         for c, channel in enumerate(input_image):
             for z, slice in enumerate(channel):
-                output_image[c][z] = ski.morphology.remove_small_holes(slice, max_size=max_size)
+                output_image[c][z] = ski.morphology.remove_small_holes(slice.astype(bool), max_size=max_size)
 
         self.output_image = {"output": output_image}
 
