@@ -134,6 +134,22 @@ def test_get_new_node_valid_node(test_workflow):
     # test that nodes in workflow
     assert "new_node" in test_workflow.nodes.keys()
 
+def test_get_new_node_valid_node_with_warning(test_workflow):
+    payload = {"id": "new_node", 
+               "image_operation": "background_subtract"}
+
+    response = client.post("/new_node", json=payload)
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+    assert data["warning"]
+    assert data["warning"] == test_workflow.image_operation_directory.image_operation_list["background_subtract"].alerts
+
+    # test that nodes in workflow
+    assert "new_node" in test_workflow.nodes.keys()
+
 def test_get_new_node_invalid_node(test_workflow):
     payload = {"id": "new_node", 
                "image_operation": "i_dont_exist"}
