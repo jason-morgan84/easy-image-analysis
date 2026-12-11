@@ -193,34 +193,12 @@ def test_sample_data(imported_function):
         except Exception as e:
             raise RuntimeError(f"error creating test image data for function: {e}")
 
-        # check if test input parameters have been passed
-        input_parameter = {}
-        if imported_function.input_parameter_metadata is not None:
-            for key, value in imported_function.input_parameter_metadata.items():
-                if value.user_input:
-                    if value.dtype.is_array:
-                        input_parameter[key] = np.array(value.ui_element_options["default"], value.dtype.numpy)
-                    else:
-                        input_parameter[key] = value.dtype.numpy(value.ui_element_options["default"])
-                else:
-                    input_parameter[key] = sample_data(dtype=value.dtype)
-
-        # check if test input parameters are valid
-        if imported_function.input_parameter_metadata is not None:
-            try:
-                check_data_dictionary_value(data = input_parameter, 
-                                            metadata=imported_function.input_parameter_metadata,
-                                            dtype=ParameterMetadata,
-                                            identifier = "input_parameter")
-            except Exception as e:
-                raise RuntimeError(f"error in test parameter data for function: {e}")
         # run imported function with given image dictionary
         try:
             output_image, output_parameter = ImageOperationDirectory().test_function(function=imported_function, 
-                                                                                        input_image_dictionary = input_image, 
-                                                                                        input_parameter_dictionary = input_parameter)
+                                                                                        input_image_dictionary = input_image)
            
-        except Exception as execution_exception:
+        except Exception as e:
             raise RuntimeError(f"function fails to run with sample data: {e}")
                                                
         # save output image

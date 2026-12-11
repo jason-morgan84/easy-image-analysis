@@ -196,7 +196,7 @@ class ImageOperationDirectory():
 
         # if dictionaries exist, their format will have been checked by ImageOperation clas      
 
-    def test_function(self, function, input_image_dictionary = None, input_parameter_dictionary = None):
+    def test_function(self, function, input_image_dictionary = None):
         """tests functions by providing sample inputs (given requested input dtype, shape etc). Actual outputs are checked in ImageOperation.run_code and any
         errors will be chained here, then to input_list function where they're logged."""
         # default values for each image dimension if function is indifferent to shape in that dimension
@@ -254,12 +254,6 @@ class ImageOperationDirectory():
                 else:
                     input_parameter[key] = sample_data(dtype=value.dtype)
 
-            # remove once above section tested
-            """
-            input_parameter = function.test_input_parameters if hasattr(function, "test_input_parameters") else None
-            if function.input_parameter_metadata is not None and input_parameter is None:
-                raise RuntimeError(f"no sample test_input_parameters provided for function")
-            """
             # check if generated input parameters are valid
             try:
                 check_data_dictionary_value(data = input_parameter, 
