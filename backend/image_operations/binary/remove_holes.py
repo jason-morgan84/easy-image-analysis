@@ -31,7 +31,7 @@ class RemoveHoles(ImageOperation):
             input_parameter_metadata={"Max Size": ParameterMetadata(dtype=DataPolicy.ValueInt, 
                                                                  user_input=True,
                                                                  ui_element="integer",
-                                                                 ui_element_options={"default": 64, min:0, max:1000})},
+                                                                 ui_element_options={"default": 64, "min":0, "max":1000})},
             output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageBinary,
                                                             image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                             image_map=Shape(c=0, z=1, y=2, x=3))},
