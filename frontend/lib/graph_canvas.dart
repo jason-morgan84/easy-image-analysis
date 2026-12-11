@@ -588,6 +588,12 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                 // to allow option to present image in either left or right canvas.
                 //NOTE: canvas contains nodeMenuActions: Extra actions of the node overlay / context menu.
                 // menus contains NodeMenuAction, a custom action of the node menu.
+                // format for limiting menu item to specific nodes:
+                //isVisible: (node) => node.type == 'load_image',);
+                // when view left and show data both need to be seen, use tags for nodes in nodedefinitions:
+                // image_output: has (at least 1) image output
+                // data_output: has (at least 1) data output
+                // use to add parameters to choose between images/data for output
                 void showNode(NodeId node, String direction)
                 {
                   final Map<String,ImageStateController> imageControllerMap = {'left': leftCanvas, 'right': rightCanvas}; 
@@ -610,6 +616,9 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                 final leftCanvasCommand = NodeMenuAction(icon: Icons.arrow_left, 
                                                           label: "View Left", 
                                                           onSelected: (controller, node) => showNode(node.id,"left"),);
+
+//        
+
                 final rightCanvasCommand = NodeMenuAction(icon: Icons.arrow_right, 
                                                           label: "View Right", 
                                                           onSelected: (controller, node) => showNode(node.id,"right"),);
