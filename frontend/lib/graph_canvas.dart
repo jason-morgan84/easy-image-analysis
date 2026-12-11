@@ -198,17 +198,21 @@ class CustomNodeEditorController extends NodeEditorController
     if (response.statusCode == 200)
     {
       var responseDecode = json.decode(response.body);
+      if (responseDecode["status"] == "completed") 
+      {
+        // if node is associated with a warning, this is returned from the API and displayed to the user
+        if(responseDecode["warning"]!=null)
+        {
+          errorController.popDialog("Warning", responseDecode["warning"]);
+        }
+
+      }
       // if the response is not that a node with the correct id was created in backend, delete the node from frontend
-      if (responseDecode["status"] != "completed" || responseDecode["node"] != node.id)
+      if (responseDecode["status"] != "completed")
       {
         deleteNode(node.id);
         errorController.popDialog("Error", "API failed adding node");
       }
-    }
-    else
-    {
-      deleteNode(node.id);
-      errorController.popDialog("Error", "Connection failed adding node");
     }
   }
 
