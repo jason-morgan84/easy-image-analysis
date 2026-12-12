@@ -1,7 +1,7 @@
 from core.image_operation_directory import ImageOperationDirectory
 from core.workflow import WorkFlow
 from core.frontend_operations import FrontendTypeDescription, create_frontend_node_description, create_image
-from core.constants import DataPolicy
+from core.constants import DataPolicy, log_file
 from core.data_checks import sample_data
 from fastapi import FastAPI, Request, BackgroundTasks, Depends
 from core.error_handling import log, GraphError, ExportError
@@ -10,9 +10,20 @@ import io
 import base64
 import copy
 import uvicorn
+import os
+
 
 # set up logger
 logger = []
+
+# check for log file and clear or create
+if os.path.exists(log_file):
+    with open(log_file, "r+") as f:
+        f.seek(0)
+        f.truncate()
+else:
+    with open(log_file, 'w') as f:
+        pass
 
 # set up image operation directory
 image_operation_directory = ImageOperationDirectory(logger=logger)
