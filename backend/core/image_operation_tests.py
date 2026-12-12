@@ -148,15 +148,11 @@ def test_image_operation(image_operation_name, image_operation_folder, sample_im
 
     return function_errors
 
-
-
-        
-
-
-       
+# uses the same image test used for testing an imported ImageOperation (ImageOperationDirectory.test_function)
 def test_sample_data(imported_function):
     if imported_function:
         input_image = {}
+        # first modifies sample image data to function requirements
         for key, value in imported_function.input_image_metadata.items():
             # load input image(s) that matches image_type (binarised or non-binarised) and adjust to image dtype
             if value.dtype == DataPolicy.ImageBinary:
@@ -184,7 +180,7 @@ def test_sample_data(imported_function):
             # add to image dictionary
             input_image[key] = image.copy()
        
-        # check input image and parameters
+        # then checks input image
         try:
             check_data_dictionary_value(data = input_image,
                                         metadata=imported_function.input_image_metadata,
@@ -193,7 +189,7 @@ def test_sample_data(imported_function):
         except Exception as e:
             raise RuntimeError(f"error creating test image data for function: {e}")
 
-        # run imported function with given image dictionary
+        # then tests imported function with given image dictionary
         try:
             output_image, output_parameter = ImageOperationDirectory().test_function(function=imported_function, 
                                                                                         input_image_dictionary = input_image)
@@ -201,7 +197,7 @@ def test_sample_data(imported_function):
         except Exception as e:
             raise RuntimeError(f"function fails to run with sample data: {e}")
                                                
-        # save output image
+        # and saves the output image
         if output_image:
             try:
                 for key, value in output_image.items():
