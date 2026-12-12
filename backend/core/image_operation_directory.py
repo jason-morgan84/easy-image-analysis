@@ -11,21 +11,12 @@ import ast
 import inspect
 import numpy as np
 
-
-
 class ImageOperationDirectory():
     """Key constants for importing ImageOperations"""
     package_folder = "image_operations" # name of base folder for ImageOperations packages
     backend_path = os.path.join(project_root_dir, "backend") # defines path of backend
-    permitted_imports = {"core",
-                         "math", 
-                         "numpy",
-                         "scipy",
-                         "skimage",
-                         "ndimage",
-                         "pillow"} # defines permitted imports in ImageOperations
+    permitted_imports = core.constants.permitted_imports.keys()
  
-
     def __init__(self, logger = None, testing = False):
         self.image_operation_list = {}
         self.testing = testing

@@ -1,9 +1,39 @@
 from enum import Enum, auto
 import os
+import sys
 
-_current_file_dir = os.path.dirname(os.path.abspath(__file__))
-project_root_dir = os.path.abspath(os.path.join(_current_file_dir, "..", ".."))
+# defines working directory for testing in python and fully built versions
+if getattr(sys, "frozen", False):
+    # if frozen (running as compiled python code) then running as EasyImageAnalysis/backend/backend_server.exe and backend_path is same as file path
+    backend_path = os.path.dirname(os.path.abspath(sys.executable))
+else:
+    # if not frozen: 
+    main_file = getattr(sys.modules.get("__main__"), "__file__", None)
+    if main_file and os.path.basename(main_file) == "main.py":
+        # then its either being run as EasyImageAnalysis/backend/main.py so backend_path is the same as file path
+        backend_path = os.path.dirname(os.path.abspath(main_file))
+    else:
+        # or its being run through EasyImageAnalysis/backend/core or EasyImageAnalysis/backend/tests, and backend_path is up a directory
+        backend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
+# project_root_dir is always one level above backend_path
+project_root_dir = os.path.abspath(os.path.join(backend_path, ".."))
+
+# defines permitted imports for imported ImageOperations. 
+# keys are used to define what imports are allowed when importing ImageOperations in ImageOperationDirectory
+# values are used in build script (build_release.ps1) to ensure libraries that may not be currently in use but can be used by future ImageOperations are available.
+permitted_imports: dict[str, str | None] = {
+    "core": None,
+    "math": None,
+    "numpy": "numpy",
+    "scipy": "scipy",
+    "skimage": "skimage",
+    "ndimage": "scipy",   # Covered by scipy, kept if plugins write `from scipy import ndimage`
+    "PIL": "PIL",         # Note: Pillow's import name is `PIL`, not `pillow`!
+}
+
+
+# defines DataPolicy enum listing all policies describing allowed data types in one place
 class DataPolicy(Enum):
     ImageInt = auto()    
     ImageFloat = auto()  
