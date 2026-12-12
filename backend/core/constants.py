@@ -23,7 +23,7 @@ log_file = os.path.join(backend_path,"log.txt")
 # defines permitted imports for imported ImageOperations. 
 # keys are used to define what imports are allowed when importing ImageOperations in ImageOperationDirectory
 # values are used in build script (build_release.ps1) to ensure libraries that may not be currently in use but can be used by future ImageOperations are available.
-permitted_imports: dict[str, str | None] = {
+permitted_imports = {
     "core": None,
     "math": None,
     "numpy": "numpy",
@@ -33,6 +33,10 @@ permitted_imports: dict[str, str | None] = {
     "PIL": "PIL",         # Note: Pillow's import name is `PIL`, not `pillow`!
 }
 
+# other imports that need including by collect when compiling a build but that aren't allowed in imports
+other_imports = {
+    "tifffile": "tifffile"
+}
 
 # defines DataPolicy enum listing all policies describing allowed data types in one place
 class DataPolicy(Enum):
