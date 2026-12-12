@@ -18,6 +18,7 @@ else:
 
 # project_root_dir is always one level above backend_path
 project_root_dir = os.path.abspath(os.path.join(backend_path, ".."))
+log_file = os.path.join(backend_path,"log.txt")
 
 # defines permitted imports for imported ImageOperations. 
 # keys are used to define what imports are allowed when importing ImageOperations in ImageOperationDirectory
