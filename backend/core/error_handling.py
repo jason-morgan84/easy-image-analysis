@@ -1,4 +1,6 @@
 import time
+import os
+from core.constants import backend_path
 
 class LogItem():
     def __init__(self, time, error, message, class_name, function_name, identifier = None):
@@ -18,8 +20,10 @@ class LogItem():
 def log(log, error, message, class_name, function_name, identifier = None):
     new_log_item = LogItem(time.time(),error,message,class_name,function_name,identifier)
     log.append(new_log_item)
-    #print(new_log_item)
-    #return new_log_item
+
+    with open(os.path.join(backend_path,"log.txt"), "a") as f:
+        f.write(f"\n{new_log_item}")
+
 
 def warn(message):
     print("\n******WARNING********\n",message)
