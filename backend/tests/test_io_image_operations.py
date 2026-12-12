@@ -1,13 +1,13 @@
 from core.io_image_operations import LoadImage, SaveImage
 from core.error_handling import ExportError
-from core.constants import project_root_dir
+from core.constants import backend_path
 import pytest
 import numpy as np
 import os
 """test LoadImage"""
 """import image"""
 
-test_image_location = os.path.join(project_root_dir, "backend", "tests", "test_images")
+test_image_location = os.path.join(backend_path, "images")
 
 # non-tif path - ImportError: loading of non .tif files not currently implemented
 def test_load_image_non_tif_path():
@@ -201,7 +201,10 @@ def test_save_image():
     testload.execute()
 
     testsave = SaveImage()
-    testsave.input_parameter = {"path":".\\tests\\test_images\\test_image_8bit_saved.tif"}
+    save_location = str(os.path.join(backend_path,"test_image_8bit_saved.tif"))
+
+    testsave.input_parameter = {"path":save_location}
     testsave.input_image = {"input": testload.output_image["output"]}
 
     testsave.run_code()
+    os.remove(save_location)

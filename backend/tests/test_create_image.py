@@ -1,5 +1,5 @@
 from core.frontend_operations import create_image, import_luts
-from core.constants import project_root_dir
+from core.constants import project_root_dir, backend_path
 import tifffile
 from PIL import Image
 import numpy as np
@@ -7,7 +7,7 @@ import pytest
 import os
 
 current_file_dir = os.path.dirname(os.path.abspath(__file__))
-test_file_location = os.path.join(project_root_dir,"backend","tests","test_images")
+test_file_location = os.path.join(backend_path,"images")
 
 """check input image """
 # send in non np.ndarray - TypeError: expected input_image as np.ndarray 

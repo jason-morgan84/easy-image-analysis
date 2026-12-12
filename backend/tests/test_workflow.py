@@ -1365,7 +1365,7 @@ def test_update_graph_data_not_present():
 
 
     workflow.add_node(directory["same_image"])  # node0: node.same_images.0
-    workflow.add_node(directory["test_load_image_int"]) # node1: node.test_load_image_int.1            
+    workflow.add_node(directory["load_image"]) # node1: node.test_load_image_int.1            
 
 
     # create the following structure:
@@ -1375,15 +1375,15 @@ def test_update_graph_data_not_present():
     # node0 
 
     
-    workflow.nodes["node.test_load_image_int.1"].input_ports["parameter.shape"].data = np.array([4,3,2,1], np.int64)
+    workflow.nodes["node.load_image.1"].input_ports["parameter.shape"].data = "ZCYX"
 
-    workflow.add_connection(source_port = workflow.nodes["node.test_load_image_int.1"].output_ports["image.output"],
+    workflow.add_connection(source_port = workflow.nodes["node.load_image.1"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.0"].input_ports["image.input"])
 
     workflow.update_graph(test=True)
 
-    workflow.nodes["node.test_load_image_int.1"].output_ports["image.output"].data = None
-    workflow.nodes["node.test_load_image_int.1"].needs_update = False
+    workflow.nodes["node.load_image.1"].output_ports["image.output"].data = None
+    workflow.nodes["node.load_image.1"].needs_update = False
     workflow.nodes["node.same_image.0"].needs_update = True
     workflow.workflow_logger = []
     workflow.update_graph(test=True)
@@ -1406,7 +1406,7 @@ def test_update_graph_tranpose_improper_value():
 
 
     workflow.add_node(directory["same_image"])  # node0: node.same_images.0
-    workflow.add_node(directory["test_load_image_int"]) # node1: node.test_load_image_int.1             
+    workflow.add_node(directory["load_image"]) # node1: node.load_image.1             
 
 
     # create the following structure:
@@ -1415,10 +1415,11 @@ def test_update_graph_tranpose_improper_value():
     #   v             
     # node0 
 
-    workflow.nodes["node.test_load_image_int.1"].input_ports["parameter.shape"].data = np.array([3,4,5,6], np.int64)
-    workflow.nodes["node.test_load_image_int.1"].output_ports["image.output"].metadata.image_map = Shape(c=3, z=2, y=1, x=0)
+    workflow.nodes["node.load_image.1"].input_ports["parameter.shape"].data = "ZCYX"
+    workflow.nodes["node.load_image.1"].output_ports["image.output"].metadata.image_map = Shape(c=3, z=2, y=1, x=0)
+    workflow.nodes["node.load_image.1"].output_ports["image.output"].data = sample_data(DataPolicy.ImageInt, [4,3,2,1])
 
-    workflow.add_connection(source_port = workflow.nodes["node.test_load_image_int.1"].output_ports["image.output"],
+    workflow.add_connection(source_port = workflow.nodes["node.load_image.1"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.0"].input_ports["image.input"])
 
     workflow.connections["connection.2"].transpose = Shape(c=5,z=4,y=1,x=-1)
@@ -1441,7 +1442,7 @@ def test_update_graph_tranpose():
 
 
     workflow.add_node(directory["same_image"])  # node0: node.same_images.0
-    workflow.add_node(directory["test_load_image_int"]) # node1: node.test_load_image_int.1            
+    workflow.add_node(directory["load_image"]) # node1: node.test_load_image_int.1            
 
 
     # create the following structure:
@@ -1450,36 +1451,36 @@ def test_update_graph_tranpose():
     #   v             
     # node0 
 
-    
-    workflow.nodes["node.test_load_image_int.1"].input_ports["parameter.shape"].data = np.array([4,3,2,1], np.int64)
+    # c = 3, z = 5, y = 444, x = 331
+    workflow.nodes["node.load_image.1"].input_ports["parameter.shape"].data = "ZCYX"
+    workflow.nodes["node.load_image.1"].output_ports["image.output"].data = sample_data(DataPolicy.ImageInt, [4,3,2,1])
 
     workflow.nodes["node.same_image.0"].input_ports["image.input"].metadata.image_map = Shape(c=3, z=2, y=1, x=0)
 
-    workflow.add_connection(source_port = workflow.nodes["node.test_load_image_int.1"].output_ports["image.output"],
+    workflow.add_connection(source_port = workflow.nodes["node.load_image.1"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.0"].input_ports["image.input"])
 
 
-    assert workflow.connections["connection.2"].transpose.c == 3
+    assert workflow.connections["connection.2"].transpose.c == 3 
     assert workflow.connections["connection.2"].transpose.z == 2
     assert workflow.connections["connection.2"].transpose.y == 1
     assert workflow.connections["connection.2"].transpose.x == 0
     workflow.update_graph(test=True)
     #print("SHAPE:",workflow.connections["connection.2"].source_port.data.shape )
 
-    assert workflow.connections["connection.2"].source_port.data.shape == (4,3,2,1)
+    assert workflow.connections["connection.2"].source_port.data.shape == (3,5,444,331)
     assert workflow.connections["connection.2"].source_port.metadata.image_map.c == 0
     assert workflow.connections["connection.2"].source_port.metadata.image_map.z == 1
     assert workflow.connections["connection.2"].source_port.metadata.image_map.y == 2
     assert workflow.connections["connection.2"].source_port.metadata.image_map.x == 3
    
 
-
     assert workflow.nodes["node.same_image.0"].input_ports["image.input"].metadata.image_map.c == 3
     assert workflow.nodes["node.same_image.0"].input_ports["image.input"].metadata.image_map.z == 2
     assert workflow.nodes["node.same_image.0"].input_ports["image.input"].metadata.image_map.y == 1
     assert workflow.nodes["node.same_image.0"].input_ports["image.input"].metadata.image_map.x == 0
 
-    assert workflow.nodes["node.same_image.0"].input_ports["image.input"].data.shape == (1,2,3,4)
+    assert workflow.nodes["node.same_image.0"].input_ports["image.input"].data.shape == (331,444,5,3)
 
 
 # check improper image shape caught
@@ -1497,11 +1498,11 @@ def test_update_graph_shape_check_data():
     # node0 (single_channel_input)
 
     workflow.add_node(directory["single_channel_input"])  # node0: node.single_channel_input.0
-    workflow.add_node(directory["test_load_image_int"]) # node1: node.test_load_image_int.1   
+    workflow.add_node(directory["load_image"]) # node1: node.test_load_image_int.1   
 
-    workflow.nodes["node.test_load_image_int.1"].input_ports["parameter.shape"].data = np.array([3,4,5,6], np.int64)
+    workflow.nodes["node.load_image.1"].input_ports["parameter.shape"].data = "ZCYX"
 
-    workflow.add_connection(source_port = workflow.nodes["node.test_load_image_int.1"].output_ports["image.output"],
+    workflow.add_connection(source_port = workflow.nodes["node.load_image.1"].output_ports["image.output"],
                             target_port = workflow.nodes["node.single_channel_input.0"].input_ports["image.input"])
 
 
@@ -1514,7 +1515,7 @@ def test_update_graph_shape_check_data():
     for item in workflow.workflow_logger:
         print(f"{item.identifier}: {item.message}")
         if item.identifier == "node.single_channel_input.0":
-            assert "error checking image shape for connection between 'node.test_load_image_int.1.image.output' and 'node.single_channel_input.0.image.input'" in item.message
+            assert "error checking image shape for connection between 'node.load_image.1.image.output' and 'node.single_channel_input.0.image.input'" in item.message
 
 
 # data conversion 
@@ -1527,7 +1528,7 @@ def test_update_graph_convert_improper_value():
 
 
     workflow.add_node(directory["same_image"])  # node0: node.same_images.0
-    workflow.add_node(directory["test_load_image_int"]) # node1: node.test_load_image_int.1            
+    workflow.add_node(directory["load_image"]) # node1: node.test_load_image_int.1            
 
 
     # create the following structure:
@@ -1536,9 +1537,7 @@ def test_update_graph_convert_improper_value():
     #   v             
     # node0 
 
-    workflow.nodes["node.test_load_image_int.1"].input_ports["parameter.shape"].data = np.array([3,4,5,6], np.int64)
-
-    workflow.add_connection(source_port = workflow.nodes["node.test_load_image_int.1"].output_ports["image.output"],
+    workflow.add_connection(source_port = workflow.nodes["node.load_image.1"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.0"].input_ports["image.input"])
 
     workflow.connections["connection.2"].convert = DataPolicy.ValueInt
@@ -1565,7 +1564,7 @@ def test_update_graph_convert():
 
 
     workflow.add_node(directory["same_image"])  # node0: node.same_images.0
-    workflow.add_node(directory["test_load_image_float"]) # node1: node.test_load_image_float.1            
+    workflow.add_node(directory["load_image_binary"]) # node1: node.test_load_image_float.1            
 
 
     # create the following structure:
@@ -1574,9 +1573,8 @@ def test_update_graph_convert():
     #   v             
     # node0 
 
-    workflow.nodes["node.test_load_image_float.1"].input_ports["parameter.shape"].data = np.array([3,4,5,6], np.int64)
 
-    workflow.add_connection(source_port = workflow.nodes["node.test_load_image_float.1"].output_ports["image.output"],
+    workflow.add_connection(source_port = workflow.nodes["node.load_image_binary.1"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.0"].input_ports["image.input"])
    
     workflow.update_graph(test=True)
