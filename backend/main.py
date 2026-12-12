@@ -9,6 +9,7 @@ from PIL import Image
 import io
 import base64
 import copy
+import uvicorn
 
 # set up logger
 logger = []
@@ -280,4 +281,5 @@ async def get_lock_image(request: Request,
             log(logger,ExportError,f"error unlocking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
             return {"status": "failed"}
         
-
+if __name__ == "__main__":
+    uvicorn.run(app, host="127.0.0.1", port=8000, log_config=None)
