@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+### Milestone
+- Buildable as first release
+
+### Added
+- build_release.ps1 to automate building releases
+- Binary ImageOperations - Open, Close, Dilate, Erode, Fill Holes
+- Other ImageOpeations - Autothreshold Image, Subtract Background
+- Implemented user warnings in UI on using a node associated with an ImageOperation with an alert
+
+### Changed
+- condensed code for testing ImageOperations into ImageOperationDirectory
+- moved permitted_imports from ImageOperationDirectory class to constants.py, along with other variables defining builds
+- updated working directory definition in constants.py to take into account whether code is compiled or running in vscode
+- moved LUTS and images to backend directory
+
 ## [2.0.0] - 2026-12-08
 
 ### Milestone
