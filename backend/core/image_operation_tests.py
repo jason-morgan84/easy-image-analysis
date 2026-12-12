@@ -8,7 +8,7 @@ from core.image_operation_directory import ImageOperationDirectory
 from core.data_checks import check_data_dictionary_value, check_metadata_dictionary, check_data_dictionary, sample_data
 from core.metadata import ImageMetadata, ParameterMetadata
 from core.io_image_operations import LoadImage, SaveImage, LoadImageBinary
-from core.constants import DataPolicy, project_root_dir
+from core.constants import DataPolicy, project_root_dir, backend_path
 from core.shape import Shape
 from core.workflow import transpose
 from core.error_handling import ExportError
@@ -17,8 +17,8 @@ import traceback
 import copy
 import numpy as np
 
-test_image_location = os.path.join(project_root_dir, "backend", "tests", "test_images")
-test_image_output_location = os.path.join(project_root_dir, "backend", "image_operations", "image_operation_test_output")
+test_image_location = os.path.join(backend_path, "images")
+test_image_output_location = os.path.join(backend_path, "image_operations", "image_operation_test_output")
 
 
 class TestItem():

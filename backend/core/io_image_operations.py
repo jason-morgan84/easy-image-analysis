@@ -1,7 +1,7 @@
 from core.image_operation import ImageOperation
 from core.metadata import ImageMetadata, ParameterMetadata
 from core.shape import Shape, transpose
-from core.constants import DataPolicy, project_root_dir
+from core.constants import DataPolicy, project_root_dir, backend_path
 import tifffile
 from core.error_handling import ExportError
 from core.data_checks import sample_data
@@ -21,7 +21,7 @@ class LoadImage(ImageOperation):
             input_parameter_metadata={"path": ParameterMetadata(dtype=DataPolicy.ValueString, 
                                                                 user_input=True, ui_element="file_open",
                                                                 ui_element_options={"extensions":[".tif",".tiff"],
-                                                                                    "default": str(os.path.join(project_root_dir,"backend","tests","test_images","test_image_8bit.tif" ))}), 
+                                                                                    "default": str(os.path.join(backend_path,"images","test_image_8bit.tif" ))}), 
                                       "shape": ParameterMetadata(dtype=DataPolicy.ValueString, 
                                                                  user_input=True,
                                                                  ui_element = "text",
@@ -130,55 +130,6 @@ class LoadImageBinary(LoadImage):
                                                      image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))}
             
-
-
-class TestLoadImageInt(ImageOperation):
-    def __init__(self):
-        super().__init__(
-            name="Test Load ImageInt",
-            id="test_load_image_int",
-            category="Input/Output",
-            version="1.0.0",
-            docs="creates sample data based on input_parameters",
-            alerts=None,
-            input_image_metadata={},
-            input_parameter_metadata={"shape": ParameterMetadata(dtype=DataPolicy.ArrayInt, user_input=True, ui_element="text", ui_element_options={"default":[4,3,2,1]})},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageInt,
-                                                     image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
-                                                     image_map=Shape(c=0, z=1, y=2, x=3))}, 
-            )
-    def execute(self):
-        shape = self.input_parameter["shape"]
-
-        try:
-            self.output_image={"output": sample_data(dtype=DataPolicy.ImageInt,shape=shape.tolist())}
-        except Exception as e:
-            self.output_image={"output": sample_data(dtype=DataPolicy.ImageInt,shape=(1,2,3,4))}
-
-class TestLoadImageFloat(ImageOperation):
-    def __init__(self):
-        super().__init__(
-            name="Test Load ImageFloat",
-            id="test_load_image_float",
-            category="Input/Output",
-            version="1.0.0",
-            docs="creates sample data based on input_parameters",
-            alerts=None,
-            input_image_metadata={},
-            input_parameter_metadata={"shape": ParameterMetadata(dtype=DataPolicy.ArrayInt, user_input=False)},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageFloat,
-                                                     image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
-                                                     image_map=Shape(c=0, z=1, y=2, x=3))}, 
-            )
-    def execute(self):
-        shape = self.input_parameter["shape"]
-
-        try:
-            self.output_image={"output": sample_data(dtype=DataPolicy.ImageFloat,shape=shape.tolist())}
-        except Exception as e:
-            self.output_image={"output": sample_data(dtype=DataPolicy.ImageFloat,shape=(1,2,3,4))}
-
-
 class SaveImage(ImageOperation):
         def __init__(self):
             super().__init__(
@@ -230,7 +181,5 @@ class SaveImage(ImageOperation):
 start_nodes = ["load_image","test_load_image_int", "test_load_image_float"]
 
 io_imageoperations = {"load_image": LoadImage(),
-                      "test_load_image_int":TestLoadImageInt(),
-                      "test_load_image_float": TestLoadImageFloat(),
                       "save_image": SaveImage(), 
                       "load_image_binary": LoadImageBinary()}

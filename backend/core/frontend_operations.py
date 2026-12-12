@@ -4,11 +4,11 @@ from PIL import Image
 from core.error_handling import log
 from core.interface_classes import Node
 import cv2
-from core.constants import project_root_dir
+from core.constants import project_root_dir, backend_path
 from core.image_operation import ImageOperation
 from fastapi.encoders import jsonable_encoder
 
-lut_folder_location = os.path.join(project_root_dir, "frontend", "luts")
+lut_folder_location = os.path.join(backend_path, "luts")
 
 image_frame_x = 512
 image_frame_y = 512
@@ -27,13 +27,12 @@ class FrontendNodeDescription:
 
     def __str__(self):
         return(f"{self.name} - id: {self.id}; category: {self.category}; ports: \n{[str(port) for port in self.ports]}; parameters: \n{[str(parameter) for parameter in self.parameters]};")
+
 class FrontendTypeDescription:
     def __init__ (self, name, color, compatibleWith ):
         self.name=name
         self.color=color
         self.compatibleWith=compatibleWith
-
-
 
 class FrontendPortDescription:
     def __init__ (self, name, id, dtype, user_input_method = "", user_input_options = {}, is_input=True):
@@ -46,8 +45,6 @@ class FrontendPortDescription:
     
     def __str__(self):
         return(f"     {self.name} - id: {self.id}; dtype: {self.dtype}; is_input: {self.is_input}; user_input_method: {self.user_input_method}; user_input_options: {self.user_input_options}")
-
-
 
 def create_frontend_node_description(image_operation):
     """ 
