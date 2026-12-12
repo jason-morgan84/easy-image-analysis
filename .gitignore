@@ -29,3 +29,9 @@ Thumbs.db
 test.py
 test2.py
 test3.py
+
+# --- Build & Release Artifacts ---
+dist_release/
+backend/build/
+backend/dist/
+backend/*.spec
