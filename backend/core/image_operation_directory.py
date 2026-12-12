@@ -3,10 +3,10 @@ import core.io_image_operations
 import importlib
 import pkgutil
 import os
+import sys
 from core.error_handling import log, VersionError
-from core.data_checks import sample_data, check_metadata_dictionary, check_data_dictionary_value
+from core.data_checks import sample_data, check_data_dictionary_value
 from core.metadata import ParameterMetadata
-from core.constants import project_root_dir
 import ast
 import inspect
 import numpy as np
@@ -14,7 +14,7 @@ import numpy as np
 class ImageOperationDirectory():
     """Key constants for importing ImageOperations"""
     package_folder = "image_operations" # name of base folder for ImageOperations packages
-    backend_path = os.path.join(project_root_dir, "backend") # defines path of backend
+    backend_path = core.constants.backend_path
     permitted_imports = core.constants.permitted_imports.keys()
  
     def __init__(self, logger = None, testing = False):
@@ -35,6 +35,10 @@ class ImageOperationDirectory():
         # get list of files to import
         path = os.path.join(self.backend_path, self.package_folder)
         folders = [name for name in os.listdir(path) if os.path.isdir(os.path.join(path,name)) and name[0]!="_"]
+
+        # make sure backend_path is in sys.path for finding image_operations when compiled as exe
+        if self.backend_path not in sys.path:
+            sys.path.insert(0, self.backend_path)
 
         operations_dict = {}
         # iterates through the list of folders
