@@ -160,6 +160,7 @@
 |11/12/26|0.23.0|Added unit test for main.py get_new_node() sending ImageOperation alerts|
 |11/12/26|0.23.1|Added unit test frontend_operations create_frontend_node_description for catching non-serialisable data|
 |11/12/26|0.23.2|Added unit test for customNodeController addNode for warning dialogue if added node associated with an alert|
+|12/12/26|0.23.4|Added description of constants.py|
 # 2. Premise and Aims
 Over the last 10 years, a lot of my research has been based on image analysis. I have developed my own workflows using one or a combination of FIJI, Python and C#. With the ease of high-definition microscopy at various levels, thorough, repeatable and robust image analysis is becoming more and more important – even with the advent of AI, there will always be a role for classical image analysis. However, getting into analysing your own images can have quite a high barrier to entry. This is exacerbated by some of the weaknesses in the image analysis tools mentioned above:
 1.	It’s hard to compare the output to the input, particularly when stringing together multiple steps.
@@ -256,10 +257,6 @@ BasePolicy has three @classmethods:
   - _convert - this carries out the actual conversion - the default function will return an error when used, this needs to be coded for any new policy for the relevant conversions.
 
 For new DataTypes, conversion between types will result in a NotImplementedError. To fix this, implement a custom to(self, dtype) function in your custom class defining the possible conversions.
-
-
-
-
 
 DataPolicies are wrapped in an Enum to simplify access from other classes and to simplify refactoring if data types need to be changed in the future. For each policy, the data_type class variable must point to the relevant name in the Enum (stored in constants.py).
 
@@ -448,7 +445,7 @@ Connections form the links between nodes and ports through which data travels th
 * tranpose - default None, required for transposing an image from source_port to target_port
 * convert - default None, required for converting a DataType from source_port to target_port
 
-## 3.2.10 WorkFlow Class
+### 3.2.10 WorkFlow Class
 
 The WorkFlow class initiates, defines and checks the graph through which image data flows.
 
@@ -501,7 +498,7 @@ On creation of a new connection, it will check for structure, shape or type viol
 <img src="./workflow_error_checking.svg" width="100%" height = "100%" alt="Node Graph Set-Up checks" />
 
 
-### 3.6.1 Workflow Implementation
+#### 3.2.10.1 Workflow Implementation
 
 __Stage 0__
 - Add permitted conversions and conversions with warnings to Types
@@ -556,7 +553,9 @@ __Stage 3__
 * Once ImageOperation API is developed and key initial ImageOperations are implemented, add and test responses to incompatible connections suggesting an ImageOperation that might solve incompatibility.
 
 
-## 3.7 Data Checking
+## 3.3 Other functions
+
+### 3.3.1 Data Checking
 Where checks on data are carried out repeatedly in the graph, these checks are kept in data_checking.py.
 
 Includes functions for checking data and metadata at various points in the workflow:
@@ -564,7 +563,7 @@ Includes functions for checking data and metadata at various points in the workf
     - check_data_dictionaries: calls check_metadata, then also checks that data is a dictionary that have associated metadata with a matching key
     - check_data: calls check_data_dictionarys, then also checks that data dictionary items match constraints of metadata
 
-## 3.8 Error Handling
+### 3.3.2 Error Handling
 
 error handling.py holds functions and classes that allow reporting of errors to an external log (with the future potential to pass to a UI dialog).
 
@@ -582,7 +581,7 @@ It also contains function:
 
 Exception chaining will be used to log errors in the WorkFlow layer and ImageOperationDirectory, but not lower layer classes (see class heirarchy).
 
-For now, error messages are simply printed. This will be developed to saving to a log file and user prompts as development progresses.
+In the backend, logged errors are saved on the fly to a log file, saved to 'constants.log_file'. Where errors are generated in response to UI requests (such as adding nodes, updating the graph, requesting images etc), these are returned using FastAPI and processed by the errorController notifier, generating a pop-up to inform the user.
 
 error_handling.py also includes custom exceptions:
 * ConnectionError - for errors in WorkFlow connectivity (eg, Connection with a loose end)
@@ -591,6 +590,19 @@ error_handling.py also includes custom exceptions:
 * GraphError - Exception raised when error updating graph in WorkFlow
 * ExportError - Exception raised when error saving an image to file
 * ShapeError - Exception raised when incompatible image shapes
+
+### 3.3.3 constants.py
+
+Constants.py provides a single source of truth for key variables that are used across other classes and modules.
+ - backend_path: this is the path to the backend folder. This is defined differently in frozen, compiled code compared to interpretd code.
+ - project_route_directory: path to workspace folder, parent to backend
+ - log_file location: currently, "backend_path/log.txt"
+
+It contains dictionaries of modules:
+- permitted modules: these are modules that are explcitly allowed in imported ImageOperation files. If an ImageOperation imports a module not in this list, it will not be allowed.
+- other modules: these are modules that are required when building a release, but are not permitted in ImageOperations
+
+It also contains an enum defining all defined data_policies 
 
 # 4 ImageOperation files
 
@@ -633,20 +645,21 @@ Plugins to make:
 * Watershedding
 
 # 5 Functions for backend/frontend communication
-# 5.1 import_lut
+
+## 5.1 import_lut
 
 Imports image files for use as LUTs.
 Image files must be 8bit RGB images of heigh 1 pixel and width 256 pixels.
 The folder scanned is defined in frontend_operations.py.
 
-# 5.2 create_image
+## 5.2 create_image
 
 Takes input of image, a dictionary of channels: LUTs for output, desired image centre, desired z slice and desired zoom level.
 Returns a numpy uint8 array defining RGB output image for use in front end.
 
 min and max zoom values as well as output frame size are defined in frontend_operations.py (for now.)
 
-# 5.3 create_frontend_node_description
+## 5.3 create_frontend_node_description
 
 Creates an object of class FrontendNodeDescription that generates a description of a sample node for a given ImageOperation, which includes:
 * id: ImageOperation id
@@ -665,7 +678,7 @@ This uses the class FrontendPortDescription, which includes:
 * user_input_method: for parameters. the defined user input method
 * user_input_options: for parameters, any options associated with user input methoduser_input_options
 
-# 5.4 FastAPI setup and functions in main.py
+## 5.4 FastAPI setup and functions in main.py
 
 Data will be transferred between the API and frontend using FastAPI in python and http in flutter.
 
