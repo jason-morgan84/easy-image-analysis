@@ -238,9 +238,13 @@ class ImageOperation:
         function = getattr(self, "execute")
         if function is None:
             raise RuntimeError(f"no code exists for ImageOperation {self.name}")
-        code_by_line = inspect.getsource(function).split("\n")
-        if code_by_line[1].rstrip().lstrip() == "pass":
-            raise RuntimeError(f"no code exists for ImageOperation {self.name}")
+        try:
+            code_by_line = inspect.getsource(function).split("\n")
+            if code_by_line[1].rstrip().lstrip() == "pass":
+                raise RuntimeError(f"no code exists for ImageOperation {self.name}")
+        except OSError:
+            # avoids errors where core IO ImageOperations have no .py source when compiled
+            pass
 
 
 

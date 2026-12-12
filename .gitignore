@@ -35,3 +35,6 @@ dist_release/
 backend/build/
 backend/dist/
 backend/*.spec
+
+# --- Log ---
+backend/log.txt
