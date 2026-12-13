@@ -407,6 +407,8 @@ def test_get_image(test_workflow):
     # check z_max and c_max are correct
     assert data["z_max"] == 1
     assert data["c_max"] == 1
+    assert data["x_max"] == 512
+    assert data["y_max"] == 512
 
     # undo conversion of numpy image to base64
     png_bytes = base64.b64decode(np.array(data["image_bytes"]))
