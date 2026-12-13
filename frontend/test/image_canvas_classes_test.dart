@@ -37,6 +37,8 @@ void main() {
                 "status": "completed",
                 "z_max": 5,
                 "c_max": 3,
+                "x_max": 512,
+                "y_max": 256,
                 "image_bytes": base64Encode(Uint8List.fromList(List.generate(512 * 512, (index) => index % 256))),
                 "node": body["id"],
               }),
@@ -61,6 +63,8 @@ void main() {
         // check returned ImageData class is as expected
         expect(image.zMax, 5); 
         expect(image.cMax, 3); 
+        expect(image.yMax, 256); 
+        expect(image.xMax, 512); 
         expect(image.imageBytes.length, 512 * 512);
 
         expect(errorController.visible, false);
