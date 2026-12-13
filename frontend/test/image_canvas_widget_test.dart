@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -399,6 +400,109 @@ testWidgets('ImageController updates when zoom 1x button pressed',
   await tester.pumpAndSettle();
 
   expect(leftCanvas.zoom, 1.0);
+
+  });
+  testWidgets('ImageController updates zoom on double click button pressed',
+    (WidgetTester tester) async 
+  {
+    mockHandler = (request) async {
+    if (request.url.path == '/image') 
+    {
+      return http.Response(
+        json.encode({
+          "status": "completed",
+          "z_max": 5,
+          "c_max": 3,
+          "image_bytes": valid1x1PngBase64,
+        }),
+        200,
+      );
+    }
+
+    return http.Response('Not Found', 404);
+  };
+  tester.view.physicalSize = const Size(1920, 1080);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: ListenableBuilder(
+          listenable: leftCanvas,
+          builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  // set current z value to 0
+  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  await tester.pumpAndSettle();
+
+  leftCanvas.zoom = 0.5;
+  expect(leftCanvas.zoom, 0.5);
+
+  final imageCanvas = find.byType(ImageCanvas);
+
+  await tester.tap(imageCanvas);
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.tap(imageCanvas);
+  await tester.pumpAndSettle();
+
+  expect(leftCanvas.zoom, 0.67);
+
+  });
+
+    testWidgets('ImageController updates zoom on right click',
+    (WidgetTester tester) async 
+  {
+    mockHandler = (request) async {
+    if (request.url.path == '/image') 
+    {
+      return http.Response(
+        json.encode({
+          "status": "completed",
+          "z_max": 5,
+          "c_max": 3,
+          "image_bytes": valid1x1PngBase64,
+        }),
+        200,
+      );
+    }
+
+    return http.Response('Not Found', 404);
+  };
+  tester.view.physicalSize = const Size(1920, 1080);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: ListenableBuilder(
+          listenable: leftCanvas,
+          builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  // set current z value to 0
+  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  await tester.pumpAndSettle();
+
+  leftCanvas.zoom = 0.5;
+  expect(leftCanvas.zoom, 0.5);
+
+  final imageCanvas = find.byType(ImageCanvas);
+
+  await tester.tap(imageCanvas, buttons: kSecondaryButton);
+  await tester.pumpAndSettle();
+
+  expect(leftCanvas.zoom, 0.4);
 
   });
 }
