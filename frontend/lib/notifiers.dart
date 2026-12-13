@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'app_http.dart';
 
+
+// imageStateController exists to notify listeners controlling ImageCanvas widgets to update when changing the selected image source, zoom, z-slice etc,
+// and to handle ImageCanvas lock status
 class ImageStateController extends ChangeNotifier 
 {
   String? nodeID;
   String? portID;
   int? Z;
+  double? zoom;
   bool isLocked = false;
   final String? canvasID;
 
@@ -19,6 +23,13 @@ class ImageStateController extends ChangeNotifier
     Z = z;
     notifyListeners();
   }
+
+  void updateZoom(double zoom)
+  {
+    this.zoom = zoom;
+    notifyListeners();
+  }
+
   Future<void> onLockImage() async 
   { 
     var response = await AppHttp.client.post(
