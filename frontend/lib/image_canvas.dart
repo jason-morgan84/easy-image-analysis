@@ -8,11 +8,15 @@ import 'app_http.dart';
 class ImageData {
   late int zMax;
   late int cMax;
+  late int yMax;
+  late int xMax;
   late Uint8List imageBytes;
 
   ImageData.fromDict(Map<String, dynamic> json) {
     zMax = (json['z_max'] as int?) ?? 0;
     cMax = (json['c_max'] as int?) ?? 0;
+    yMax = (json['y_max'] as int?) ?? 0;
+    xMax = (json['x_max'] as int?) ?? 0;
     imageBytes = base64Decode(json['image_bytes']);
   }
 }
@@ -57,7 +61,9 @@ class ImageData {
 
 class ImageCanvas extends StatefulWidget {
   final ImageStateController imageController;
-    final Future<ImageData>? imageFuture;
+  final Future<ImageData>? imageFuture;
+  final double canvasWidth = 512;
+  final double canvasHeight = 512;
   const ImageCanvas({
     super.key, 
     required this.imageController, 
@@ -70,9 +76,10 @@ class _ImageCanvasState extends State<ImageCanvas> {
   // Safe: Handled once per page lifecycle
   int _z = 0;
   int _c = 0;
+  int _x = 0;
+  int _y = 0;
   int _centre_y = 256;
   int _centre_x = 256;
-  double _zoom = 1.0;
 
   // when onLockImage is called, sends lock state and canvas_id alon with node_id and port_id to be locked to to the API.
   // the API creates a copy of the current output of that port to be used to generate all images
@@ -83,12 +90,12 @@ class _ImageCanvasState extends State<ImageCanvas> {
   @override
   void initState() {
     super.initState();
-    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.canvasID ?? "", _z, _c, _centre_x, _centre_y, _zoom);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.canvasID ?? "", _z, _c, _centre_x, _centre_y, widget.imageController.zoom ?? 1.0);
   }
   @override
   void didUpdateWidget(covariant ImageCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "",  widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, _zoom);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "",  widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, widget.imageController.zoom ?? 1.0);
     }
 
   double _currentSliderValue = 1;
@@ -109,7 +116,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                 child: Stack(
                   children: [
                     // image
-                    Image.memory(snapshot.data!.imageBytes, width: 512, height: 512, gaplessPlayback: true,),
+                    Image.memory(snapshot.data!.imageBytes, width: widget.canvasWidth, height: widget.canvasHeight, gaplessPlayback: true,),
 
                     // slider
                     if (snapshot.data!.zMax != 1)
@@ -140,8 +147,9 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           key: Key('fit_button_${widget.imageController.canvasID}'),
                           onPressed: () {
                             setState(() {
-                              widget.imageController.isLocked = !widget.imageController.isLocked;
-                              widget.imageController.onLockImage();
+                              final yMax = snapshot.data!.yMax;
+                              final xMax = snapshot.data!.xMax;
+                              widget.imageController.updateZoom(yMax > xMax ? widget.canvasHeight/yMax : widget.canvasWidth/xMax);
                             });
                           }, 
                           style: ButtonStyle(
@@ -153,8 +161,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           key: Key('1x_button_${widget.imageController.canvasID}'),
                           onPressed: () {
                             setState(() {
-                              widget.imageController.isLocked = !widget.imageController.isLocked;
-                              widget.imageController.onLockImage();
+                              widget.imageController.updateZoom(1.0);
                             });
                           }, 
                           style: ButtonStyle(
