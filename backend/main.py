@@ -251,6 +251,8 @@ async def get_image(request: Request,
         return {"status":"completed", 
                 "z_max": image_size["z"], 
                 "c_max": image_size["c"], 
+                "y_max": image_size["y"],
+                "x_max": image_size["x"],
                 "image_bytes": base64_str}
     except Exception as e:
         log(logger,ExportError,f"error creating image: {e}","main.py","get_image",".".join([node_id,port_id]))
