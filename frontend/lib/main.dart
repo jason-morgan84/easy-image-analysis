@@ -1,9 +1,55 @@
+import 'dart:io';
+import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:frontend/image_canvas.dart';
 import 'graph_canvas.dart';
 import 'notifiers.dart';
+import 'app_http.dart';
+import 'dart:ui';
 
-void main(){
+
+
+Process? _backendProcess;
+
+// starts up API when running as a packaged program
+Future<void> startBackend() async {
+  // Gets root EasyImageAnalysis folder when running as .exe and finds backend_server.exe path from there
+  final exeDir = File(Platform.resolvedExecutable).parent.path;
+  final backendExe = p.join(exeDir, 'backend', 'backend_server.exe');
+
+  // Auto start backendExe when it package is built (when backendExe exists)
+  if (File(backendExe).existsSync()) {
+    _backendProcess = await Process.start(
+      backendExe,
+      [],
+      workingDirectory: p.join(exeDir, 'backend'),
+    );
+
+    // Check for communication with API via check_ready
+    for (int i = 0; i < 50; i++) {
+      try {
+        final response = await AppHttp.client.get(
+          Uri.parse('${AppHttp.baseUrl}/check_ready'),
+        );
+        if (response.statusCode == 200) break;
+      } catch (_) {
+        await Future.delayed(const Duration(milliseconds: 200));
+      }
+    }
+  }
+}
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await startBackend();
+
+  // Kill backend_server.exe when the Flutter window closes
+  AppLifecycleListener(
+    onExitRequested: () async {
+      _backendProcess?.kill();
+      return AppExitResponse.exit;
+    },
+  );
   runApp(const MyApp());
 }
 
