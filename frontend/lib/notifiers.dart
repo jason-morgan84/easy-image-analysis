@@ -11,6 +11,8 @@ class ImageStateController extends ChangeNotifier
   String? portID;
   int? Z;
   double zoom = 1.0;
+  int xCentre = 256;
+  int yCentre = 256;
   bool isLocked = false;
   final String? canvasID;
 
@@ -24,12 +26,27 @@ class ImageStateController extends ChangeNotifier
     notifyListeners();
   }
 
-  void updateZoom(double zoom)
+  void updateZoom({required double newZoom})
   {
-    this.zoom = zoom;
+    zoom = newZoom;
     notifyListeners();
   }
 
+  void updateCentre({required int newCentreX, required int newCentreY})
+  {
+    
+    xCentre = newCentreX;
+    yCentre = newCentreY;
+    notifyListeners();
+  }
+
+  void updateZoomAndCentre({required int newCentreX, required int newCentreY, required double newZoom})
+  {
+    xCentre = newCentreX;
+    yCentre = newCentreY;
+    zoom = newZoom;
+    notifyListeners();
+  }
   Future<void> onLockImage() async 
   { 
     var response = await AppHttp.client.post(

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 import 'package:frontend/notifiers.dart';
 import 'package:flutter/material.dart';
@@ -79,26 +80,17 @@ class ImageCanvas extends StatefulWidget {
     State<ImageCanvas> createState() => _ImageCanvasState();
 }
 class _ImageCanvasState extends State<ImageCanvas> {
-  // Safe: Handled once per page lifecycle
   int _c = 0;
-  int _x = 0;
-  int _y = 0;
-
-  // when onLockImage is called, sends lock state and canvas_id alon with node_id and port_id to be locked to to the API.
-  // the API creates a copy of the current output of that port to be used to generate all images
-  // on tha canvas until it is unlocked.
-
-
   late Future<ImageData> _imageFuture;
   @override
   void initState() {
     super.initState();
-    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, widget.imageController.xCentre, widget.imageController.yCentre, widget.imageController.zoom ?? 1.0);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, widget.imageController.xCentre, widget.imageController.yCentre, widget.imageController.zoom);
   }
   @override
   void didUpdateWidget(covariant ImageCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "",  widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, widget.imageController.xCentre, widget.imageController.yCentre, widget.imageController.zoom ?? 1.0);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "",  widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, widget.imageController.xCentre, widget.imageController.yCentre, widget.imageController.zoom);
     }
 
   double _currentSliderValue = 1;
@@ -120,47 +112,76 @@ class _ImageCanvasState extends State<ImageCanvas> {
                   children: [
                     // image
                     GestureDetector(
-                      onTapDown:(TapDownDetails details)
+                      // on single tap, move centre
+                      onTapUp:(TapUpDetails details)
                       {
+                        // get offset from current centre and divide by zoom
                         final Offset localPos = details.localPosition;
+                        final currentCentreX = widget.imageController.xCentre;
+                        final currentCentreY = widget.imageController.yCentre;
                         final int distanceFromCentreX = ((localPos.dx - widget.canvasWidth/2)/widget.imageController.zoom).toInt(); 
-                        final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt(); 
-                        widget.imageController.updateCentre(distanceFromCentreX, distanceFromCentreY);
+                        final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt();
+                        int newCentreX = max(0, min(currentCentreX + distanceFromCentreX, snapshot.data!.xMax));
+                        int newCentreY = max(0, min(currentCentreY + distanceFromCentreY, snapshot.data!.yMax));
+
+                        //call update centre 
+                        widget.imageController.updateCentre(newCentreX: newCentreX, newCentreY: newCentreY);
                   
                       },
+                      // on double tap, zoom in and move centre
                       onDoubleTapDown:(TapDownDetails details)
                       {
-                        // on double click, if the current zoom is in zoomLevels, moves up one in the zoomLevels list
-                        // (unless the end of the lsit has been reached). If the current zoom isn't in zoom levels, 
-                        // uses the first zoom in zoomLevels greater than zoom
+                        final Offset localPos = details.localPosition;
+                        final currentCentreX = widget.imageController.xCentre;
+                        final currentCentreY = widget.imageController.yCentre;
+                        final int distanceFromCentreX = ((localPos.dx - widget.canvasWidth/2)/widget.imageController.zoom).toInt(); 
+                        final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt(); 
+                        int newCentreX = max(0, min(currentCentreX + distanceFromCentreX, snapshot.data!.xMax));
+                        int newCentreY = max(0, min(currentCentreY + distanceFromCentreY, snapshot.data!.yMax));
+                        // if the current zoom is a value in zoomLevels, moves up one in the zoomLevels list (unless the end of the lsit has been reached)
+                        // If the current zoom isn't in zoom levels, uses the first zoom in zoomLevels greater than zoom
                         try
                         {
-                          widget.imageController.updateZoom(widget.zoomLevels.contains(widget.imageController.zoom!) ?
-                            widget.zoomLevels[widget.zoomLevels.indexOf(widget.imageController.zoom!) + 1] : 
-                            widget.zoomLevels.firstWhere((item) => item > widget.imageController.zoom!));
+                          widget.imageController.updateZoomAndCentre(
+                            newCentreX: newCentreX, 
+                            newCentreY: newCentreY, 
+                            newZoom: widget.zoomLevels.contains(
+                                    widget.imageController.zoom) ?
+                                    widget.zoomLevels[widget.zoomLevels.indexOf(widget.imageController.zoom) + 1] : 
+                                    widget.zoomLevels.firstWhere((item) => item > widget.imageController.zoom));
                         }
                         on RangeError {
-                          widget.imageController.updateZoom(widget.imageController.zoom!);
+                          widget.imageController.updateCentre(newCentreX: newCentreX, newCentreY: newCentreY);
                         }
                       },
+                      // on right click, zoom out and move centre
                       onSecondaryTapDown:(TapDownDetails details)
                       {
+
+                        final Offset localPos = details.localPosition;
+                        final int distanceFromCentreX = ((localPos.dx - widget.canvasWidth/2)/widget.imageController.zoom).toInt(); 
+                        final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt();
+                        int newCentreX = max(0, min(widget.imageController.xCentre + distanceFromCentreX, snapshot.data!.xMax));
+                        int newCentreY = max(0, min(widget.imageController.yCentre + distanceFromCentreY, snapshot.data!.yMax)); 
+
                         // on right click, if the current zoom is in zoomLevels, moves down one in the zoomLevels list
                         // (unless the end of the list has been reached). If the current zoom isn't in zoom levels, 
                         // uses the last zoom in zoomLevels lower than zoom
                         try
                         {
-                          widget.imageController.updateZoom(widget.zoomLevels.contains(widget.imageController.zoom!) ?
-                            widget.zoomLevels[widget.zoomLevels.indexOf(widget.imageController.zoom!) - 1] : 
-                            widget.zoomLevels.lastWhere((item) => item < widget.imageController.zoom!));
+                          widget.imageController.updateZoomAndCentre(
+                            newCentreX: newCentreX,
+                            newCentreY: newCentreY,
+                            newZoom: widget.zoomLevels.contains(widget.imageController.zoom) ?
+                                    widget.zoomLevels[widget.zoomLevels.indexOf(widget.imageController.zoom) - 1] : 
+                                    widget.zoomLevels.lastWhere((item) => item < widget.imageController.zoom));
                         }
                         on RangeError {
-                          widget.imageController.updateZoom(widget.imageController.zoom!);
+                          widget.imageController.updateCentre(newCentreX: newCentreX, newCentreY: newCentreY);
                         }
                       },
                     child:
                       Image.memory(snapshot.data!.imageBytes, width: widget.canvasWidth, height: widget.canvasHeight, gaplessPlayback: true,)),
-
                     // slider
                     if (snapshot.data!.zMax != 1)
                       Positioned(bottom:0, left:0, right:0, child: Opacity(
@@ -194,7 +215,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                               final yMax = snapshot.data!.yMax;
                               final xMax = snapshot.data!.xMax;
                               // updates imageController zoom to fit the largest of the images x or y dimensions to the canvas size
-                              widget.imageController.updateZoom(yMax > xMax ? widget.canvasHeight/yMax : widget.canvasWidth/xMax);
+                              widget.imageController.updateZoom(newZoom: yMax > xMax ? widget.canvasHeight/yMax : widget.canvasWidth/xMax);
                             });
                           }, 
                           style: ButtonStyle(
@@ -207,7 +228,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           onPressed: () {
                             setState(() {
                               // updates imageController zoom to 1.0x
-                              widget.imageController.updateZoom(1.0);
+                              widget.imageController.updateZoom(newZoom: 1.0);
                             });
                           }, 
                           style: ButtonStyle(
