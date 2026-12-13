@@ -62,9 +62,15 @@ class ImageData {
 class ImageCanvas extends StatefulWidget {
   final ImageStateController imageController;
   final Future<ImageData>? imageFuture;
+
+  // default heigh and width of canvas
   final double canvasWidth = 512;
   final double canvasHeight = 512;
-  const ImageCanvas({
+
+  // list of zoom values that are iterated through on zooming in or out
+  final List<double> zoomLevels = [0.1,0.11,0.14,0.17,0.2,0.25,0.29,0.33,0.4,0.5,0.67,0.8,1.0,1.25,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10];
+  
+  ImageCanvas({
     super.key, 
     required this.imageController, 
     this.imageFuture
@@ -116,8 +122,40 @@ class _ImageCanvasState extends State<ImageCanvas> {
                 child: Stack(
                   children: [
                     // image
-                    
-                    Image.memory(snapshot.data!.imageBytes, width: widget.canvasWidth, height: widget.canvasHeight, gaplessPlayback: true,),
+                    GestureDetector(
+                      onTap:(){},
+                      onDoubleTap:()
+                      {
+                        // on double click, if the current zoom is in zoomLevels, moves up one in the zoomLevels list
+                        // (unless the end of the lsit has been reached). If the current zoom isn't in zoom levels, 
+                        // uses the first zoom in zoomLevels greater than zoom
+                        try
+                        {
+                          widget.imageController.updateZoom(widget.zoomLevels.contains(widget.imageController.zoom!) ?
+                            widget.zoomLevels[widget.zoomLevels.indexOf(widget.imageController.zoom!) + 1] : 
+                            widget.zoomLevels.firstWhere((item) => item > widget.imageController.zoom!));
+                        }
+                        on RangeError {
+                          widget.imageController.updateZoom(widget.imageController.zoom!);
+                        }
+                      },
+                      onSecondaryTap:()
+                      {
+                        // on right click, if the current zoom is in zoomLevels, moves down one in the zoomLevels list
+                        // (unless the end of the list has been reached). If the current zoom isn't in zoom levels, 
+                        // uses the last zoom in zoomLevels lower than zoom
+                        try
+                        {
+                          widget.imageController.updateZoom(widget.zoomLevels.contains(widget.imageController.zoom!) ?
+                            widget.zoomLevels[widget.zoomLevels.indexOf(widget.imageController.zoom!) - 1] : 
+                            widget.zoomLevels.lastWhere((item) => item < widget.imageController.zoom!));
+                        }
+                        on RangeError {
+                          widget.imageController.updateZoom(widget.imageController.zoom!);
+                        }
+                      },
+                    child:
+                      Image.memory(snapshot.data!.imageBytes, width: widget.canvasWidth, height: widget.canvasHeight, gaplessPlayback: true,)),
 
                     // slider
                     if (snapshot.data!.zMax != 1)

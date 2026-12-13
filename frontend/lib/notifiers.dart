@@ -10,7 +10,7 @@ class ImageStateController extends ChangeNotifier
   String? nodeID;
   String? portID;
   int? Z;
-  double? zoom;
+  double zoom = 1.0;
   bool isLocked = false;
   final String? canvasID;
 
