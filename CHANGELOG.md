@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+### Added
+- 1.0x zoom and zoom to fit buttons on ImageCanvas
+- Zoom in by double clicking and zoom out by right clicking on ImageCanvas
+
 ## [2.1.0] - 2026-12-13
 
 ### Milestone
