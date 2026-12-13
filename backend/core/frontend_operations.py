@@ -205,12 +205,12 @@ def create_image(input_image, luts = None, z=0, centre_y=0, centre_x=0, zoom=1.0
     if not isinstance(centre_y, (int, np.integer)):
         raise TypeError(f"expected centre_y as integer, not {type(centre_y)}")
     if centre_y < 0 or centre_y > image_size_y:
-        centre_y = min(0,max(centre_y,image_size_y))
+        centre_y = max(0, min(centre_y,image_size_y))
         #raise ValueError(f"centre_y out of range for image size")
     if not isinstance(centre_x, (int, np.integer)):
         raise TypeError(f"expected centre_x as integer, not {type(centre_x)}")
     if centre_x < 0 or centre_x > image_size_x:
-        centre_x = min(0,max(centre_x,image_size_x))
+        centre_x = max(0, min(centre_x,image_size_x))
         #raise ValueError(f"centre_x out of range for image size")
     
     # check zoom is a float within min, max zoom values and is not < 0
