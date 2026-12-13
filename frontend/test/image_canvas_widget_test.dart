@@ -474,35 +474,105 @@ testWidgets('ImageController updates when zoom 1x button pressed',
 
     return http.Response('Not Found', 404);
   };
-  tester.view.physicalSize = const Size(1920, 1080);
-  tester.view.devicePixelRatio = 1.0;
-  addTearDown(tester.view.resetPhysicalSize);
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
 
-  await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: ListenableBuilder(
-          listenable: leftCanvas,
-          builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListenableBuilder(
+            listenable: leftCanvas,
+            builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+          ),
         ),
       ),
-    ),
-  );
-  await tester.pumpAndSettle();
+    );
+    await tester.pumpAndSettle();
 
-  // set current z value to 0
-  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
-  await tester.pumpAndSettle();
+    // set current z value to 0
+    leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+    await tester.pumpAndSettle();
 
-  leftCanvas.zoom = 0.5;
-  expect(leftCanvas.zoom, 0.5);
+    leftCanvas.zoom = 0.5;
+    expect(leftCanvas.zoom, 0.5);
 
-  final imageCanvas = find.byType(ImageCanvas);
+    final imageCanvas = find.byType(ImageCanvas);
 
-  await tester.tap(imageCanvas, buttons: kSecondaryButton);
-  await tester.pumpAndSettle();
+    await tester.tap(imageCanvas, buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
 
-  expect(leftCanvas.zoom, 0.4);
+    expect(leftCanvas.zoom, 0.4);
 
+  });
+  
+  testWidgets('ImageController updates pan on single click',
+    (WidgetTester tester) async 
+  {
+    mockHandler = (request) async {
+    if (request.url.path == '/image') 
+    {
+      return http.Response(
+        json.encode({
+          "status": "completed",
+          "z_max": 5,
+          "c_max": 3,
+          "image_bytes": valid1x1PngBase64,
+        }),
+        200,
+      );
+    }
+
+    return http.Response('Not Found', 404);
+  };
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListenableBuilder(
+            listenable: leftCanvas,
+            builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // set current z value to 0
+    leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+    await tester.pumpAndSettle();
+
+    leftCanvas.zoom = 1;
+    expect(leftCanvas.zoom, 1);
+    expect(leftCanvas.xCentre, 256);
+    expect(leftCanvas.yCentre, 256);
+
+    final imageCanvas = find.byType(ImageCanvas);
+
+    // Get the centre coordinates of ImageCanvas
+    final Offset centre = tester.getCenter(imageCanvas);
+
+    await tester.tapAt(centre);
+    // wait to avoid double taps
+    //
+    await tester.pumpAndSettle();
+
+    // tapping at the centre shouldn't affect zoom, x_centre or y_centre
+    expect(leftCanvas.zoom, 1);
+    expect(leftCanvas.xCentre, 256);
+    expect(leftCanvas.yCentre, 256);
+
+    //tapping to the right of centre should affect zoom but should affect x_centre
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final tapRight = centre + const Offset(4, 0);
+    await tester.tapAt(tapRight);
+    await tester.pumpAndSettle();
+    expect(leftCanvas.zoom, 1);
+    expect(leftCanvas.xCentre, 260);
+    expect(leftCanvas.yCentre, 256);
   });
 }
