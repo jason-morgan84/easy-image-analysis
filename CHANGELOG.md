@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - 1.0x zoom and zoom to fit buttons on ImageCanvas
 - Zoom in by double clicking and zoom out by right clicking on ImageCanvas
+- Pan by clicking a location on the ImageCanvas
+- Pan and zoom by double clicking or right clicking a location away from the centre of the canvas
+
+### Changes
+- frontend_operations.create_image() now limits centre values to the dimensions of the image, rather than raising an error if values are outside that range.
 
 ## [2.1.0] - 2026-12-13
 
