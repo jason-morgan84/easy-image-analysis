@@ -116,6 +116,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                 child: Stack(
                   children: [
                     // image
+                    
                     Image.memory(snapshot.data!.imageBytes, width: widget.canvasWidth, height: widget.canvasHeight, gaplessPlayback: true,),
 
                     // slider
@@ -133,6 +134,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                             setState(() 
                             {
                             _currentSliderValue = value;
+                            // updates imageSelection to current port and node and slider value for z.
                             widget.imageController.updateImageSelection(widget.imageController.nodeID!, widget.imageController.portID!, value.toInt()-1);
                             });
                           }
@@ -149,6 +151,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                             setState(() {
                               final yMax = snapshot.data!.yMax;
                               final xMax = snapshot.data!.xMax;
+                              // updates imageController zoom to fit the largest of the images x or y dimensions to the canvas size
                               widget.imageController.updateZoom(yMax > xMax ? widget.canvasHeight/yMax : widget.canvasWidth/xMax);
                             });
                           }, 
@@ -161,6 +164,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           key: Key('1x_button_${widget.imageController.canvasID}'),
                           onPressed: () {
                             setState(() {
+                              // updates imageController zoom to 1.0x
                               widget.imageController.updateZoom(1.0);
                             });
                           }, 

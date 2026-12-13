@@ -236,4 +236,169 @@ await tester.pumpWidget(
   expect(payload["z"],2);
 
   });
+
+  testWidgets('ImageController updates when lock button pressed',
+    (WidgetTester tester) async 
+  {
+    mockHandler = (request) async {
+    if (request.url.path == '/image') 
+    {
+      return http.Response(
+        json.encode({
+          "status": "completed",
+          "z_max": 5,
+          "c_max": 3,
+          "image_bytes": valid1x1PngBase64,
+        }),
+        200,
+      );
+    }
+    else if (request.url.path == '/lock_image') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "completed",
+            }),
+            200,
+          );
+        }
+    return http.Response('Not Found', 404);
+  };
+  tester.view.physicalSize = const Size(1920, 1080);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: ListenableBuilder(
+          listenable: leftCanvas,
+          builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  // set current z value to 0
+  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  await tester.pumpAndSettle();
+
+  expect(leftCanvas.isLocked, false);
+
+  // check the slider is there
+  final buttonFinder = find.byKey(const Key('lock_button_left_canvas'));
+  expect(buttonFinder, findsOneWidget);
+
+  await tester.tap(find.byKey(const Key('lock_button_left_canvas')));
+  await tester.pumpAndSettle();
+
+  expect(leftCanvas.isLocked, true);
+
+  });
+    testWidgets('ImageController updates when zoom fit button pressed',
+    (WidgetTester tester) async 
+  {
+    mockHandler = (request) async {
+    if (request.url.path == '/image') 
+    {
+      return http.Response(
+        json.encode({
+          "status": "completed",
+          "z_max": 5,
+          "c_max": 3,
+          "image_bytes": valid1x1PngBase64,
+        }),
+        200,
+      );
+    }
+
+    return http.Response('Not Found', 404);
+  };
+  tester.view.physicalSize = const Size(1920, 1080);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: ListenableBuilder(
+          listenable: leftCanvas,
+          builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  // set current z value to 0
+  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  await tester.pumpAndSettle();
+
+  leftCanvas.zoom = 0.5;
+  expect(leftCanvas.zoom, 0.5);
+
+  // check the slider is there
+  final buttonFinder = find.byKey(const Key('fit_button_left_canvas'));
+  expect(buttonFinder, findsOneWidget);
+
+  await tester.tap(find.byKey(const Key('fit_button_left_canvas')));
+  await tester.pumpAndSettle();
+
+  expect(leftCanvas.zoom, isNot(equals(0.5)));
+
+  });
+
+testWidgets('ImageController updates when zoom 1x button pressed',
+    (WidgetTester tester) async 
+  {
+    mockHandler = (request) async {
+    if (request.url.path == '/image') 
+    {
+      return http.Response(
+        json.encode({
+          "status": "completed",
+          "z_max": 5,
+          "c_max": 3,
+          "image_bytes": valid1x1PngBase64,
+        }),
+        200,
+      );
+    }
+
+    return http.Response('Not Found', 404);
+  };
+  tester.view.physicalSize = const Size(1920, 1080);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: ListenableBuilder(
+          listenable: leftCanvas,
+          builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  // set current z value to 0
+  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  await tester.pumpAndSettle();
+
+  leftCanvas.zoom = 0.5;
+  expect(leftCanvas.zoom, 0.5);
+
+  // check the slider is there
+  final buttonFinder = find.byKey(const Key('1x_button_left_canvas'));
+  expect(buttonFinder, findsOneWidget);
+
+  await tester.tap(find.byKey(const Key('1x_button_left_canvas')));
+  await tester.pumpAndSettle();
+
+  expect(leftCanvas.zoom, 1.0);
+
+  });
 }
