@@ -80,12 +80,9 @@ class ImageCanvas extends StatefulWidget {
 }
 class _ImageCanvasState extends State<ImageCanvas> {
   // Safe: Handled once per page lifecycle
-  int _z = 0;
   int _c = 0;
   int _x = 0;
   int _y = 0;
-  int _centre_y = 256;
-  int _centre_x = 256;
 
   // when onLockImage is called, sends lock state and canvas_id alon with node_id and port_id to be locked to to the API.
   // the API creates a copy of the current output of that port to be used to generate all images
@@ -96,12 +93,12 @@ class _ImageCanvasState extends State<ImageCanvas> {
   @override
   void initState() {
     super.initState();
-    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.canvasID ?? "", _z, _c, _centre_x, _centre_y, widget.imageController.zoom ?? 1.0);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, widget.imageController.xCentre, widget.imageController.yCentre, widget.imageController.zoom ?? 1.0);
   }
   @override
   void didUpdateWidget(covariant ImageCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "",  widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, _centre_x, _centre_y, widget.imageController.zoom ?? 1.0);
+    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "",  widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, widget.imageController.xCentre, widget.imageController.yCentre, widget.imageController.zoom ?? 1.0);
     }
 
   double _currentSliderValue = 1;
@@ -123,8 +120,15 @@ class _ImageCanvasState extends State<ImageCanvas> {
                   children: [
                     // image
                     GestureDetector(
-                      onTap:(){},
-                      onDoubleTap:()
+                      onTapDown:(TapDownDetails details)
+                      {
+                        final Offset localPos = details.localPosition;
+                        final int distanceFromCentreX = ((localPos.dx - widget.canvasWidth/2)/widget.imageController.zoom).toInt(); 
+                        final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt(); 
+                        widget.imageController.updateCentre(distanceFromCentreX, distanceFromCentreY);
+                  
+                      },
+                      onDoubleTapDown:(TapDownDetails details)
                       {
                         // on double click, if the current zoom is in zoomLevels, moves up one in the zoomLevels list
                         // (unless the end of the lsit has been reached). If the current zoom isn't in zoom levels, 
@@ -139,7 +143,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           widget.imageController.updateZoom(widget.imageController.zoom!);
                         }
                       },
-                      onSecondaryTap:()
+                      onSecondaryTapDown:(TapDownDetails details)
                       {
                         // on right click, if the current zoom is in zoomLevels, moves down one in the zoomLevels list
                         // (unless the end of the list has been reached). If the current zoom isn't in zoom levels, 
