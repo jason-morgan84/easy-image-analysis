@@ -7,8 +7,6 @@ import 'notifiers.dart';
 import 'app_http.dart';
 import 'dart:ui';
 
-
-
 Process? _backendProcess;
 
 // starts up API when running as a packaged program

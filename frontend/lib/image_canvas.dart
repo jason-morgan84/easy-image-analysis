@@ -105,41 +105,76 @@ class _ImageCanvasState extends State<ImageCanvas> {
             else if (snapshot.hasData) 
             {
               // get data from snapshot
-              return Center(child: Stack(
-                children: [
-                  Image.memory(snapshot.data!.imageBytes, width: 512, height: 512, gaplessPlayback: true,),
-                  IconButton(
-                    key: Key('lock_button_${widget.imageController.canvasID}'),
-                    onPressed: () {
-                      setState(() {
-                        widget.imageController.isLocked = !widget.imageController.isLocked;
-                        widget.imageController.onLockImage();
-                      });
-                    }, 
-                    style: ButtonStyle(
-                      backgroundColor:WidgetStateProperty.all(Colors.grey.shade100), 
-                      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))), 
-                    icon: Icon(widget.imageController.isLocked ? Icons.lock : Icons.lock_open, color: Colors.grey.shade800,)),
-                  if (snapshot.data!.zMax != 1)
-                    Positioned(bottom:0, left:0, right:0, child: Opacity(
-                      opacity: 0.3,
-                      child: Slider(
-                        activeColor: Colors.grey.shade100,
-                        max: snapshot.data!.zMax.toDouble(),
-                        min: 1,
-                        divisions: snapshot.data!.zMax,
-                        value:_currentSliderValue,
-                        onChanged: (double value)
-                        {
-                          setState(() 
+              return Center(
+                child: Stack(
+                  children: [
+                    // image
+                    Image.memory(snapshot.data!.imageBytes, width: 512, height: 512, gaplessPlayback: true,),
+
+                    // slider
+                    if (snapshot.data!.zMax != 1)
+                      Positioned(bottom:0, left:0, right:0, child: Opacity(
+                        opacity: 0.3,
+                        child: Slider(
+                          activeColor: Colors.grey.shade100,
+                          max: snapshot.data!.zMax.toDouble(),
+                          min: 1,
+                          divisions: snapshot.data!.zMax,
+                          value:_currentSliderValue,
+                          onChanged: (double value)
                           {
-                          _currentSliderValue = value;
-                          widget.imageController.updateImageSelection(widget.imageController.nodeID!, widget.imageController.portID!, value.toInt()-1);
-                          });
-                        }
+                            setState(() 
+                            {
+                            _currentSliderValue = value;
+                            widget.imageController.updateImageSelection(widget.imageController.nodeID!, widget.imageController.portID!, value.toInt()-1);
+                            });
+                          }
+                          )
                         )
-                      )
-                    )
+                      ),
+                    // row for zoom buttons
+                    Positioned(right: 5, top: 5, child: 
+                      Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 5.0, children:
+                      [                 
+                        IconButton(
+                          key: Key('fit_button_${widget.imageController.canvasID}'),
+                          onPressed: () {
+                            setState(() {
+                              widget.imageController.isLocked = !widget.imageController.isLocked;
+                              widget.imageController.onLockImage();
+                            });
+                          }, 
+                          style: ButtonStyle(
+                            backgroundColor:WidgetStateProperty.all(Colors.grey.shade100), 
+                            shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))), 
+                          icon: Icon(Icons.fit_screen, color: Colors.grey.shade800,)),
+
+                        IconButton(
+                          key: Key('1x_button_${widget.imageController.canvasID}'),
+                          onPressed: () {
+                            setState(() {
+                              widget.imageController.isLocked = !widget.imageController.isLocked;
+                              widget.imageController.onLockImage();
+                            });
+                          }, 
+                          style: ButtonStyle(
+                            backgroundColor:WidgetStateProperty.all(Colors.grey.shade100), 
+                            shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))), 
+                          icon: Icon(Icons.one_x_mobiledata, color: Colors.grey.shade800,)),
+                          
+                        IconButton(
+                          key: Key('lock_button_${widget.imageController.canvasID}'),
+                          onPressed: () {
+                            setState(() {
+                              widget.imageController.isLocked = !widget.imageController.isLocked;
+                              widget.imageController.onLockImage();
+                            });
+                          }, 
+                          style: ButtonStyle(
+                            backgroundColor:WidgetStateProperty.all(Colors.grey.shade100), 
+                            shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))), 
+                          icon: Icon(widget.imageController.isLocked ? Icons.lock : Icons.lock_open, color: Colors.grey.shade800,)),
+                      ]))
                 ] ));
             }
             else 
