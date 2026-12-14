@@ -339,7 +339,7 @@ await tester.pumpWidget(
   leftCanvas.zoom = 0.5;
   expect(leftCanvas.zoom, 0.5);
 
-  // check the slider is there
+  // check the button is there
   final buttonFinder = find.byKey(const Key('fit_button_left_canvas'));
   expect(buttonFinder, findsOneWidget);
 
@@ -392,7 +392,7 @@ testWidgets('ImageController updates when zoom 1x button pressed',
   leftCanvas.zoom = 0.5;
   expect(leftCanvas.zoom, 0.5);
 
-  // check the slider is there
+  // check the button is there
   final buttonFinder = find.byKey(const Key('1x_button_left_canvas'));
   expect(buttonFinder, findsOneWidget);
 
@@ -517,6 +517,8 @@ testWidgets('ImageController updates when zoom 1x button pressed',
           "status": "completed",
           "z_max": 5,
           "c_max": 3,
+          "x_max": 512,
+          "y_max": 512,
           "image_bytes": valid1x1PngBase64,
         }),
         200,
@@ -555,24 +557,160 @@ testWidgets('ImageController updates when zoom 1x button pressed',
     // Get the centre coordinates of ImageCanvas
     final Offset centre = tester.getCenter(imageCanvas);
 
+    // tapping at the centre shouldn't affect zoom, x_centre or y_centre
     await tester.tapAt(centre);
     // wait to avoid double taps
-    //
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 50));
     await tester.pumpAndSettle();
 
-    // tapping at the centre shouldn't affect zoom, x_centre or y_centre
     expect(leftCanvas.zoom, 1);
     expect(leftCanvas.xCentre, 256);
     expect(leftCanvas.yCentre, 256);
 
     //tapping to the right of centre should affect zoom but should affect x_centre
-    await tester.pump(const Duration(milliseconds: 500));
+    final TestGesture gesture = await tester.startGesture(centre + const Offset(4, 0));
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesture.up();
 
-    final tapRight = centre + const Offset(4, 0);
-    await tester.tapAt(tapRight);
+    // wait to avoid double taps
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
+
     expect(leftCanvas.zoom, 1);
     expect(leftCanvas.xCentre, 260);
+    expect(leftCanvas.yCentre, 256);
+
+    //tapping below centre should affect zoom but should affect x_centre
+    final TestGesture gesture2 = await tester.startGesture(centre + const Offset(0, -10));
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesture2.up();
+
+    // wait to avoid double taps
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    expect(leftCanvas.zoom, 1);
+    expect(leftCanvas.xCentre, 260);
+    expect(leftCanvas.yCentre, 246);
+
+
+  });
+  testWidgets('ImageController updates pans and zooms on double click and right click',
+    (WidgetTester tester) async 
+  {
+    mockHandler = (request) async {
+    if (request.url.path == '/image') 
+    {
+      return http.Response(
+        json.encode({
+          "status": "completed",
+          "z_max": 5,
+          "c_max": 3,
+          "x_max": 512,
+          "y_max": 512,
+          "image_bytes": valid1x1PngBase64,
+        }),
+        200,
+      );
+    }
+
+    return http.Response('Not Found', 404);
+  };
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListenableBuilder(
+            listenable: leftCanvas,
+            builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // set leftCanvas
+    leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+    await tester.pumpAndSettle();
+
+
+    leftCanvas.zoom = 1;
+    expect(leftCanvas.zoom, 1);
+    expect(leftCanvas.xCentre, 256);
+    expect(leftCanvas.yCentre, 256);
+
+    final imageCanvas = find.byType(ImageCanvas);
+
+    // Get the centre coordinates of ImageCanvas
+    final Offset centre = tester.getCenter(imageCanvas);
+
+    //double tapping to the right of centre should zoom and pan
+    await tester.tapAt(centre + const Offset(4, 0));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tapAt(centre + const Offset(4, 0));
+    await tester.pumpAndSettle();
+
+    // wait to complete double tap
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    expect(leftCanvas.zoom, 1.25);
+    expect(leftCanvas.xCentre, 260);
+    expect(leftCanvas.yCentre, 256);
+
+    //double tapping below centre should zoom and pan
+    await tester.tapAt(centre + const Offset(0, 25));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tapAt(centre + const Offset(0, 25));
+    await tester.pumpAndSettle();
+
+    // wait to complete double tap
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    expect(leftCanvas.zoom, 1.5);
+    expect(leftCanvas.xCentre, 260);
+    expect(leftCanvas.yCentre, 276); // moved down 25/1.25 (zoom when calculation carried out)
+
+    //double tapping above left of centre should zoom and pan
+    await tester.tapAt(centre + const Offset(-30, -30));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tapAt(centre + const Offset(-30, -30));
+    await tester.pumpAndSettle();
+
+    // wait to complete double tap
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    expect(leftCanvas.zoom, 2);
+    expect(leftCanvas.xCentre, 240); // moved up and left by 30/1.5 (zoom when calculation carried out)
+    expect(leftCanvas.yCentre, 256);
+
+    //right tapping above left of centre should zoom out and pan
+    await tester.tapAt(centre + const Offset(-20, -20), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+
+    // wait to avoid double tap
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    expect(leftCanvas.zoom, 1.5);
+    expect(leftCanvas.xCentre, 230); // moved up and left by 20/2 (zoom when calculation carried out)
+    expect(leftCanvas.yCentre, 246);
+
+    //right tapping below left of centre should zoom out and pan
+    await tester.tapAt(centre + const Offset(-15, 15), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+
+    // wait to avoid double tap
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    expect(leftCanvas.zoom, 1.25);
+    expect(leftCanvas.xCentre, 220); // moved up and left by 15/1.5 (zoom when calculation carried out)
     expect(leftCanvas.yCentre, 256);
   });
 }
