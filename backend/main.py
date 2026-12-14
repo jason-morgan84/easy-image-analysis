@@ -260,10 +260,6 @@ async def get_image(request: Request,
         except Exception as e:
             log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
     
-    # or generate empty image if no node passed in (for instantiation)
-    else:
-        image = sample_data(DataPolicy.ImageInt,[1,1,512,512],True)
-
     try:
         return_image, image_size = create_image(input_image=image,
                                                 z = z,
