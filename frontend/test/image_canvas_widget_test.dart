@@ -47,6 +47,9 @@ void main() {
         
         return http.Response('Not Found', 404);
       };
+    leftCanvas.isMock = false;
+    leftCanvas.nodeID = "test_node";
+    leftCanvas.portID = "test_port";
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -101,6 +104,7 @@ await tester.pumpWidget(
         }
         return http.Response('Not Found', 404);
       };
+    leftCanvas.isMock = false;
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -155,6 +159,11 @@ await tester.pumpWidget(
     }
     return http.Response('Not Found', 404);
   };
+  // set canvas values so request is made
+  leftCanvas.isMock = false;
+  leftCanvas.nodeID = "test_node";
+  leftCanvas.portID = "test_port";
+
   tester.view.physicalSize = const Size(1920, 1080);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
@@ -203,6 +212,11 @@ await tester.pumpWidget(
     }
     return http.Response('Not Found', 404);
   };
+    // set canvas values so request is made
+  leftCanvas.isMock = false;
+  leftCanvas.nodeID = "test_node";
+  leftCanvas.portID = "test_port";
+
   tester.view.physicalSize = const Size(1920, 1080);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
@@ -361,6 +375,8 @@ testWidgets('ImageController updates when zoom 1x button pressed',
           "status": "completed",
           "z_max": 5,
           "c_max": 3,
+          "y_max": 512,
+          "x_max": 512,
           "image_bytes": valid1x1PngBase64,
         }),
         200,
@@ -369,6 +385,7 @@ testWidgets('ImageController updates when zoom 1x button pressed',
 
     return http.Response('Not Found', 404);
   };
+  leftCanvas.isMock = false;
   tester.view.physicalSize = const Size(1920, 1080);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);

@@ -153,7 +153,7 @@ void main() {
     });
     test('removes node when API rejects', () async 
     { 
-            // set up mock http API returns
+      // set up mock http API returns
       mockHandler = (request) async {
         if (request.url.path == '/new_node') 
         {
@@ -162,6 +162,7 @@ void main() {
             json.encode({
               "status": "failed",
               "node": body["id"],
+              "error": ["this didn't work"]
             }),
             200,
           );
@@ -209,6 +210,7 @@ void main() {
             json.encode({
               "status": "completed",
               "node": body["id"],
+              "error": ["this didn't work"]
             }),
             400,
           );
@@ -276,6 +278,7 @@ void main() {
         return http.Response('Not Found', 404);
         
       };
+      errorController.visible = false;
       // create mock controller with two possible nodes, test_load_image and select_channel
       final mockController = CustomNodeEditorController(registry: mockRegistry);
 
@@ -314,7 +317,8 @@ void main() {
         {
           return http.Response(
             json.encode({
-              "status": "failed"
+              "status": "failed",
+              "error": ["this didn't work"]
             }),
             200,
           );
@@ -471,6 +475,7 @@ void main() {
         }
         return http.Response('Not Found', 404);
       };
+      errorController.visible = false;
       // create mock controller with two possible nodes, test_load_image and select_channel
       final mockController = CustomNodeEditorController(registry: mockRegistry);
 
@@ -506,7 +511,8 @@ void main() {
           return http.Response(
             json.encode({
               "status": count == 1 ? "failed" : "completed",
-              "downstream_nodes": ["node.select_channel.0"]
+              "downstream_nodes": ["node.select_channel.0"],
+              "error": ["failed to do this"],
             }),
             200,
           );
@@ -1020,7 +1026,8 @@ void main() {
         {
           return http.Response(
             json.encode({
-              "status": "failed"
+              "status": "failed",
+              "error":["didnt work"],
             }),
             200,
           );
@@ -1080,7 +1087,8 @@ void main() {
         {
           return http.Response(
             json.encode({
-              "status": "failed"
+              "status": "failed",
+              "error":["didnt work"],
             }),
             200,
           );
@@ -1140,7 +1148,8 @@ void main() {
         {
           return http.Response(
             json.encode({
-              "status": "failed"
+              "status": "failed",
+              "error":["didnt work"],
             }),
             200,
           );
@@ -1208,7 +1217,8 @@ void main() {
         {
           return http.Response(
             json.encode({
-              "status": "failed"
+              "status": "failed",
+              "error":["didnt work"],
             }),
             200,
           );
@@ -1281,7 +1291,8 @@ void main() {
         {
           return http.Response(
             json.encode({
-              "status": "failed"
+              "status": "failed",
+              "error":["didnt work"],
             }),
             200,
           );
@@ -1712,7 +1723,7 @@ void main() {
         return http.Response('Not Found', 404);
         
       };
-      
+      errorController.visible = false;
       // create mock controller with three possible nodes, test_load_image and 2 select_channels
       final mockController = CustomNodeEditorController(registry: mockRegistry);
 
@@ -1768,7 +1779,8 @@ void main() {
         {
           return http.Response(
             json.encode({
-              "status": "completed"
+              "status": "completed",
+              "error": ["broken"]
             }),
             200,
           );
@@ -1776,7 +1788,7 @@ void main() {
         return http.Response('Not Found', 404);
         
       };
-            
+      errorController.visible = false;
       // create mock controller with two possible nodes, test_load_image and select_channel
       final mockController = CustomNodeEditorController(registry: mockRegistry);
 

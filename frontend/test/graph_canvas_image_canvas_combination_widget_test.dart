@@ -92,7 +92,11 @@ void main() {
         }
         return http.Response('Not Found', 404);
       };
-
+    // set up canvas values
+    leftCanvas.isMock = false;
+    leftCanvas.nodeID = "test";
+    leftCanvas.portID = "test";
+    
     final mockNodeDefs = {
       'select_channel': NodeDescription.setup(
         id: 'select_channel',

@@ -140,7 +140,7 @@ void main() {
     // check that leftCanvas updated
     expect(leftCanvas.nodeID, 'node.select_channel.0');
     expect(leftCanvas.portID, 'port.output_image');
-    expect(leftCanvas.Z, 0);
+    expect(leftCanvas.z, 0);
   });
 
 }

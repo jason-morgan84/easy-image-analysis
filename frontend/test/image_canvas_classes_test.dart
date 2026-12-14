@@ -48,14 +48,21 @@ void main() {
           return http.Response('Not Found', 404);
         };
         errorController.visible=false;
-        final ImageData image = await getImageData("test_node", "test_port","left_canvas",0,0,256,256,1.0);
+        leftCanvas.isMock= false;
+        leftCanvas.nodeID = "test_node";
+        leftCanvas.portID ="test_port";
+
+        final ImageData image = await getImageData(
+          canvasController: leftCanvas,
+          canvasX: 512,
+          canvasY: 512);
 
         // check payload is as expected
         final payload = json.decode(recordedRequests[0].body);
         expect(payload["node"],"test_node");
         expect(payload["port"],"test_port");
         expect(payload["z"],0);
-        expect(payload["c"],0);
+        expect(payload["c"],1);
         expect(payload["centre_x"],256);
         expect(payload["centre_y"],256);
         expect(payload["zoom"],1.0);
@@ -70,19 +77,15 @@ void main() {
         expect(errorController.visible, false);
 
       });
-      test('getImageData throws exception when API fails to generate image', () async 
+      test('getImageData shows error dialogue when API fails to generate image', () async 
       {
         mockHandler = (request) async {
           if (request.url.path == '/image') 
           {
-            final body = json.decode(request.body);
             return http.Response(
               json.encode({
                 "status": "failed",
-                "z_max": 5,
-                "c_max": 3,
-                "image_bytes": base64Encode(Uint8List.fromList(List.generate(512 * 512, (index) => index % 256))),
-                "node": body["id"],
+                "error": ["error message"]
               }),
               200,
             );
@@ -90,12 +93,15 @@ void main() {
           return http.Response('Not Found', 404);
         };
         errorController.visible = false;
+        leftCanvas.isMock= false;
+        leftCanvas.nodeID = "test_node";
+        leftCanvas.portID = "test_port";
 
-        expect(getImageData("test_node", "test_port", "left_canvas", 0, 0, 256, 256, 1.0), throwsException,);
+        await getImageData(canvasController: leftCanvas, canvasX: 512, canvasY: 512);
 
-        //expect(errorController.visible, true);
+        expect(errorController.visible, true);
       });
-      test('getImageData throws exception when connection fails', () async 
+      test('getImageData shows error dialogue when connection fails', () async 
       {
         mockHandler = (request) async {
           if (request.url.path == '/image') 
@@ -114,9 +120,13 @@ void main() {
           }
           return http.Response('Not Found', 404);
         };
+        leftCanvas.isMock= false;
+        leftCanvas.nodeID = "test_node";
+        leftCanvas.portID = "test_port";
+
         errorController.visible = false;
-        expect(getImageData("test_node", "test_port", "left_canvas", 0, 0, 256, 256, 1.0), throwsException,);
-       // expect(errorController.visible, true);
+        await getImageData(canvasController: leftCanvas, canvasX: 512, canvasY: 512);
+        expect(errorController.visible, true);
 
       });
   });
@@ -150,6 +160,7 @@ void main() {
           return http.Response(
             json.encode({
               "status": "failed",
+              "error": ["Error"],
             }),
             200,
           );

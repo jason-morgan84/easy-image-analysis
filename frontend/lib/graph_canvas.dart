@@ -216,6 +216,7 @@ class CustomNodeEditorController extends NodeEditorController
     }
     else
     {
+      deleteNode(node.id);
       errorController.popDialog("Error", "Connection failed on adding node");
     }
   }
