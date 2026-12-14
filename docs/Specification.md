@@ -548,17 +548,23 @@ It also has the following FastAPI functions to perform specific tasks:
 ### 6.4.1 ImageStateController
 
 This defines the image content of any ImageCanvas widget (each ImageCanvas requires an ImageStateController). It holds the following variables:
+
 * nodeID - the ID of the current node shown
 * portID - the ID of the port within that node taht's being shown
 * z - the current z-slice shown
-
-It also holds a constant defining the ID of the canvas it's attached to, which is set at instantiation.
-
-Future versions will also define:
+* c - the channel(s) shown - not currently implemented beyond this
 * zoom
 * xCentre
 * yCentre
+* mockImage - flag that is set to true on startup and following API/connection errors. When mockImage is true, zoom and pan functions are disabled. mockImage is set to false when an image is sucesfully returned from the API.
+* isLocked - flag describing canvas lock state.
+
 On implementation of zoom and panning.
+
+
+It also holds a constant defining the ID of the canvas it's attached to, which is set at instantiation.
+
+
 
 It contains one function, onLockImage. This is responsible for communicating with the API when an image has been locked, allowing the API to store the current data from that image in a way that is protected from any WorkFlow changes that might effect it:
 * Each canvas has its own "Lock Image" button.
