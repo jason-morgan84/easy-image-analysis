@@ -129,23 +129,24 @@ async def get_new_node(request: Request,
 @app.post("/remove")
 async def get_remove(request: Request,
                      wf: WorkFlow = Depends(get_workflow)):
+
+    # get data
     data = await request.json()
     nodes = data.get('nodes')
     edges = data.get('edges')
 
-    try:
-        output = wf.remove(node_ids=nodes, connection_ids=[".".join(["connection",str(connection)]) for connection in edges])
-    except Exception as e:
-        print(f"error removing elements: {e}")
-        log(logger,GraphError,"error removing elements: {e}","main.py","get_remove",id)
+    # get log length
+    log_length = len(wf.workflow_logger)
 
-    print(f"NODES: {wf.nodes.keys()}")
-    print(f"CONNECTIONS: {wf.connections.keys()}")
+    output = wf.remove(node_ids=nodes, connection_ids=[".".join(["connection",str(connection)]) for connection in edges])
+
+    # get any new error messages   
+    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
 
     if output:
         return{"status": "completed"}
     else:
-        return{"status": "failed"}
+        return{"status": "failed", "error": error_list}
 
 # get data for adding a connection
 @app.post("/add_connection")

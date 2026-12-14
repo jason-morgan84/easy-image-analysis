@@ -237,7 +237,7 @@ class CustomNodeEditorController extends NodeEditorController
       {
         // if removal wasn't sucessful on backend, undo removal on frontend
         undo();
-        errorController.popDialog("Error", "API failed graph element removal");
+        errorController.popDialog("Error", "API failed to remove element, with the following error messages: \n${responseDecode["error"].join("\n")}");
 
       }
     }
