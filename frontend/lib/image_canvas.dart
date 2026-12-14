@@ -48,7 +48,7 @@ class ImageData {
       }
       else
       {
-        errorController.popDialog("Error", "API failed to generate image data");
+        errorController.popDialog("Error", "API failed to generate image data, with the following error messages: \n${responseDecode["error"].join("\n")}");
         throw Exception('Failed to load image data');
       }
     }

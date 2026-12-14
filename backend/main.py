@@ -212,7 +212,6 @@ async def get_set_params(request: Request,
             validated = False
             log(logger,GraphError,f"error updating node parameter: {e}","main.py","get_set_params",".".join([node_id]))
 
-
     if validated:
         try:
             background_tasks.add_task(wf.update_graph)
@@ -227,6 +226,7 @@ async def get_image(request: Request,
                     wf: WorkFlow = Depends(get_workflow),
                     map: dict = Depends(get_locked_canvas_map)):
 
+    # get data
     data = await request.json()
     node_id = data.get('node')
     port_id = data.get('port')
@@ -237,6 +237,10 @@ async def get_image(request: Request,
     centre_y = data.get('centre_y')
     canvas_id = data.get('canvas_id')
 
+    # get log length
+    log_length = len(wf.workflow_logger)
+
+    # check if the canvas with canvas_id is currently locked, if so, used saved data
     if canvas_id in map.keys():
         locked_metadata = map[canvas_id]["metadata"]
         locked_data = map[canvas_id]["data"]
@@ -244,7 +248,8 @@ async def get_image(request: Request,
             image = locked_metadata.dtype.to(value=locked_data, dtype=DataPolicy.ImageInt)
         except Exception as e:
             log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
-    
+
+    # otherwise, use node.port data
     elif node_id in wf.nodes.keys() and port_id in wf.nodes[node_id].output_ports.keys():
         # get port of interest for image
         image_port = wf.nodes[node_id].output_ports[port_id]
@@ -254,7 +259,8 @@ async def get_image(request: Request,
             image = image_port.metadata.dtype.to(value=image_port.data, dtype=DataPolicy.ImageInt)
         except Exception as e:
             log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
-        # generate empty image if no node passed in (for instantiation)
+    
+    # or generate empty image if no node passed in (for instantiation)
     else:
         image = sample_data(DataPolicy.ImageInt,[1,1,512,512],True)
 
@@ -277,8 +283,9 @@ async def get_image(request: Request,
                 "x_max": image_size["x"],
                 "image_bytes": base64_str}
     except Exception as e:
+        error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
         log(logger,ExportError,f"error creating image: {e}","main.py","get_image",".".join([node_id,port_id]))
-        return {"status": "failed", "error":{e}}
+        return {"status": "failed", "error":error_list}
 
 @app.post("/lock_image")
 async def get_lock_image(request: Request,
