@@ -240,8 +240,11 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           key: Key('lock_button_${widget.imageController.canvasID}'),
                           onPressed: () {
                             setState(() {
-                              widget.imageController.isLocked = !widget.imageController.isLocked;
-                              widget.imageController.onLockImage();
+                              if (widget.imageController.nodeID != null && widget.imageController.portID != null && widget.imageController.canvasID != null)
+                              {
+                                widget.imageController.isLocked = !widget.imageController.isLocked;
+                                widget.imageController.onLockImage();
+                              }
                             });
                           }, 
                           style: ButtonStyle(
