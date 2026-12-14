@@ -7,13 +7,15 @@ import 'app_http.dart';
 // and to handle ImageCanvas lock status
 class ImageStateController extends ChangeNotifier 
 {
-  String? nodeID;
-  String? portID;
-  int? Z;
+  String nodeID = "";
+  String portID = "";
+  int z = 0;
+  int c = 1;
   double zoom = 1.0;
   int xCentre = 256;
   int yCentre = 256;
   bool isLocked = false;
+  bool isMock = true; // set when canvas is showign a mock image (no data to show following instantiation or error) - does not allow zooming or panning etc
   final String? canvasID;
 
   ImageStateController({required this.canvasID});
@@ -22,7 +24,7 @@ class ImageStateController extends ChangeNotifier
   {
     this.nodeID = nodeID; 
     this.portID = portID; 
-    Z = z;
+    this.z = z;
     notifyListeners();
   }
 
@@ -47,6 +49,7 @@ class ImageStateController extends ChangeNotifier
     zoom = newZoom;
     notifyListeners();
   }
+  
   Future<void> onLockImage() async 
   { 
     var response = await AppHttp.client.post(

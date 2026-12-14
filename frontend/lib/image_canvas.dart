@@ -20,42 +20,64 @@ class ImageData {
     xMax = (json['x_max'] as int?) ?? 0;
     imageBytes = base64Decode(json['image_bytes']);
   }
+
+  ImageData.blankImage({int maxZ = 1, int maxC = 1, int maxY = 512, int maxX = 512 }) {
+    zMax = maxZ;
+    cMax = maxC;
+    yMax = maxY;
+    xMax = maxX;
+    imageBytes = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC',
+  );
+  }
 }
 
-  Future <ImageData> getImageData(String nodeID, String portID, String canvasID, int z, int c, int centreX, int centreY, double zoom) async {
-    var response = await AppHttp.client.post(
-      Uri.parse('${AppHttp.baseUrl}/image'),
-    headers: <String, String>{
-        'Content-Type': 'application/json; charset=UTF-8',
-      },
-    body: json.encode({
-      "node": nodeID, 
-      "port": portID, 
-      "z": z, 
-      "c": c, 
-      "centre_x": centreX, 
-      "centre_y": centreY, 
-      "zoom": zoom,
-      "canvas_id": canvasID}),
-    );
-    if (response.statusCode == 200) 
+  Future <ImageData> getImageData(
+    { required ImageStateController canvasController,
+      required int canvasX, 
+      required int canvasY}) async 
+  {
+    if (canvasController.nodeID != "" && canvasController.portID !="")
     {
-      var responseDecode = json.decode(response.body) as Map<String, dynamic>;
-      if (responseDecode["status"] == "completed" )
+      var response = await AppHttp.client.post(
+        Uri.parse('${AppHttp.baseUrl}/image'),
+      headers: <String, String>{
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
+      body: json.encode({
+        "node": canvasController.nodeID, 
+        "port": canvasController.portID, 
+        "z": canvasController.z, 
+        "c": canvasController.c, 
+        "centre_x": canvasController.xCentre, 
+        "centre_y": canvasController.yCentre, 
+        "zoom": canvasController.zoom,
+        "canvas_id": canvasController.canvasID}),
+      );
+      if (response.statusCode == 200) 
       {
-        final receivedImageData = ImageData.fromDict(responseDecode);
-        return receivedImageData;
+        var responseDecode = json.decode(response.body) as Map<String, dynamic>;
+        if (responseDecode["status"] == "completed" )
+        {
+          final receivedImageData = ImageData.fromDict(responseDecode);
+          canvasController.isMock = false;
+          return receivedImageData;
+        }
+        else
+        {
+          errorController.popDialog("Error", "API failed to generate image data, with the following error messages: \n${responseDecode["error"].join("\n")}");
+          return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
+        }
       }
-      else
+      else 
       {
-        errorController.popDialog("Error", "API failed to generate image data, with the following error messages: \n${responseDecode["error"].join("\n")}");
-        throw Exception('Failed to load image data');
+        errorController.popDialog("Error", "Connection failed on generate image data");
+        return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
       }
     }
-    else 
+    else
     {
-      errorController.popDialog("Error", "Connection failed on generate image data");
-      throw Exception('Failed to load image data');
+      return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
     }
   }
 
@@ -80,17 +102,25 @@ class ImageCanvas extends StatefulWidget {
     State<ImageCanvas> createState() => _ImageCanvasState();
 }
 class _ImageCanvasState extends State<ImageCanvas> {
-  int _c = 0;
+  //int _c = 0;
   late Future<ImageData> _imageFuture;
   @override
   void initState() {
     super.initState();
-    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "", widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, widget.imageController.xCentre, widget.imageController.yCentre, widget.imageController.zoom);
+    _imageFuture = widget.imageFuture ?? 
+    getImageData(
+      canvasController: widget.imageController,
+      canvasX: widget.canvasHeight.toInt(),
+      canvasY: widget.canvasWidth.toInt());
   }
+
   @override
   void didUpdateWidget(covariant ImageCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _imageFuture = widget.imageFuture ?? getImageData(widget.imageController.nodeID ?? "", widget.imageController.portID ?? "",  widget.imageController.canvasID ?? "", widget.imageController.Z ?? 0, _c, widget.imageController.xCentre, widget.imageController.yCentre, widget.imageController.zoom);
+      _imageFuture = widget.imageFuture ?? getImageData(
+      canvasController: widget.imageController,
+      canvasX: widget.canvasHeight.toInt(),
+      canvasY: widget.canvasWidth.toInt());
     }
 
   double _currentSliderValue = 1;
@@ -115,75 +145,89 @@ class _ImageCanvasState extends State<ImageCanvas> {
                       // on single tap, move centre
                       onTapUp:(TapUpDetails details)
                       {
-                        // get offset from current centre and divide by zoom
-                        final Offset localPos = details.localPosition;
-                        final currentCentreX = widget.imageController.xCentre;
-                        final currentCentreY = widget.imageController.yCentre;
-                        final int distanceFromCentreX = ((localPos.dx - widget.canvasWidth/2)/widget.imageController.zoom).toInt(); 
-                        final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt();
-                        int newCentreX = max(0, min(currentCentreX + distanceFromCentreX, snapshot.data!.xMax));
-                        int newCentreY = max(0, min(currentCentreY + distanceFromCentreY, snapshot.data!.yMax));
+                        if (widget.imageController.isMock == false) // if the image displayed is not a mock image
+                        {
+                          // get offset from current centre and divide by zoom
+                          final Offset localPos = details.localPosition;
+                          final currentCentreX = widget.imageController.xCentre;
+                          final currentCentreY = widget.imageController.yCentre;
+                          final int distanceFromCentreX = ((localPos.dx - widget.canvasWidth/2)/widget.imageController.zoom).toInt(); 
+                          final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt();
+                          int newCentreX = max(0, min(currentCentreX + distanceFromCentreX, snapshot.data!.xMax));
+                          int newCentreY = max(0, min(currentCentreY + distanceFromCentreY, snapshot.data!.yMax));
 
-                        //call update centre 
-                        widget.imageController.updateCentre(newCentreX: newCentreX, newCentreY: newCentreY);
+                          //call update centre 
+                          widget.imageController.updateCentre(newCentreX: newCentreX, newCentreY: newCentreY);
+                        }
                   
                       },
                       // on double tap, zoom in and move centre
                       onDoubleTapDown:(TapDownDetails details)
                       {
-                        final Offset localPos = details.localPosition;
-                        final currentCentreX = widget.imageController.xCentre;
-                        final currentCentreY = widget.imageController.yCentre;
-                        final int distanceFromCentreX = ((localPos.dx - widget.canvasWidth/2)/widget.imageController.zoom).toInt(); 
-                        final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt(); 
-                        int newCentreX = max(0, min(currentCentreX + distanceFromCentreX, snapshot.data!.xMax));
-                        int newCentreY = max(0, min(currentCentreY + distanceFromCentreY, snapshot.data!.yMax));
-                        // if the current zoom is a value in zoomLevels, moves up one in the zoomLevels list (unless the end of the lsit has been reached)
-                        // If the current zoom isn't in zoom levels, uses the first zoom in zoomLevels greater than zoom
-                        try
+                        if (widget.imageController.isMock == false) // if the image displayed is not a mock image
                         {
-                          widget.imageController.updateZoomAndCentre(
-                            newCentreX: newCentreX, 
-                            newCentreY: newCentreY, 
-                            newZoom: widget.zoomLevels.contains(
-                                    widget.imageController.zoom) ?
-                                    widget.zoomLevels[widget.zoomLevels.indexOf(widget.imageController.zoom) + 1] : 
-                                    widget.zoomLevels.firstWhere((item) => item > widget.imageController.zoom));
-                        }
-                        on RangeError {
-                          widget.imageController.updateCentre(newCentreX: newCentreX, newCentreY: newCentreY);
+                          final Offset localPos = details.localPosition;
+                          final currentCentreX = widget.imageController.xCentre;
+                          final currentCentreY = widget.imageController.yCentre;
+                          final int distanceFromCentreX = ((localPos.dx - widget.canvasWidth/2)/widget.imageController.zoom).toInt(); 
+                          final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt(); 
+                          int newCentreX = max(0, min(currentCentreX + distanceFromCentreX, snapshot.data!.xMax));
+                          int newCentreY = max(0, min(currentCentreY + distanceFromCentreY, snapshot.data!.yMax));
+                          // if the current zoom is a value in zoomLevels, moves up one in the zoomLevels list (unless the end of the lsit has been reached)
+                          // If the current zoom isn't in zoom levels, uses the first zoom in zoomLevels greater than zoom
+                          try
+                          {
+                            widget.imageController.updateZoomAndCentre(
+                              newCentreX: newCentreX, 
+                              newCentreY: newCentreY, 
+                              newZoom: widget.zoomLevels.contains(
+                                      widget.imageController.zoom) ?
+                                      widget.zoomLevels[widget.zoomLevels.indexOf(widget.imageController.zoom) + 1] : 
+                                      widget.zoomLevels.firstWhere((item) => item > widget.imageController.zoom));
+                          }
+                          on RangeError {
+                            widget.imageController.updateCentre(newCentreX: newCentreX, newCentreY: newCentreY);
+                          }
                         }
                       },
                       // on right click, zoom out and move centre
                       onSecondaryTapDown:(TapDownDetails details)
                       {
-
-                        final Offset localPos = details.localPosition;
-                        final int distanceFromCentreX = ((localPos.dx - widget.canvasWidth/2)/widget.imageController.zoom).toInt(); 
-                        final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt();
-                        int newCentreX = max(0, min(widget.imageController.xCentre + distanceFromCentreX, snapshot.data!.xMax));
-                        int newCentreY = max(0, min(widget.imageController.yCentre + distanceFromCentreY, snapshot.data!.yMax)); 
-
-                        // on right click, if the current zoom is in zoomLevels, moves down one in the zoomLevels list
-                        // (unless the end of the list has been reached). If the current zoom isn't in zoom levels, 
-                        // uses the last zoom in zoomLevels lower than zoom
-                        try
+                        if (widget.imageController.isMock == false) // if the image displayed is not a mock image
                         {
-                          widget.imageController.updateZoomAndCentre(
-                            newCentreX: newCentreX,
-                            newCentreY: newCentreY,
-                            newZoom: widget.zoomLevels.contains(widget.imageController.zoom) ?
-                                    widget.zoomLevels[widget.zoomLevels.indexOf(widget.imageController.zoom) - 1] : 
-                                    widget.zoomLevels.lastWhere((item) => item < widget.imageController.zoom));
-                        }
-                        on RangeError {
-                          widget.imageController.updateCentre(newCentreX: newCentreX, newCentreY: newCentreY);
+                          final Offset localPos = details.localPosition;
+                          final int distanceFromCentreX = ((localPos.dx - widget.canvasWidth/2)/widget.imageController.zoom).toInt(); 
+                          final int distanceFromCentreY = ((localPos.dy - widget.canvasHeight/2)/widget.imageController.zoom).toInt();
+                          int newCentreX = max(0, min(widget.imageController.xCentre + distanceFromCentreX, snapshot.data!.xMax));
+                          int newCentreY = max(0, min(widget.imageController.yCentre + distanceFromCentreY, snapshot.data!.yMax)); 
+
+                          // on right click, if the current zoom is in zoomLevels, moves down one in the zoomLevels list
+                          // (unless the end of the list has been reached). If the current zoom isn't in zoom levels, 
+                          // uses the last zoom in zoomLevels lower than zoom
+                          try
+                          {
+                            widget.imageController.updateZoomAndCentre(
+                              newCentreX: newCentreX,
+                              newCentreY: newCentreY,
+                              newZoom: widget.zoomLevels.contains(widget.imageController.zoom) ?
+                                      widget.zoomLevels[widget.zoomLevels.indexOf(widget.imageController.zoom) - 1] : 
+                                      widget.zoomLevels.lastWhere((item) => item < widget.imageController.zoom));
+                          }
+                          on RangeError {
+                            widget.imageController.updateCentre(newCentreX: newCentreX, newCentreY: newCentreY);
+                          }
                         }
                       },
                     child:
-                      Image.memory(snapshot.data!.imageBytes, width: widget.canvasWidth, height: widget.canvasHeight, gaplessPlayback: true,)),
+                      Image.memory(
+                        snapshot.data!.imageBytes, 
+                        width: widget.canvasWidth, 
+                        height: widget.canvasHeight, 
+                        gaplessPlayback: true,
+                        fit: BoxFit.fill, // this stretches the image to the canvas size - the image should always be the canvas size, but be aware it might cause problems
+                        )),
                     // slider
-                    if (snapshot.data!.zMax != 1)
+                    if (snapshot.data!.zMax > 1)
                       Positioned(bottom:0, left:0, right:0, child: Opacity(
                         opacity: 0.3,
                         child: Slider(
@@ -198,7 +242,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                             {
                             _currentSliderValue = value;
                             // updates imageSelection to current port and node and slider value for z.
-                            widget.imageController.updateImageSelection(widget.imageController.nodeID!, widget.imageController.portID!, value.toInt()-1);
+                            widget.imageController.updateImageSelection(widget.imageController.nodeID, widget.imageController.portID, value.toInt()-1);
                             });
                           }
                           )
@@ -212,10 +256,13 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           key: Key('fit_button_${widget.imageController.canvasID}'),
                           onPressed: () {
                             setState(() {
-                              final yMax = snapshot.data!.yMax;
-                              final xMax = snapshot.data!.xMax;
-                              // updates imageController zoom to fit the largest of the images x or y dimensions to the canvas size
-                              widget.imageController.updateZoom(newZoom: yMax > xMax ? widget.canvasHeight/yMax : widget.canvasWidth/xMax);
+                              if (widget.imageController.isMock == false) 
+                              {
+                                final yMax = snapshot.data!.yMax;
+                                final xMax = snapshot.data!.xMax;
+                                // updates imageController zoom to fit the largest of the images x or y dimensions to the canvas size
+                                widget.imageController.updateZoom(newZoom: yMax > xMax ? widget.canvasHeight/yMax : widget.canvasWidth/xMax);
+                              }
                             });
                           }, 
                           style: ButtonStyle(
@@ -228,7 +275,8 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           onPressed: () {
                             setState(() {
                               // updates imageController zoom to 1.0x
-                              widget.imageController.updateZoom(newZoom: 1.0);
+                              if (widget.imageController.isMock == false) {
+                                widget.imageController.updateZoom(newZoom: 1.0);}
                             });
                           }, 
                           style: ButtonStyle(
@@ -240,7 +288,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           key: Key('lock_button_${widget.imageController.canvasID}'),
                           onPressed: () {
                             setState(() {
-                              if (widget.imageController.nodeID != null && widget.imageController.portID != null && widget.imageController.canvasID != null)
+                              if (widget.imageController.isMock == false) 
                               {
                                 widget.imageController.isLocked = !widget.imageController.isLocked;
                                 widget.imageController.onLockImage();

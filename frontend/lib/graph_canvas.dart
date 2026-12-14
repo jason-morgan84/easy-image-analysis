@@ -300,11 +300,11 @@ class CustomNodeEditorController extends NodeEditorController
       // update image if it currently shows an updated downstream node
       if (responseDecode["downstream_nodes"].contains(leftCanvas.nodeID) || leftCanvas.nodeID == id.value)
       {
-        leftCanvas.updateImageSelection(leftCanvas.nodeID!, leftCanvas.portID!,leftCanvas.Z!);
+        leftCanvas.updateImageSelection(leftCanvas.nodeID, leftCanvas.portID,leftCanvas.z);
       }
       if (responseDecode["downstream_nodes"].contains(rightCanvas.nodeID)|| rightCanvas.nodeID == id.value)
       {
-        rightCanvas.updateImageSelection(rightCanvas.nodeID!, rightCanvas.portID!, rightCanvas.Z!);
+        rightCanvas.updateImageSelection(rightCanvas.nodeID, rightCanvas.portID, rightCanvas.z);
       }
     }
   }
@@ -613,7 +613,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   {
                     portId = controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput).id;
                   }
-                  imageControllerMap[direction]!.updateImageSelection(node.value, portId, imageControllerMap[direction]!.Z ?? 0);
+                  imageControllerMap[direction]!.updateImageSelection(node.value, portId, imageControllerMap[direction]!.z);
                   if (imageControllerMap[direction]!.isLocked == true)
                   {
                     errorController.popDialog("Warning", "$direction canvas is currently locked, unlock to see updated image.");
