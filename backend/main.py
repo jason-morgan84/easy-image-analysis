@@ -291,37 +291,47 @@ async def get_image(request: Request,
 async def get_lock_image(request: Request,
                          wf: WorkFlow = Depends(get_workflow),
                          map: dict = Depends(get_locked_canvas_map)):
+
+    # get data
     data = await request.json()
     node_id = data.get('node_id')
     port_id = data.get('port_id')
     is_locked = data.get('is_locked')
     canvas_id = data.get('canvas_id')
+
+    # get log length
+    log_length = len(wf.workflow_logger)
+
+    # if missing data
     if not isinstance(canvas_id, str):
         log(logger,ExportError,f"get_lock_image called with no canvas_id","main.py","get_lock_image")
-        return {"status": "failed"}
     elif not isinstance(node_id, str):
         log(logger,ExportError,f"get_lock_image called with no node_id","main.py","get_lock_image",canvas_id)
-        return {"status": "failed"}
     elif not isinstance(port_id, str):
         log(logger,ExportError,f"get_lock_image called with no port_id","main.py","get_lock_image",canvas_id)
-        return {"status": "failed"}
+
+    # if canvas is being locked
     elif is_locked:
         try:
+            # copy data and metadata from node.port to map
             map[canvas_id] = {"metadata": copy.copy(wf.nodes[node_id].output_ports[port_id].metadata),
                                             "data": copy.copy(wf.nodes[node_id].output_ports[port_id].data)}
             return {"status": "completed"}
         except Exception as e:
             log(logger,ExportError,f"error locking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
-            return {"status": "failed"}
-
+    # if canvas is being unlocked
     else:
         try:
+            # delete canvas_id key value pair from map
             if canvas_id in map:
                 del map[canvas_id]
             return {"status": "completed"}
         except Exception as e:
             log(logger,ExportError,f"error unlocking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
-            return {"status": "failed"}
+
+    # if its failed, return error
+    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+    return {"status": "failed", "error": error_list}
         
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000, log_config=None)
