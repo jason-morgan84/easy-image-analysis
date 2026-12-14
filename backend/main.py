@@ -36,15 +36,22 @@ workflow = WorkFlow(image_operation_directory=image_operation_directory,
                     logger=logger)
 
 # get data from all ImageOperations in format to present to frontend
+# note - In the API, a permitted/warned conversion is an attribute of a policy that defines what it can be converted into
+# in node_program_editor in the UI, compatibleWith is an attribute of a type that defines what can be converted into it
+# therefore, to get compatibleWith for a policy "x", need to loop through other policies
+# and find ones that have "x" in permitted/warned conversion
 all_data_types = []
 for policy in DataPolicy.policies():
-    permitted_conversions = [conversion.target_class.__name__ for conversion in policy.permitted_conversions]
-    warned_conversions = [conversion.target_class.__name__ for conversion in policy.warned_conversions]
+    compatibleWith = []
+    for source_policy in DataPolicy.policies():
+        if policy in source_policy.permitted_conversions or policy in source_policy.warned_conversions:
+            compatibleWith.append(source_policy.name)
     all_data_types.append(FrontendTypeDescription(
         name=policy.target_class.__name__,
         color=policy.colour,
-        compatibleWith=permitted_conversions + warned_conversions
-    ))
+        compatibleWith=compatibleWith
+    )) 
+
 
 # get data about all types to present to frontend
 types_dict = {}

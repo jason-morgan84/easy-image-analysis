@@ -26,6 +26,7 @@ class ImageData {
     cMax = maxC;
     yMax = maxY;
     xMax = maxX;
+    // code for 1x1 black PNG
     imageBytes = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC',
   );
