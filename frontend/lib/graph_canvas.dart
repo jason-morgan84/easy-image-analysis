@@ -211,8 +211,12 @@ class CustomNodeEditorController extends NodeEditorController
       if (responseDecode["status"] != "completed")
       {
         deleteNode(node.id);
-        errorController.popDialog("Error", "API failed adding node");
+        errorController.popDialog("Error", "API failed to create node, with the following error messages: \n${responseDecode["error"].join("\n")}");
       }
+    }
+    else
+    {
+      errorController.popDialog("Error", "Connection failed on adding node");
     }
   }
 

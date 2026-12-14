@@ -95,17 +95,22 @@ async def get_types():
 async def get_new_node(request: Request, 
                        background_tasks: BackgroundTasks,
                        wf: WorkFlow = Depends(get_workflow)):
+
+    # get data
     data = await request.json()
     image_operation = data.get('image_operation')
     id = data.get('id')
-    try:
-        wf.add_node(image_operation_directory.image_operation_list[image_operation], id)
-    except Exception as e:
-        print(f"error creating node: {e}")
-        log(logger,GraphError,"error creating node: {e}","main.py","get_new_node",id)
 
-    print(f"NODES: {wf.nodes.keys()}")
+    # get log length
+    log_length = len(wf.workflow_logger)
 
+    # add node
+    wf.add_node(image_operation_directory.image_operation_list[image_operation], id)
+
+    # get any new error messages
+    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+
+    # check node added
     if id in wf.nodes.keys() and wf.nodes[id].image_operation.id == image_operation:
         try:
             background_tasks.add_task(wf.update_graph)
@@ -119,7 +124,7 @@ async def get_new_node(request: Request,
             output["warning"] = wf.image_operation_directory.image_operation_list[wf.nodes[id].image_operation.id].alerts
         return output
     else:
-        return{"status": "failed", "node": id}
+        return{"status": "failed", "node": id, "error": error_list}
 
 @app.post("/remove")
 async def get_remove(request: Request,
@@ -164,9 +169,8 @@ async def get_add_connection(request: Request,
                             target_port=wf.nodes[target_node].input_ports[target_port],
                             id=new_connection_id)
 
-    # get error messages    
-    if len(wf.workflow_logger) > log_length:
-        error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+    # get any new error messages   
+    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
 
     if new_connection_id in wf.connections.keys():
         try:
