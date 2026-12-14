@@ -238,7 +238,6 @@ class CustomNodeEditorController extends NodeEditorController
         // if removal wasn't sucessful on backend, undo removal on frontend
         undo();
         errorController.popDialog("Error", "API failed to remove element, with the following error messages: \n${responseDecode["error"].join("\n")}");
-
       }
     }
     else
@@ -294,7 +293,7 @@ class CustomNodeEditorController extends NodeEditorController
     if (responseDecode["status"] == "failed")
     {
       undo();
-      errorController.popDialog("Error", "API failed changing parameter");
+      errorController.popDialog("Error", "API failed to update parameter, with the following error messages: \n${responseDecode["error"].join("\n")}");
     }
   else
     {

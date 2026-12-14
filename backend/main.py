@@ -138,6 +138,7 @@ async def get_remove(request: Request,
     # get log length
     log_length = len(wf.workflow_logger)
 
+    # remove
     output = wf.remove(node_ids=nodes, connection_ids=[".".join(["connection",str(connection)]) for connection in edges])
 
     # get any new error messages   
@@ -186,11 +187,20 @@ async def get_add_connection(request: Request,
 async def get_set_params(request: Request, 
                          background_tasks: BackgroundTasks,
                          wf: WorkFlow = Depends(get_workflow)):
+
+    # get data
     data = await request.json()
     node_id = data.get('node_id')
     values = data.get('values')
 
+    # get log length
+    log_length = len(wf.workflow_logger)
+
+    # edit node
     wf.edit_node(node_id, values)
+
+    # get any new error messages   
+    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
 
     # validates that port that should have been changed has a value matching what it should have been changed to
     validated = True
@@ -210,7 +220,7 @@ async def get_set_params(request: Request,
             print(f"failed to create background task: {e}")
         return{"status": "completed", "node": node_id, "downstream_nodes": wf.get_downstream_nodes(node_id)}
     else:
-        return{"status": "failed", "node": node_id}
+        return{"status": "failed", "node": node_id, "error": error_list}
         
 @app.post("/image")
 async def get_image(request: Request,
