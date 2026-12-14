@@ -265,7 +265,7 @@ class CustomNodeEditorController extends NodeEditorController
       if (responseDecode["status"] == "failed")
       {
         remove(edges:[connection.id]);
-        errorController.popDialog("Error", "API failed adding connection");
+        errorController.popDialog("Error", "API failed to create connection, with the following error messages: \n${responseDecode["error"].join("\n")}");
       }
     }
     else

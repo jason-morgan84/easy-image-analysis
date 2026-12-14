@@ -147,6 +147,8 @@ async def get_remove(request: Request,
 async def get_add_connection(request: Request, 
                              background_tasks: BackgroundTasks, 
                              wf: WorkFlow = Depends(get_workflow)):
+
+    # get data
     data = await request.json()
     id = data.get('id')
     source_node = data.get('source_node')
@@ -154,12 +156,17 @@ async def get_add_connection(request: Request,
     target_node = data.get('target_node')
     target_port = data.get('target_port')
 
+    # get log length
+    log_length = len(wf.workflow_logger)
+
     new_connection_id = ".".join(["connection", str(id)])
     wf.add_connection(source_port=wf.nodes[source_node].output_ports[source_port],
                             target_port=wf.nodes[target_node].input_ports[target_port],
                             id=new_connection_id)
 
-    print(f"CONNECTIONS: {wf.connections.keys()}")
+    # get error messages    
+    if len(wf.workflow_logger) > log_length:
+        error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
 
     if new_connection_id in wf.connections.keys():
         try:
@@ -168,7 +175,7 @@ async def get_add_connection(request: Request,
             print(f"failed to create background task: {e}")
         return{"status": "completed", "downstream_nodes": wf.get_downstream_nodes(source_node)}
     else:
-        return{"status": "failed"}
+        return{"status": "failed", "error": error_list}
 
 @app.post("/set_params")
 async def get_set_params(request: Request, 
