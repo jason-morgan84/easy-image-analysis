@@ -73,7 +73,7 @@ for id, ImageOperation in image_operation_directory.image_operation_list.items()
 
     
 @app.get("/check_ready")
-async def get_operations():
+async def check_ready():
     return {"status": "ready"}
 
 @app.get("/operations")

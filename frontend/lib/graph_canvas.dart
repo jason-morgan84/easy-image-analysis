@@ -614,6 +614,10 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                     portId = controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput).id;
                   }
                   imageControllerMap[direction]!.updateImageSelection(node.value, portId, imageControllerMap[direction]!.Z ?? 0);
+                  if (imageControllerMap[direction]!.isLocked == true)
+                  {
+                    errorController.popDialog("Warning", "$direction canvas is currently locked, unlock to see updated image.");
+                  }
 
                 }
                 final leftCanvasCommand = NodeMenuAction(icon: Icons.arrow_left, 
