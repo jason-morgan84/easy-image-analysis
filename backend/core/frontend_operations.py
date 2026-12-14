@@ -10,8 +10,6 @@ from fastapi.encoders import jsonable_encoder
 
 lut_folder_location = os.path.join(backend_path, "luts")
 
-image_frame_x = 512
-image_frame_y = 512
 zoom_min = 0.1
 zoom_max = 10
 
@@ -151,7 +149,7 @@ def import_luts(logger = [], path = lut_folder_location):
 
     return lut_list
 
-def create_image(input_image, luts = None, z=0, centre_y=0, centre_x=0, zoom=1.0 ):
+def create_image(input_image, luts = None, z=0, centre_y=0, centre_x=0, zoom=1.0,canvas_x=512,canvas_y=512):
     # inputs:
     #   input_image: np.ndarray of np.uint in format CZYX
     #   luts: dictionary of form {channel: lut_name} where channel is an integer representing an input_image channel number and lut_name is a key from lut_lists
@@ -234,9 +232,9 @@ def create_image(input_image, luts = None, z=0, centre_y=0, centre_x=0, zoom=1.0
     input_image = input_image[:,z,:,:]
 
     # adjust viewport dimension by zoom (and adjust to avoid odd values):
-    viewport_size_y = int(image_frame_y / zoom)                     
+    viewport_size_y = int(canvas_y / zoom)                     
     viewport_size_y = viewport_size_y if viewport_size_y % 2 == 0 else viewport_size_y - 1
-    viewport_size_x = int(image_frame_x / zoom)
+    viewport_size_x = int(canvas_x / zoom)
     viewport_size_x = viewport_size_x if viewport_size_x % 2 == 0 else viewport_size_x - 1
 
     # position viewport if viewport is smaller than image dimension 
@@ -304,11 +302,11 @@ def create_image(input_image, luts = None, z=0, centre_y=0, centre_x=0, zoom=1.0
 
     # resize rgb_image given zoom value
     if zoom > 1:
-        rgb_image = cv2.resize(rgb_image, (512, 512), interpolation=cv2.INTER_NEAREST)
+        rgb_image = cv2.resize(rgb_image, (canvas_x, canvas_y), interpolation=cv2.INTER_NEAREST)
     elif zoom < 1:
-        rgb_image = cv2.resize(rgb_image, (512, 512), interpolation=cv2.INTER_AREA)
+        rgb_image = cv2.resize(rgb_image, (canvas_x, canvas_y), interpolation=cv2.INTER_AREA)
     else:
-        rgb_image = cv2.resize(rgb_image, (512, 512))
+        rgb_image = cv2.resize(rgb_image, (canvas_x, canvas_y))
 
 
     return rgb_image, image_size

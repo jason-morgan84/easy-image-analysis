@@ -48,7 +48,9 @@ class ImageData {
         "node": canvasController.nodeID, 
         "port": canvasController.portID, 
         "z": canvasController.z, 
-        "c": canvasController.c, 
+        "c": canvasController.c,
+        "canvas_x": canvasX,
+        "canvas_y": canvasY,
         "centre_x": canvasController.xCentre, 
         "centre_y": canvasController.yCentre, 
         "zoom": canvasController.zoom,
@@ -66,17 +68,20 @@ class ImageData {
         else
         {
           errorController.popDialog("Error", "API failed to generate image data, with the following error messages: \n${responseDecode["error"].join("\n")}");
+          canvasController.isMock = true;
           return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
         }
       }
       else 
       {
         errorController.popDialog("Error", "Connection failed on generate image data");
+        canvasController.isMock = true;
         return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
       }
     }
     else
     {
+      canvasController.isMock = true;
       return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
     }
   }

@@ -235,6 +235,8 @@ async def get_image(request: Request,
     zoom = data.get('zoom')
     centre_x = data.get('centre_x')
     centre_y = data.get('centre_y')
+    canvas_x = data.get('canvas_x')
+    canvas_y = data.get('canvas_y')
     canvas_id = data.get('canvas_id')
 
     # get log length
@@ -266,7 +268,9 @@ async def get_image(request: Request,
                                                 #c = c,
                                                 centre_x=centre_x,
                                                 centre_y=centre_y,
-                                                zoom=zoom)
+                                                zoom=zoom,
+                                                canvas_x=canvas_x,
+                                                canvas_y=canvas_y)
         img = Image.fromarray(return_image)
         buffer = io.BytesIO()
         img.save(buffer, format="PNG")
