@@ -191,7 +191,7 @@ async def get_add_connection(request: Request,
 
     if new_connection_id in wf.connections.keys():
         try:
-            background_tasks.add_task(wf.update_graph)
+            background_tasks.add_task(update_graph,wf)
         except Exception as e:
             print(f"failed to create background task: {e}")
 
@@ -236,7 +236,7 @@ async def get_set_params(request: Request,
 
     if validated:
         try:
-            background_tasks.add_task(wf.update_graph)
+            background_tasks.add_task(update_graph,wf)
         except Exception as e:
             print(f"failed to create background task: {e}")
         return{"status": "completed", "node": node_id, "downstream_nodes": wf.get_downstream_nodes(node_id)}
@@ -355,16 +355,19 @@ async def get_lock_image(request: Request,
     error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
     return {"status": "failed", "error": error_list}
 
-@app.get("/errors/stream")
+# uses FastAPI StreamingResponse to send error data collected from workflow.update_graph run in background to the UI
+@app.get("/errors")
 async def stream_errors():
     async def event_generator():
         while True:
+            # pauses here while waiting for changes to error_queue
             errors = await error_queue.get()
             # SSE format requires "data: <payload>\n\n"
             yield f"data: {json.dumps(errors)}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
+# used in background_tasks to run update_graph while catching error messages and sending to error queue to send to UI
 def update_graph(wf):
     # get log length
     log_length = len(wf.workflow_logger)

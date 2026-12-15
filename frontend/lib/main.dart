@@ -53,12 +53,14 @@ class ErrorListenerService {
 
     final request = http.Request(
       'GET',
-      Uri.parse('${AppHttp.baseUrl}/errors/stream'),
+      Uri.parse('${AppHttp.baseUrl}/errors'),
     );
 
     try {
       final response = await AppHttp.client.send(request);
 
+      // converts incoming stream data to readable format. Splits lines (given new line in data sent using FastAPI stream with two \ns),
+      // only takes the line starting with data, strips off the 'data: ' and decodes the error message.
       _subscription = response.stream
           .transform(utf8.decoder)
           .transform(const LineSplitter())
