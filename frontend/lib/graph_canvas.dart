@@ -134,8 +134,8 @@ class NodeDescription{
 }
 
 Future<Map<String,NodeDescription>> getNodeDefinitionsList() async {
-    final response = await http.get(
-    Uri.parse('http://127.0.0.1:8000/operations'),
+      var response = await AppHttp.client.get(
+      Uri.parse('${AppHttp.baseUrl}/operations'),
     headers: {'Accept': 'application/json'},);
     if (response.statusCode == 200) {
     // If the server did return a 200 OK response,
@@ -157,8 +157,8 @@ Future<Map<String,NodeDescription>> getNodeDefinitionsList() async {
 }
 
 Future<List<TypeListItem>> getTypeList() async {
-    final response = await http.get(
-    Uri.parse('http://127.0.0.1:8000/types'),
+      var response = await AppHttp.client.get(
+      Uri.parse('${AppHttp.baseUrl}/types'),
     headers: {'Accept': 'application/json'},);
     if (response.statusCode == 200) {
     // If the server did return a 200 OK response,
