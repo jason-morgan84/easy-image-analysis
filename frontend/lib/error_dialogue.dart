@@ -1,0 +1,41 @@
+
+import 'package:frontend/notifiers.dart';
+import 'package:flutter/material.dart';
+
+
+Widget errorDialogue(BuildContext context, ErrorDialogController controller) {
+  return 
+    AlertDialog(
+      title: Text(controller.title ?? "Error"),
+      content: SizedBox(width: 500, 
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(controller.message ?? "Something went wrong"),
+          SizedBox(height: 10, width: 500),
+          if(controller.details != "")
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text('Show details', style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.primary,),),
+            children: [
+              Text(controller.details)
+            ]
+          ),
+        ]),),
+      actions: <Widget>
+      [
+        // ok button - kills the dialog when ok is pressed
+        TextButton
+        (
+          child: const Text('OK'),
+          onPressed: ()
+            {
+              controller.killDialog();
+        }
+    )
+  ]
+  );
+}
+

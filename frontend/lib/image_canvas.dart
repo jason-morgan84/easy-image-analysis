@@ -68,14 +68,14 @@ class ImageData {
         }
         else
         {
-          errorController.popDialog("Error", "API failed to generate image data, with the following error messages: \n${responseDecode["error"].join("\n")}");
+          errorController.popDialog("Error", "Image data can't be loaded.", "${responseDecode["error"].join("\n")}");
           canvasController.isMock = true;
           return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
         }
       }
       else 
       {
-        errorController.popDialog("Error", "Connection failed on generate image data");
+        errorController.popDialog("Error", "Connection failed on generate image data.","");
         canvasController.isMock = true;
         return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
       }

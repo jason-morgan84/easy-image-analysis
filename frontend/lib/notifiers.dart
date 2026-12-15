@@ -71,7 +71,7 @@ class ImageStateController extends ChangeNotifier
       if (responseDecode["status"] == "failed")
       {
         isLocked = !isLocked;
-        errorController.popDialog("Error", "API failed locking canvas, with the following error messages: \n${responseDecode["error"].join("\n")}");
+        errorController.popDialog("Error", "API failed locking canvas.", "${responseDecode["error"].join("\n")}");
         notifyListeners();
       }
       else 
@@ -82,7 +82,7 @@ class ImageStateController extends ChangeNotifier
     else
     {
       isLocked = !isLocked;
-      errorController.popDialog("Error", "Connection failed locking canvas");
+      errorController.popDialog("Error", "Connection failed locking canvas","");
       notifyListeners();
     }
 
@@ -99,11 +99,13 @@ class ErrorDialogController extends ChangeNotifier
   bool visible = false;
   String? title;
   String? message;
+  String details = "";
 
-  void popDialog(String title, String message)
+  void popDialog(String title, String message, String details)
   {
     this.title = title; 
     this.message = message; 
+    this.details = details;
     visible = true;
     notifyListeners();
   }

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:frontend/error_dialogue.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:frontend/image_canvas.dart';
@@ -115,6 +116,7 @@ class _MyHomePageState extends State<MyHomePage> {
             ]),
           ),
           // error message - only visible when testErrorController.visible is true
+          
           ListenableBuilder(
             listenable: errorController, 
             builder: (BuildContext context, Widget? child)
@@ -125,22 +127,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   children:
                   [
                     ModalBarrier(color:Colors.black54, dismissible: false,),
-                    AlertDialog(
-                      title: Text(errorController.title ?? "Error"),
-                      content: Text(errorController.message ?? "Something went wrong"),
-                      actions: <Widget>
-                      [
-                        // ok button - kills the dialog when ok is pressed
-                        TextButton
-                        (
-                          child: const Text('OK'),
-                          onPressed: ()
-                            {
-                              errorController.killDialog();
-                            }
-                        )
-                      ]
-                      )
+                    errorDialogue(context, errorController)
                   ]);
                 }
                 else 
