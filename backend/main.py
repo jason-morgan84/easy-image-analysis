@@ -186,7 +186,14 @@ async def get_add_connection(request: Request,
             background_tasks.add_task(wf.update_graph)
         except Exception as e:
             print(f"failed to create background task: {e}")
-        return{"status": "completed", "downstream_nodes": wf.get_downstream_nodes(source_node)}
+
+        output = {"status": "completed", "downstream_nodes": wf.get_downstream_nodes(source_node)}
+
+        # check if a data conversion warning is required
+        if wf.connections[new_connection_id].target_port.metadata.dtype in wf.connections[new_connection_id].source_port.metadata.dtype.warned_conversions:
+            output["warning"] = f"{wf.connections[new_connection_id].source_port.metadata.dtype.id.capitalize()} has been converted to {wf.connections[new_connection_id].target_port.metadata.dtype.id}. This conversion is permitted but may affect the properties of the data."
+        
+        return output
     else:
         return{"status": "failed", "error": error_list}
 
