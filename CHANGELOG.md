@@ -13,10 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pan by clicking a location on the ImageCanvas
 - Pan and zoom by double clicking or right clicking a location away from the centre of the canvas
 - Added return of specific error messages from API to UI on errors
+- UI warnings when a connection requires a warned_conversion between data types.
 
 ### Changed
 - refactored logic around dealing with empty image canvases on application startup and following some errors. Previously, if a node was not sent to API when calling get_image, a blank image was returned. Now, a blank image is generated in the UI in situations where the API could not return an image (missing node or port id). Also, a mockImage flag has been added which is set to true on startup and following API/connection errors. When mockImage is true, zoom and pan functions are disabled. mockImage is set to false when an image is sucesfully returned from the API.
 - UI now sends canvas size to API when requesting an image, to avoid disconnect between UI and API assumed image size.
+- Check for warning on conversion in main.py (to communicate with UI) rather than workflow.py.
+- Changed workflow delete_node to also delete attached connections. Previously assumed that node_program_editor deleted nodes and attached edges at the same time using 'remove', but it turns out it only needs to specifically delete the node, and all attached edges are also deleted automatically by a deeper, less accessible function.
+- Changed workflow add_node to receive the string ID of an ImageOperation, not an item of ImageOperation class
 
 
 ### ImageOperations
