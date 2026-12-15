@@ -34,26 +34,34 @@ class WorkFlow:
     """
     add_node(ImageOperation) function adds a key/value pair to nodes dictionary where dictionary key is node.ImageOperation.UniqueID
     """
-    def add_node(self, image_operation, id = None):
-
-        if not isinstance(image_operation,ImageOperation):
-            log(self.workflow_logger,TypeError,f"add_node requires ImageOperation class, not {type(image_operation)}","WorkFlow","add_node")
-
+    def add_node(self, image_operation_id, id = None):
+        # checks image_opeartion_id passed in is a key in image_operation_list
+        if image_operation_id not in self.image_operation_directory.image_operation_list.keys():
+            log(self.workflow_logger,TypeError,f"image_operation {image_operation_id} does not exist","WorkFlow","add_node")
         else:
-            if id:
-                new_key = id
-            else:
-                new_key = ".".join(("node",image_operation.id,str(self.max_id)))
-                
-            self.max_id += 1
-
-            if new_key in self.nodes.keys():
-                log(self.workflow_logger,ValueError,f"new node key already in nodes dictionary: {new_key}","WorkFlow","add_node")
+            image_operation = self.image_operation_directory.image_operation_list[image_operation_id]
+            # check image_operation is of ImageOperation class
+            if not isinstance(image_operation,ImageOperation):
+                log(self.workflow_logger,TypeError,f"add_node requires ImageOperation class, not {type(image_operation)}","WorkFlow","add_node")
 
             else:
-                self.nodes[new_key] = Node(image_operation = image_operation,
-                                        node_id = new_key)
-                return new_key
+                # if an id is specified, use that to create a dictionary key, else generate one
+                if id:
+                    new_key = id
+                else:
+                    new_key = ".".join(("node",image_operation.id,str(self.max_id)))
+                    
+                self.max_id += 1
+
+                # if key is already in nodes dictionary, raise error
+                if new_key in self.nodes.keys():
+                    log(self.workflow_logger,ValueError,f"new node key already in nodes dictionary: {new_key}","WorkFlow","add_node")
+
+                else:
+                    # add node to dictionary
+                    self.nodes[new_key] = Node(image_operation = image_operation,
+                                            node_id = new_key)
+                    return new_key
 
         
 
@@ -113,7 +121,7 @@ class WorkFlow:
 
 
     """
-    delete_node(id) function adds a key/value pair to nodes dictionary where dictionary key is node.ImageOperation.UniqueID
+    delete_node(id) function deletes a given node key along with all attached connections
     """
     def delete_node(self, id):
         print(f"deleting node: {id}")
@@ -127,20 +135,24 @@ class WorkFlow:
             # sets downstream nodes needs_update
             for node in self.get_downstream_nodes(id):
                 self.nodes[node].needs_update = True
-            # removes node from dictionary
-            self.nodes.pop(id)
 
-    # connections no longer automatically removed
-    """
-            # checks for connections to/from removed node. Adds to connections_for_deletions list
+            #checks for connections to/from removed node. Adds to connections_for_deletions list
             connections_for_deletion = []
             for key, value in self.connections.items():
                 if value.source_port.node_id == id or value.target_port.node_id == id:
                     connections_for_deletion.append(key)
-            # deletes connections
+
+            # removes attached connections from dictionary
+            # this is done first as deleting connections involves setting needs_update status of nodes downstream of the
+            # source node, which requires that node still exists.
             for connection in connections_for_deletion:
                 self.delete_connection(connection)
-    """
+
+            # removes node from dictionary
+            self.nodes.pop(id)
+   
+
+    
 
     """remove function removes a list of nodes and conenctions from the relevant dictionaries based on ids"""
     def remove(self, node_ids=[], connection_ids=[]):
@@ -171,8 +183,6 @@ class WorkFlow:
             return False
         else:
             return True
-
-
 
     """
     add_connection(source_port, target_port) function adds a key/value pair to connections dictionary where dictionary key is connection.UniqueID
