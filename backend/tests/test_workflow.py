@@ -489,10 +489,10 @@ def test_remove_combined_delete():
 
     output = workflow.remove(connection_ids=["connection.4"], node_ids=["node.same_image.3", "node.same_image.2"])
     assert output == True
-    assert len(workflow.connections) == 2
-    assert "connection.4" not in workflow.connections.keys()
-    assert "connection.5" in workflow.connections.keys()
-    assert "connection.6" in workflow.connections.keys()
+    assert len(workflow.connections) == 0
+    assert "connection.4" not in workflow.connections.keys() # removed directly
+    assert "connection.5" not in workflow.connections.keys() # removed because attached to a deleted node
+    assert "connection.6" not in workflow.connections.keys()# removed because attached to a deleted node
     assert len(workflow.nodes) == 2
     assert "node.same_image.0" in workflow.nodes.keys()
     assert "node.same_image.1" in workflow.nodes.keys()
