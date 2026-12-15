@@ -77,14 +77,14 @@ def test_workflow():
     #   V             V
     # node6         node7
 
-    test_wf.add_node(directory["select_channel"]) # node0: node.select_channel.0
-    test_wf.add_node(directory["select_channel"]) # node1: node.select_channel.1
-    test_wf.add_node(directory["select_channel"]) # node2: node.select_channel.2
-    test_wf.add_node(directory["select_channel"]) # node3: node.select_channel.3
-    test_wf.add_node(directory["select_channel"]) # node4: node.select_channel.4
-    test_wf.add_node(directory["select_channel"]) # node5: node.select_channel.5
-    test_wf.add_node(directory["select_channel"]) # node6: node.select_channel.6
-    test_wf.add_node(directory["select_channel"]) # node7: node.select_channel.7
+    test_wf.add_node("select_channel") # node0: node.select_channel.0
+    test_wf.add_node("select_channel") # node1: node.select_channel.1
+    test_wf.add_node("select_channel") # node2: node.select_channel.2
+    test_wf.add_node("select_channel") # node3: node.select_channel.3
+    test_wf.add_node("select_channel") # node4: node.select_channel.4
+    test_wf.add_node("select_channel") # node5: node.select_channel.5
+    test_wf.add_node("select_channel") # node6: node.select_channel.6
+    test_wf.add_node("select_channel") # node7: node.select_channel.7
 
     # connection.8
     test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.0"].output_ports["image.output"],
@@ -389,7 +389,11 @@ def test_get_image(test_workflow):
                "z":0,
                "c":0,
                "centre_x":5,
-               "centre_y":5}
+               "centre_y":5,
+               "canvas_x": 512,
+               "canvas_y": 512,
+               "canvas_id": "left"}
+
 
     assert "node.select_channel.3" in test_workflow.nodes.keys()
     assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
@@ -428,6 +432,8 @@ def test_get_image_lockmap(test_workflow, test_lockmap):
                "c":0,
                "centre_x":5,
                "centre_y":5,
+               "canvas_x": 512,
+               "canvas_y": 512,
                "canvas_id": "left_canvas"}
 
     assert "node.select_channel.3" in test_workflow.nodes.keys()
@@ -459,12 +465,16 @@ def test_get_image_lockmap(test_workflow, test_lockmap):
     assert np_image.shape == (512,512,3)
     assert np_image.max() != 0
 
+# test sending an incorrect port value doesn't return an image
 def test_get_image_incorrect_port(test_workflow):
     payload = {"node": "node.select_channel.3", 
                "port": "i_dont_exist",
                "zoom": 1.0,
                "z":0,
                "c":0,
+               "canvas_x": 512,
+               "canvas_y": 512,
+               "canvas_id": "left",
                "centre_x":5,
                "centre_y":5}
 
@@ -475,22 +485,9 @@ def test_get_image_incorrect_port(test_workflow):
     response = client.post("/image", json=payload)
     assert response.status_code == 200 
     data = response.json()
-    assert data["status"] == "completed"
+    assert data["status"] == "failed"
 
-    # check z_max and c_max are correct
-    assert data["z_max"] == 1
-    assert data["c_max"] == 1
-
-    # undo conversion of numpy image to base64
-    png_bytes = base64.b64decode(np.array(data["image_bytes"]))
-    buffer = io.BytesIO(png_bytes)
-    img = Image.open(buffer)
-    np_image = np.array(img)
-
-    # check output image is of the correct shape and all 0s (for default image returned on error)
-    assert np_image.shape == (512,512,3)
-    assert np_image.max() == 0
-
+# test sendin an incorrect node value returns failed
 def test_get_image_incorrect_node(test_workflow):
     payload = {"node": "i_dont_exist", 
                "port": "i_dont_exist",
@@ -506,21 +503,7 @@ def test_get_image_incorrect_node(test_workflow):
     response = client.post("/image", json=payload)
     assert response.status_code == 200 
     data = response.json()
-    assert data["status"] == "completed"
-
-    # check z_max and c_max are correct
-    assert data["z_max"] == 1
-    assert data["c_max"] == 1
-
-    # undo conversion of numpy image to base64
-    png_bytes = base64.b64decode(np.array(data["image_bytes"]))
-    buffer = io.BytesIO(png_bytes)
-    img = Image.open(buffer)
-    np_image = np.array(img)
-
-    # check output image is of the correct shape and all 0s (for default image returned on error)
-    assert np_image.shape == (512,512,3)
-    assert np_image.max() == 0
+    assert data["status"] == "failed"
 
 def test_get_image_incorrect_value(test_workflow):
     payload = {"node": "node.select_channel.3", 
