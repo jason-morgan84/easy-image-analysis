@@ -20,7 +20,7 @@ class BasePolicy:
     is_array = False                # does this represent a multi-dimensional value?
     permitted_conversions = []      # list of other DataType classes this can be converted to automatically
     warned_conversions = []         # list of other DataType classes this can be converted to, with a prompt to user
-    colour = None                   # colour to use for this data type in front-end
+    id = ""                       # id for UI
 
     @classmethod
     def validate(cls, val):
@@ -95,6 +95,7 @@ class ImageInt(BasePolicy):
     max_value = 255
     permitted_conversions = [DataPolicy.ImageFloat]
     colour = "#0055d4"
+    id = "8-bit image (integer)"
 
     @classmethod
     def _convert(cls, value, dtype):
@@ -117,6 +118,7 @@ class ImageFloat(BasePolicy):
     max_value = 1.0
     permitted_conversions = [DataPolicy.ImageInt]
     colour = "#0055d4"
+    id = "8-bit image (float)"
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ImageInt:
@@ -138,6 +140,7 @@ class ImageBinary(BasePolicy):
     max_value = 1
     warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat]
     colour = "#6f8a91"
+    id = "binary image"
 
     @classmethod
     def _convert(cls, value, dtype):
@@ -157,6 +160,7 @@ class ValueInt(BasePolicy):
     is_image = False
     permitted_conversions = [DataPolicy.ValueFloat]
     colour = "#8800aa"
+    id = "integer value"
 
     @classmethod
     def _convert(cls, value, dtype):
@@ -174,6 +178,7 @@ class ValueFloat(BasePolicy):
     is_image = False
     permitted_conversions = [DataPolicy.ValueInt]
     colour = "#8800aa"
+    id = "float value"
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ValueInt:
@@ -191,6 +196,7 @@ class ArrayInt(BasePolicy):
     is_image = False
     permitted_conversions = [DataPolicy.ArrayFloat]
     colour = "#44aa00"
+    id = "integer array"
 
     @classmethod
     def _convert(cls, value, dtype):
@@ -209,6 +215,7 @@ class ArrayFloat(BasePolicy):
     is_image = False
     permitted_conversions = [DataPolicy.ArrayInt]
     colour = "#44aa00"
+    id = "float array"
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ArrayInt:
@@ -223,4 +230,5 @@ class ValueString(BasePolicy):
     description = "Data type to hold variables lists as floats"
     numpy = str
     colour = "#d4aa00"
+    id = "string"
 
