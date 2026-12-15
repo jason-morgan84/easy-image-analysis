@@ -12,10 +12,10 @@ Push-Location backend
 $collectFlags = python -c "from core.constants import permitted_imports, other_imports; imports = permitted_imports | other_imports; pkgs = sorted({v for v in imports.values() if v}); print(' '.join(f'--collect-all {p}' for p in pkgs))"
 $flagArray = $collectFlags -split " "
 
+
 # builds Python backend with PyInstaller (--onedir)
 pyinstaller --onedir --noconsole --name backend_server `
     --exclude-module image_operations `
-    --add-data "${tifffileDir}:tifffile" `
     @flagArray main.py
 Pop-Location
 
