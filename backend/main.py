@@ -105,20 +105,20 @@ async def get_new_node(request: Request,
 
     # get data
     data = await request.json()
-    image_operation = data.get('image_operation')
+    image_operation_id = data.get('image_operation')
     id = data.get('id')
 
     # get log length
     log_length = len(wf.workflow_logger)
 
     # add node
-    wf.add_node(image_operation_directory.image_operation_list[image_operation], id)
+    wf.add_node(image_operation_id, id)
 
     # get any new error messages
     error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
 
     # check node added
-    if id in wf.nodes.keys() and wf.nodes[id].image_operation.id == image_operation:
+    if id in wf.nodes.keys() and wf.nodes[id].image_operation.id == image_operation_id:
         try:
             background_tasks.add_task(wf.update_graph)
         except Exception as e:
