@@ -4,6 +4,7 @@ from core.frontend_operations import FrontendTypeDescription, create_frontend_no
 from core.constants import DataPolicy, log_file
 from core.data_checks import sample_data
 from fastapi import FastAPI, Request, BackgroundTasks, Depends
+from fastapi.responses import StreamingResponse
 from core.error_handling import log, GraphError, ExportError
 from PIL import Image
 import io
@@ -11,7 +12,8 @@ import base64
 import copy
 import uvicorn
 import os
-
+import asyncio
+import json
 
 # set up logger
 logger = []
@@ -52,7 +54,6 @@ for policy in DataPolicy.policies():
         compatibleWith=compatibleWith
     )) 
 
-
 # get data about all types to present to frontend
 types_dict = {}
 for item in all_data_types:
@@ -63,6 +64,9 @@ locked_canvas_map = {}
 
 # set up FastAPI
 app = FastAPI()
+# set up SSE error queue
+error_queue = asyncio.Queue()
+main_loop = None
 
 # get_workflow function to return workflow for overriding durign unit testing
 def get_workflow() -> WorkFlow:
@@ -81,6 +85,10 @@ for id, ImageOperation in image_operation_directory.image_operation_list.items()
     
 @app.get("/check_ready")
 async def check_ready():
+    # sets up SSE queue for error messages
+    global main_loop
+    if main_loop is None:
+        main_loop = asyncio.get_running_loop()
     return {"status": "ready"}
 
 @app.get("/operations")
@@ -120,7 +128,7 @@ async def get_new_node(request: Request,
     # check node added
     if id in wf.nodes.keys() and wf.nodes[id].image_operation.id == image_operation_id:
         try:
-            background_tasks.add_task(wf.update_graph)
+            background_tasks.add_task(update_graph,wf)
         except Exception as e:
             print(f"failed to create background task: {e}")
         output = {"status": "completed",
@@ -346,6 +354,29 @@ async def get_lock_image(request: Request,
     # if its failed, return error
     error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
     return {"status": "failed", "error": error_list}
-        
+
+@app.get("/errors/stream")
+async def stream_errors():
+    async def event_generator():
+        while True:
+            errors = await error_queue.get()
+            # SSE format requires "data: <payload>\n\n"
+            yield f"data: {json.dumps(errors)}\n\n"
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+def update_graph(wf):
+    # get log length
+    log_length = len(wf.workflow_logger)
+    wf.update_graph()
+
+    # get any new error messages
+    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+
+    if error_list and main_loop is not None:
+        # if error list exists and main SSI loop exists, push error_list to queue
+        main_loop.call_soon_threadsafe(error_queue.put_nowait, error_list)
+
+
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000, log_config=None)

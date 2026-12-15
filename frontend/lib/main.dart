@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:frontend/error_dialogue.dart';
 import 'package:path/path.dart' as p;
@@ -7,6 +8,8 @@ import 'graph_canvas.dart';
 import 'notifiers.dart';
 import 'app_http.dart';
 import 'dart:ui';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 Process? _backendProcess;
 
@@ -23,6 +26,7 @@ Future<void> startBackend() async {
       [],
       workingDirectory: p.join(exeDir, 'backend'),
     );
+  }
 
     // Check for communication with API via check_ready
     for (int i = 0; i < 50; i++) {
@@ -35,6 +39,50 @@ Future<void> startBackend() async {
         await Future.delayed(const Duration(milliseconds: 200));
       }
     }
+  
+}
+
+class ErrorListenerService {
+  StreamSubscription<String>? _subscription;
+
+  Future<void> listenForErrors(
+    void Function(List<String> errors) onErrorsReceived,
+  ) async {
+    // Cancel any existing subscription before starting a new one
+    await cancel();
+
+    final request = http.Request(
+      'GET',
+      Uri.parse('${AppHttp.baseUrl}/errors/stream'),
+    );
+
+    try {
+      final response = await AppHttp.client.send(request);
+
+      _subscription = response.stream
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen(
+            (line) {
+              if (line.startsWith('data: ')) {
+                final jsonString = line.substring(6);
+                final List<dynamic> decoded = jsonDecode(jsonString);
+                onErrorsReceived(decoded.cast<String>());
+              }
+            },
+            onError: (e) {
+              debugPrint('SSE stream error: $e');
+            },
+          );
+    } catch (e) {
+      debugPrint('SSE connection error: $e');
+    }
+  }
+
+  /// Cancels the stream without closing the shared AppHttp.client
+  Future<void> cancel() async {
+    await _subscription?.cancel();
+    _subscription = null;
   }
 }
 
@@ -54,6 +102,7 @@ void main() async {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+  
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
@@ -77,7 +126,30 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  final ErrorListenerService _errorService = ErrorListenerService();
+  
+  @override
+  void initState() {
+    super.initState();
+    _errorService.listenForErrors((errors) {
+      if (!mounted) return;
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errors.join('\n')),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    });
+  }
 
+  @override
+  void dispose() {
+    // Clean up the stream listener, leaving AppHttp.client intact
+    _errorService.cancel();
+    super.dispose();
+  }
+ 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
