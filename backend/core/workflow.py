@@ -318,34 +318,22 @@ class WorkFlow:
                     target_port.metadata.image_shape_constraints[dimension] != source_image_dimension_size:
                     raise ShapeError(f"target port '{target_port.port_id}' requires {dimension}={target_port.metadata.image_shape_constraints[dimension]}, for source_port '{source_port.port_id}', {dimension}={source_image_dimension_size}")
 
-
-
     def type_check(self, source_port, target_port):
         # if target_port.metadata.dtype has same dtype as source_port metadata: 
         #   - return None
-        # if target_port.metadata.dtype is in list source_port.dtyle.permitted_conversions:
+        # if target_port.metadata.dtype is in either list source_port.dtyle.permitted_conversions or source_port.dtype.warned_conversions:
         #   - return target_port.metadata.dtype
-        # if target_port.metadata.dtype is in list source_port.dtype.warned_conversions:
-        #   - warn about conversion
-        #   - log conversion
-        #   - return target_port.metadata.dtype
+        #   - if its a warned conversion, sending the warning will be dealt with in main.get_add_connection()
         # else:
         #   - raise ConnectionError
         if target_port.metadata.dtype == source_port.metadata.dtype:
             return None
-        elif hasattr(source_port.metadata.dtype, "permitted_conversions") and \
-            source_port.metadata.dtype.permitted_conversions is not None and \
-            target_port.metadata.dtype in source_port.metadata.dtype.permitted_conversions:
-                return target_port.metadata.dtype
-        elif hasattr(source_port.metadata.dtype, "warned_conversions") and \
-                source_port.metadata.dtype.warned_conversions is not None and \
-                target_port.metadata.dtype in source_port.metadata.dtype.warned_conversions:
-                    log(self.workflow_logger, None, f"warning: for connection between '{source_port.node_id}.{source_port.port_id}' and '{target_port.node_id}.{target_port.port_id}', data of type {source_port.metadata.dtype} converted to {target_port.metadata.dtype}", "WorkFlow", "type_check",".".join((source_port.port_id, target_port.port_id)))
-                    warn(f"warning: for connection between '{source_port.node_id}.{source_port.port_id}' and '{target_port.node_id}.{target_port.port_id}', data of type {source_port.metadata.dtype} converted to {target_port.metadata.dtype}")
-                    return target_port.metadata.dtype
         else:
-            raise ConnectionError(f"invalid port data types (source {source_port.metadata.dtype} not compatible with target {target_port.metadata.dtype}); connection not possible between '{source_port.port_id}' and '{target_port.port_id}'")
-
+            allowed_conversions = [*(source_port.metadata.dtype.permitted_conversions or []), *(source_port.metadata.dtype.warned_conversions)]
+            if target_port.metadata.dtype in allowed_conversions:
+                return target_port.metadata.dtype
+            else:
+                raise ConnectionError(f"invalid port data types (source {source_port.metadata.dtype} not compatible with target {target_port.metadata.dtype}); connection not possible between '{source_port.port_id}' and '{target_port.port_id}'")
     """
     Graph functions:
         - get_next_nodes gets the IDs of node(s) immediately following a Port, Node or Connection
