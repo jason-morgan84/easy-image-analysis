@@ -27,6 +27,7 @@ class BasePolicy:
     warned_conversions = []         # list of other DataType classes this can be converted to, with a prompt to user
     id = ""                         # id for UI
 
+
     @classmethod
     def validate(cls, val):
         # if format is an array
@@ -143,6 +144,7 @@ class ImageBinary(BasePolicy):
     min_value = 0
     max_value = 1
     warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat]
+    permitted_conversions = [DataPolicy.ImageSegmented]
     colour = "#6f8a91"
     id = "binary image"
 
@@ -156,6 +158,27 @@ class ImageBinary(BasePolicy):
             return value.copy()
         else:
             raise TypeError(f"ImageBinary cannot be converted to type {dtype}")
+
+class ImageSegmented(BasePolicy):
+    policy_reference = DataPolicy.ImageSegmented
+    description = "Data type to hold multi-dimensional arrays for segmented images as integer values"
+    type = np.uint8
+    format = "image"
+    min_value = 0
+    max_value = 255
+    warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat]
+    id = "segmented image image"
+
+    @classmethod
+    def _convert(cls, value, dtype):
+        if dtype == DataPolicy.ImageFloat:
+            return dtype.type(value*255).copy()
+        elif dtype == DataPolicy.ImageInt:
+            return dtype.type(value*255).copy()
+        elif dtype == DataPolicy.ImageSegmented:
+            return value.copy()
+        else:
+            raise TypeError(f"ImageSegmented cannot be converted to type {dtype}")
         
 class ValueInt(BasePolicy):
     policy_reference = DataPolicy.ValueInt
