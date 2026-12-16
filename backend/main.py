@@ -80,7 +80,7 @@ for id, ImageOperation in image_operation_directory.image_operation_list.items()
     try:
         all_image_operations.append(create_frontend_node_description(ImageOperation))
     except Exception as e:
-        log(logger, f"failed to generate ImageOperation description for frontend for '{id}: {e}")
+        log(logger, Exception, f"failed to generate ImageOperation description for frontend for '{id}: {e}", "main","","")
 
     
 @app.get("/check_ready")
@@ -228,7 +228,7 @@ async def get_set_params(request: Request,
     validated = True
     for key, value in values.items():
         try:
-            if wf.nodes[node_id].input_ports[key].data != wf.nodes[node_id].input_ports[key].metadata.dtype.numpy(value): 
+            if wf.nodes[node_id].input_ports[key].data != wf.nodes[node_id].input_ports[key].metadata.dtype.type(value): 
                 validated = False
         except Exception as e:
             validated = False

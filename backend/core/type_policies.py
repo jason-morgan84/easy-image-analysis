@@ -7,13 +7,13 @@ from core.constants import DataPolicy
 
 class BasePolicy:
     """ Create new DataTypes based on this framework.
-    Each new DataType must have data_type and numpy set.
+    Each new DataType must have policy_reference and type set.
     min_value, max_value and is_array can be set based on requirements.
     
     For conversions between classes, permitted_conversions or warned_conversions must be set, then override the default '_convert' function.
     Attempts to convert between classes where type conversions have not been explicitly coded will result in an error message."""
 
-    formats = ["value", "array", "table"]
+    formats = ["value", "array", "table", "image"]
 
     policy_reference = None         # reference to this data type in DataType enum in constant.py
     type = None                     # default numpy equivalent data_type   
@@ -30,7 +30,7 @@ class BasePolicy:
     @classmethod
     def validate(cls, val):
         # if format is an array
-        if cls.format == "array":
+        if cls.format in ["array", "image"]:
             # if input value is not a np array, raise TypeError
             if not isinstance(val, np.ndarray):
                 raise TypeError(f"expected np.array for {cls.policy_reference}, got {type(val)}")
@@ -96,7 +96,7 @@ class ImageInt(BasePolicy):
     policy_reference = DataPolicy.ImageInt
     description = "Describes multi-dimensional arrays for images as integers in the range 0 - 255 (inclusive)"
     type = np.uint8
-    format = "array"
+    format = "image"
     min_value = 0
     max_value = 255
     permitted_conversions = [DataPolicy.ImageFloat]
@@ -106,9 +106,9 @@ class ImageInt(BasePolicy):
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ImageFloat:
-            return dtype.numpy(value/255).copy()
+            return dtype.type(value/255).copy()
         elif dtype == DataPolicy.ImageBinary:
-            return dtype.numpy(np.round((value/255))).copy()
+            return dtype.type(np.round((value/255))).copy()
         elif dtype == DataPolicy.ImageInt and dtype == cls.policy_reference:
             return value.copy()
         else:
@@ -118,7 +118,7 @@ class ImageFloat(BasePolicy):
     policy_reference = DataPolicy.ImageFloat
     description = "Data type to hold multi-dimensional arrays for images as floats in the range 0 - 1 (inclusive)"
     type = np.float64
-    format = "array"
+    format = "image"
     min_value = 0.0
     max_value = 1.0
     permitted_conversions = [DataPolicy.ImageInt]
@@ -127,9 +127,9 @@ class ImageFloat(BasePolicy):
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ImageInt:
-            return dtype.numpy(np.round(value * 255)).copy()
+            return dtype.type(np.round(value * 255)).copy()
         elif dtype == DataPolicy.ImageBinary:
-            return dtype.numpy(np.round(value)).copy()
+            return dtype.type(np.round(value)).copy()
         elif dtype == DataPolicy.ImageFloat:
             return value.copy()
         else:
@@ -139,7 +139,7 @@ class ImageBinary(BasePolicy):
     policy_reference = DataPolicy.ImageBinary
     description = "Data type to hold multi-dimensional arrays for images as either 1 or 0"
     type = np.uint8
-    format = "array"
+    format = "image"
     min_value = 0
     max_value = 1
     warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat]
@@ -149,9 +149,9 @@ class ImageBinary(BasePolicy):
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ImageFloat:
-            return dtype.numpy(value*255).copy()
+            return dtype.type(value*255).copy()
         elif dtype == DataPolicy.ImageInt:
-            return dtype.numpy(value*255).copy()
+            return dtype.type(value*255).copy()
         elif dtype == DataPolicy.ImageBinary:
             return value.copy()
         else:
@@ -169,9 +169,9 @@ class ValueInt(BasePolicy):
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ValueFloat:
-            return dtype.numpy(value).copy()
+            return dtype.type(value).copy()
         elif dtype == DataPolicy.ValueInt:
-            return dtype.numpy(value).copy()
+            return dtype.type(value).copy()
         else:
             raise TypeError(f"ValueInt cannot be converted to type {dtype}")
 
@@ -186,9 +186,9 @@ class ValueFloat(BasePolicy):
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ValueInt:
-            return dtype.numpy(np.round(value)).copy()
+            return dtype.type(np.round(value)).copy()
         elif dtype == DataPolicy.ValueFloat:
-            return dtype.numpy(value).copy()
+            return dtype.type(value).copy()
         else:
             raise TypeError(f"ValueFloat cannot be converted to type {dtype}")
 
@@ -204,7 +204,7 @@ class ArrayInt(BasePolicy):
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ArrayFloat:
-            return dtype.numpy(value).copy()
+            return dtype.type(value).copy()
         elif dtype == DataPolicy.ArrayInt:
             return value.copy()
         else:
@@ -221,7 +221,7 @@ class ArrayFloat(BasePolicy):
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ArrayInt:
-            return dtype.numpy(np.round(value)).copy()
+            return dtype.type(np.round(value)).copy()
         elif dtype == DataPolicy.ArrayFloat:
             return value.copy()
         else:

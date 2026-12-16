@@ -89,21 +89,21 @@ def check_image_shape(data, metadata, identifier):
 def sample_data(dtype, shape = None, zero = False):
     if dtype not in DataPolicy:
         raise TypeError(f"sample_data dtype must be member of DataType (see constants.py)")
-    value_dtype = getattr(dtype, "data_type", None)
-    if value_dtype == None or value_dtype not in DataPolicy.policies():
+    dtype_policy = getattr(dtype, "policy_reference", None)
+    if dtype_policy == None or dtype_policy not in DataPolicy.policies():
         raise TypeError (f"Expected Image data type (see constants.py) got {dtype}")
     # used for generating sample data sets of given type
 
         
-    if dtype.is_array is True or dtype.is_image is True:
+    if dtype.format in ["array", "image"]:
         if shape == None:
-            raise TypeError (f"{"array" if dtype.is_array else "image"} data type ({dtype}) supplied without shape")
+            raise TypeError (f"{"array" if dtype.format == "array" else "image"} data type ({dtype}) supplied without shape")
         if type(shape) not in [list,tuple]:
             raise TypeError (f"Expected shape as list or tuple, got {type(shape)}")
         if not isinstance(shape[0],(int,np.integer)):
             raise TypeError (f"Shape should be array of integers, not {type(shape[0])}")
         if zero:
-            output = dtype.numpy(np.zeros(shape))
+            output = dtype.type(np.zeros(shape))
             return output
         else:
             max = 255 if dtype.max_value == None else dtype.max_value
@@ -111,14 +111,14 @@ def sample_data(dtype, shape = None, zero = False):
             range = max - min
             random_array = np.random.random(size = shape) # gives random array between 0 and 1 of desired shape
             random_array = (random_array * range) + min # gets array between min and max values
-            output = dtype.numpy(random_array)
+            output = dtype.type(random_array)
             return output
     else:
         if zero:
-            return dtype.numpy(0)
+            return dtype.type(0)
         else:
             max = 255 if dtype.max_value == None else dtype.max_value
             min = 0 if dtype.min_value == None else dtype.min_value
             range = max - min
-            output = dtype.numpy(np.random.random() * range + min)
+            output = dtype.type(np.random.random() * range + min)
             return output

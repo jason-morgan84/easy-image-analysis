@@ -15,11 +15,11 @@ class ImageMetadata:
         return self._dtype
     @dtype.setter
     def dtype(self, typ):
-        # check that dtype is a member of DataType.types and that dtype is_image flag is set to True
+        # check that dtype is a member of DataType.types and that dtype of "image" format
         if typ not in DataPolicy.policies():
             raise TypeError(f"expected ImageMetadata dtype from DataType.types: {typ} ")
-        if typ.is_image is not True:
-            raise TypeError(f"expected ImageMetadata dtype to have is_image flag set to True")
+        if typ.format != "image":
+            raise TypeError(f"expected ImageMetadata dtype to have format as 'image' not '{typ.format}'")
         self._dtype = typ
 
     # check that image_shape_constraints is of type Shape
@@ -56,11 +56,11 @@ class ParameterMetadata:
         return self._dtype
     @dtype.setter
     def dtype(self, typ):
-        # check that dtype is a member of DataType.types and dtype is_image flag is set to False
+        # check that dtype is a member of DataType.types and dtype format is a table, value or array
         if typ not in DataPolicy.policies():
             raise TypeError(f"expected ParameterMetadata dtype from DataType.types, got: {typ} ")
-        if typ.is_image is True:
-            raise TypeError(f"expected ParameterMetadata dtype to have is_image flag set to False")
+        if typ.format not in ["array", "value", "table"]:
+            raise TypeError(f"expected ParameterMetadata dtype to have format of 'table', 'value' or 'array', not {typ.format}")
         self._dtype = typ
 
     @property
@@ -95,7 +95,7 @@ class ParameterMetadata:
                 raise ValueError(f"ui_element_options missing 'default' dictionary item for user_input")
             else:
                 try: 
-                    self.dtype.numpy(options["default"])
+                    self.dtype.type(options["default"])
                 except:
                     raise ValueError(f"ui_element_options default value of incompatible type")
         self._ui_element_options = options

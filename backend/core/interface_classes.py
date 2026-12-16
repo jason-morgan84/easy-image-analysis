@@ -131,8 +131,8 @@ class Port:
             try: 
                 self.metadata.dtype.validate(value)
             except Exception as e:
-                raise TypeError(f"port '{self.node_id}.{self._port_id}' set to value that does not pass validation as {self.metadata.dtype.data_type}: {e}")
-            if self.metadata.dtype.is_image is True:
+                raise TypeError(f"port '{self.node_id}.{self._port_id}' set to value that does not pass validation as {self.metadata.dtype.policy_reference}: {e}")
+            if self.metadata.dtype.format == "image":
                 # check image matches shape constraints for metadata
                 try: 
                     check_image_shape(data=value, metadata=self.metadata, identifier=".".join([self.node_id,self.port_id]))
@@ -194,7 +194,7 @@ class Node:
                                                  port_name=str(key),
                                                  node_id = self.node_id)
                 if value.user_input:
-                    self.input_ports[port_id].data = value.dtype.numpy(value.ui_element_options["default"])
+                    self.input_ports[port_id].data = value.dtype.type(value.ui_element_options["default"])
 
         return self.input_ports
     # on Node instantiation, initialises the Node output Ports by creating a Port for each input_image and input_parameter in

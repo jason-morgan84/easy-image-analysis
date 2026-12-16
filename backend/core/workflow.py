@@ -37,7 +37,7 @@ class WorkFlow:
     def add_node(self, image_operation_id, id = None):
         # checks image_opeartion_id passed in is a key in image_operation_list
         if image_operation_id not in self.image_operation_directory.image_operation_list.keys():
-            log(self.workflow_logger,TypeError,f"image_operation {image_operation_id} does not exist","WorkFlow","add_node")
+            log(self.workflow_logger,TypeError,f"image_operation '{image_operation_id}' does not exist","WorkFlow","add_node")
         else:
             image_operation = self.image_operation_directory.image_operation_list[image_operation_id]
             # check image_operation is of ImageOperation class
@@ -95,7 +95,7 @@ class WorkFlow:
                     log(self.workflow_logger,TypeError,f"{self.nodes[node_id].input_ports.keys()}for edit_node, values key not valid port_id: '{key}'","WorkFlow","edit_node",f"{node_id}.{key}")
                 else:
                     try:
-                        self.nodes[node_id].input_ports[key].metadata.dtype.numpy(value)
+                        self.nodes[node_id].input_ports[key].metadata.dtype.type(value)
                     except Exception as E:
                         update = False
                         log(self.workflow_logger,TypeError,f"for edit_node, value not of compatible type: '{key}: {value}'","WorkFlow","edit_node",f"{node_id}.{key}")
@@ -105,7 +105,7 @@ class WorkFlow:
             # update node values based on values
             for key, value in values.items():
                 try:
-                    self.nodes[node_id].input_ports[key].data = self.nodes[node_id].input_ports[key].metadata.dtype.numpy(value)
+                    self.nodes[node_id].input_ports[key].data = self.nodes[node_id].input_ports[key].metadata.dtype.type(value)
                 except Exception as e:
                     log(self.workflow_logger,TypeError,f"edited node parameter failed validation: '{e}'","WorkFlow","edit_node",node_id)
 
@@ -305,7 +305,7 @@ class WorkFlow:
         # else:
         #   - return target_port.metadata.image_map
 
-        if source_port.metadata.dtype.is_image is True:
+        if source_port.metadata.dtype.format == "image":
             for dimension in Shape.dimensions:
                 if target_port.metadata.image_shape_constraints[dimension] != -1 and \
                     source_port.metadata.image_shape_constraints[dimension] != -1 and \
@@ -321,7 +321,7 @@ class WorkFlow:
         # checks whether actual image output from source_port matches target_port image metadata
         if source_port.data is None:
             raise ValueError(f"cannot check input image data shape, no image data")
-        if source_port.metadata.dtype.is_image is True:
+        if source_port.metadata.dtype.format == "image":
             for dimension in Shape.dimensions:
                 source_image_dimension_size = source_port.data.shape[source_port.metadata.image_map[dimension]]
                 if target_port.metadata.image_shape_constraints[dimension] != -1 and \
