@@ -26,7 +26,7 @@ def test_add_node_not_image_operation():
 
     for item in log:
         if item.class_name == "WorkFlow" and item.function_name == "add_node":
-            assert "add_node requires ImageOperation class" in item.message 
+            assert "image_operation 'test' does not exist" in item.message 
 
 
 # call add_node(image_operation) function where dictionary key already exists
@@ -35,9 +35,9 @@ def test_add_node_existing_key():
     directory = ImageOperationDirectory(logger = log, testing = True)
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
     workflow.max_id -= 1
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
 
     for item in log:
         if item.class_name == "WorkFlow" and item.function_name == "add_node":
@@ -49,7 +49,7 @@ def test_add_node_adds_node():
     directory = ImageOperationDirectory(logger = log, testing = True)
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
     assert len(workflow.nodes) == 1
     assert workflow.nodes["node.same_image.0"]
 
@@ -59,8 +59,8 @@ def test_add_node_has_unique_key():
     directory = ImageOperationDirectory(logger = log, testing = True)
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     assert len(workflow.nodes) == 2
     assert workflow.nodes["node.same_image.0"]
     assert workflow.nodes["node.same_image.1"]
@@ -71,7 +71,7 @@ def test_delete_node_invalid_key():
     directory = ImageOperationDirectory(logger = log, testing = True)
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
     workflow.delete_node("test")
 
     for item in log:
@@ -85,7 +85,7 @@ def test_delete_node_removes_node():
     directory = ImageOperationDirectory(logger = log, testing = True)
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
     workflow.delete_node("node.same_image.0")
     assert "node.same_image.0" not in workflow.nodes.keys()
 
@@ -98,8 +98,8 @@ def test_node_delete_removes_connections():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
     workflow.delete_node("node.same_image.1")
@@ -112,8 +112,8 @@ def test_connection_source_not_port():
     directory = ImageOperationDirectory(logger = log, testing = True)
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
@@ -127,8 +127,8 @@ def test_connection_target_not_port():
     directory = ImageOperationDirectory(logger = log, testing = True)
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"])
@@ -146,8 +146,8 @@ def test_connection_add_invalid_types():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["binarised_input"])
+    workflow.add_node("same_image")
+    workflow.add_node("binarised_input")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.binarised_input.1"].input_ports["image.input"])
     for item in log:
@@ -161,8 +161,8 @@ def test_connection_add_conversion_with_warning():
     directory = ImageOperationDirectory(logger = log, testing = True)
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["binarised_output"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("binarised_output")
+    workflow.add_node("same_image")
     workflow.add_connection(source_port = workflow.nodes["node.binarised_output.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
     
@@ -182,8 +182,8 @@ def test_connection_add_with_conversion():
     log += directory.logger
 
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["float_input"])
+    workflow.add_node("same_image")
+    workflow.add_node("float_input")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.float_input.1"].input_ports["image.input"])
     
@@ -196,8 +196,8 @@ def test_connection_wrong_shape():
     directory = ImageOperationDirectory(logger = log, testing = True)
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["multi_channel_output"])
-    workflow.add_node(directory["single_channel_input"])
+    workflow.add_node("multi_channel_output")
+    workflow.add_node("single_channel_input")
     workflow.add_connection(source_port = workflow.nodes["node.multi_channel_output.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.single_channel_input.1"].input_ports["image.input"])
 
@@ -214,8 +214,8 @@ def test_connection_add_with_transposition():
 
     log += directory.logger
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image_reversed_input_image_map"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image_reversed_input_image_map")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image_reversed_input_image_map.1"].input_ports["image.input"])
     
@@ -231,8 +231,8 @@ def test_structure_check_add_connection_same_node():
 
 
 
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].input_ports["image.input"],
                                 target_port = workflow.nodes["node.same_image.0"].input_ports["image.input"])
     for item in log:
@@ -247,8 +247,8 @@ def test_structure_check_add_connection_source_input():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].input_ports["image.input"],
                             target_port = workflow.nodes["node.same_image.0"].output_ports["image.output"])
     for item in log:
@@ -263,9 +263,9 @@ def test_structure_check_add_connection_already_present():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
     
@@ -298,10 +298,10 @@ def test_structure_check_add_connection_loop():
     # node 3
     # then try to connect node2 output to node1 input
 
-    workflow.add_node(directory["same_image"]) # node0: node.same_image.0
-    workflow.add_node(directory["same_image"]) # node1: node.same_image.1
-    workflow.add_node(directory["same_image"]) # node2: node.same_image.2
-    workflow.add_node(directory["same_image"]) # node3: node.same_image.3
+    workflow.add_node("same_image") # node0: node.same_image.0
+    workflow.add_node("same_image") # node1: node.same_image.1
+    workflow.add_node("same_image") # node2: node.same_image.2
+    workflow.add_node("same_image") # node3: node.same_image.3
 
     # connect node0 to node1 and check connection exists
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
@@ -344,8 +344,8 @@ def test_connection_add():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
 
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
     for item in log:
@@ -359,8 +359,8 @@ def test_connection_delete_invalid_key():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
 
@@ -376,8 +376,8 @@ def test_connection_delete():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
     workflow.delete_connection("connection.2")
@@ -392,8 +392,8 @@ def test_remove_invalid_keys():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
 
@@ -412,9 +412,9 @@ def test_remove_node_delete():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"]) # node.same_image.0
-    workflow.add_node(directory["same_image"]) # node.same_image.1
-    workflow.add_node(directory["same_image"]) # node.same_image.2
+    workflow.add_node("same_image") # node.same_image.0
+    workflow.add_node("same_image") # node.same_image.1
+    workflow.add_node("same_image") # node.same_image.2
 
     assert len(workflow.nodes) == 3
     assert "node.same_image.0" in workflow.nodes.keys()
@@ -434,10 +434,10 @@ def test_remove_connection_delete():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"]) # node.same_image.0
-    workflow.add_node(directory["same_image"]) # node.same_image.1
-    workflow.add_node(directory["same_image"]) # node.same_image.2
-    workflow.add_node(directory["same_image"]) # node.same_image.3
+    workflow.add_node("same_image") # node.same_image.0
+    workflow.add_node("same_image") # node.same_image.1
+    workflow.add_node("same_image") # node.same_image.2
+    workflow.add_node("same_image") # node.same_image.3
 
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
@@ -464,10 +464,10 @@ def test_remove_combined_delete():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"]) # node.same_image.0
-    workflow.add_node(directory["same_image"]) # node.same_image.1
-    workflow.add_node(directory["same_image"]) # node.same_image.2
-    workflow.add_node(directory["same_image"]) # node.same_image.3
+    workflow.add_node("same_image") # node.same_image.0
+    workflow.add_node("same_image") # node.same_image.1
+    workflow.add_node("same_image") # node.same_image.2
+    workflow.add_node("same_image") # node.same_image.3
 
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
@@ -507,10 +507,10 @@ def test_get_next_nodes():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
     # four nodes, node.same_image.0, node.same_image.1, node.same_image.2, node.same_image.3
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
+    workflow.add_node("same_image")
 
     # create the following structure:
     # node0
@@ -603,10 +603,10 @@ def test_get_previous_nodes():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
     # four nodes, node.same_image.1, node.same_image.2, node.same_image.3
-    workflow.add_node(directory["same_image"])              # node0: node.same_image.0
-    workflow.add_node(directory["same_image"])              # node1: node.same_image.1
-    workflow.add_node(directory["same_image_two_inputs"])   # node2: node.same_image_two_inputs.2
-    workflow.add_node(directory["same_image"])              # node3: node.same_image.3
+    workflow.add_node("same_image")              # node0: node.same_image.0
+    workflow.add_node("same_image")              # node1: node.same_image.1
+    workflow.add_node("same_image_two_inputs")   # node2: node.same_image_two_inputs.2
+    workflow.add_node("same_image")              # node3: node.same_image.3
 
     # create the following structure:
     # node0 ------
@@ -708,14 +708,14 @@ def test_get_downstream_nodes():
     #   V             V
     # node6         node7
 
-    workflow.add_node(directory["same_image"]) # node0: node.same_image.0
-    workflow.add_node(directory["same_image"]) # node1: node.same_image.1
-    workflow.add_node(directory["same_image"]) # node2: node.same_image.2
-    workflow.add_node(directory["same_image"]) # node3: node.same_image.3
-    workflow.add_node(directory["same_image"]) # node4: node.same_image.4
-    workflow.add_node(directory["same_image"]) # node5: node.same_image.5
-    workflow.add_node(directory["same_image"]) # node6: node.same_image.6
-    workflow.add_node(directory["same_image"]) # node7: node.same_image.7
+    workflow.add_node("same_image") # node0: node.same_image.0
+    workflow.add_node("same_image") # node1: node.same_image.1
+    workflow.add_node("same_image") # node2: node.same_image.2
+    workflow.add_node("same_image") # node3: node.same_image.3
+    workflow.add_node("same_image") # node4: node.same_image.4
+    workflow.add_node("same_image") # node5: node.same_image.5
+    workflow.add_node("same_image") # node6: node.same_image.6
+    workflow.add_node("same_image") # node7: node.same_image.7
 
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
@@ -796,18 +796,18 @@ def test_get_graph_map_structure_1():
     #   V         V           V           V           V
     # node3     node5       node6 ----> node7       node11
 
-    workflow.add_node(directory["same_image"])              # node0: node.same_image.0
-    workflow.add_node(directory["same_image"])              # node1: node.same_image.1
-    workflow.add_node(directory["same_image"])              # node2: node.same_image.2
-    workflow.add_node(directory["same_image"])              # node3: node.same_image.3
-    workflow.add_node(directory["same_image"])              # node4: node.same_image.4
-    workflow.add_node(directory["same_image"])              # node5: node.same_image.5
-    workflow.add_node(directory["same_image"])              # node6: node.same_image.6
-    workflow.add_node(directory["same_image_two_inputs"])   # node7: node.same_image_two_inputs.7
-    workflow.add_node(directory["same_image"])              # node8: node.same_image.8
-    workflow.add_node(directory["same_image"])              # node9: node.same_image.9
-    workflow.add_node(directory["same_image"])              # node10: node.same_image.10
-    workflow.add_node(directory["same_image"])              # node11: node.same_image.11
+    workflow.add_node("same_image")              # node0: node.same_image.0
+    workflow.add_node("same_image")              # node1: node.same_image.1
+    workflow.add_node("same_image")              # node2: node.same_image.2
+    workflow.add_node("same_image")              # node3: node.same_image.3
+    workflow.add_node("same_image")              # node4: node.same_image.4
+    workflow.add_node("same_image")              # node5: node.same_image.5
+    workflow.add_node("same_image")              # node6: node.same_image.6
+    workflow.add_node("same_image_two_inputs")   # node7: node.same_image_two_inputs.7
+    workflow.add_node("same_image")              # node8: node.same_image.8
+    workflow.add_node("same_image")              # node9: node.same_image.9
+    workflow.add_node("same_image")              # node10: node.same_image.10
+    workflow.add_node("same_image")              # node11: node.same_image.11
 
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.same_image.1"].input_ports["image.input"])
@@ -886,13 +886,13 @@ def test_get_graph_map_structure_2():
 #            node6
 
 
-    workflow.add_node(directory["same_image"])              # node0: node.same_image.0
-    workflow.add_node(directory["same_image"])              # node1: node.same_image.1
-    workflow.add_node(directory["same_image"])              # node2: node.same_image.2
-    workflow.add_node(directory["same_image"])              # node3: node.same_image.3
-    workflow.add_node(directory["same_image"])              # node4: node.same_image.4
-    workflow.add_node(directory["same_image_two_inputs"])   # node7: node.same_image_two_inputs.5
-    workflow.add_node(directory["same_image"])              # node6: node.same_image.6
+    workflow.add_node("same_image")              # node0: node.same_image.0
+    workflow.add_node("same_image")              # node1: node.same_image.1
+    workflow.add_node("same_image")              # node2: node.same_image.2
+    workflow.add_node("same_image")              # node3: node.same_image.3
+    workflow.add_node("same_image")              # node4: node.same_image.4
+    workflow.add_node("same_image_two_inputs")   # node7: node.same_image_two_inputs.5
+    workflow.add_node("same_image")              # node6: node.same_image.6
 
     # left branch
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
@@ -954,14 +954,14 @@ def test_get_graph_map_structure_3():
 #            node7
 
 
-    workflow.add_node(directory["same_image"])              # node0: node.same_image.0
-    workflow.add_node(directory["same_image"])              # node1: node.same_image.1
-    workflow.add_node(directory["same_image"])              # node2: node.same_image.2
-    workflow.add_node(directory["same_image_two_inputs"])   # node3: node.same_image_two_inputs.3
-    workflow.add_node(directory["same_image"])              # node4: node.same_image.4
-    workflow.add_node(directory["same_image"])              # node5: node.same_image.5
-    workflow.add_node(directory["same_image_two_inputs"])   # node6: node.same_image_two_inputs.6
-    workflow.add_node(directory["same_image"])              # node7: node.same_image.7
+    workflow.add_node("same_image")              # node0: node.same_image.0
+    workflow.add_node("same_image")              # node1: node.same_image.1
+    workflow.add_node("same_image")              # node2: node.same_image.2
+    workflow.add_node("same_image_two_inputs")   # node3: node.same_image_two_inputs.3
+    workflow.add_node("same_image")              # node4: node.same_image.4
+    workflow.add_node("same_image")              # node5: node.same_image.5
+    workflow.add_node("same_image_two_inputs")   # node6: node.same_image_two_inputs.6
+    workflow.add_node("same_image")              # node7: node.same_image.7
 
     # left branch
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
@@ -1013,13 +1013,13 @@ def test_get_graph_map_structure_4():
     #         v       v       v
     #       node2   node4   node6
 
-    workflow.add_node(directory["same_image"])              # node0: node.same_image.0
-    workflow.add_node(directory["same_image"])              # node1: node.same_image.1
-    workflow.add_node(directory["same_image"])              # node2: node.same_image.2
-    workflow.add_node(directory["same_image"])              # node3: node.same_image.3
-    workflow.add_node(directory["same_image"])              # node4: node.same_image.4
-    workflow.add_node(directory["same_image"])              # node5: node.same_image.5
-    workflow.add_node(directory["same_image"])              # node6: node.same_image.6
+    workflow.add_node("same_image")              # node0: node.same_image.0
+    workflow.add_node("same_image")              # node1: node.same_image.1
+    workflow.add_node("same_image")              # node2: node.same_image.2
+    workflow.add_node("same_image")              # node3: node.same_image.3
+    workflow.add_node("same_image")              # node4: node.same_image.4
+    workflow.add_node("same_image")              # node5: node.same_image.5
+    workflow.add_node("same_image")              # node6: node.same_image.6
 
     # left branch
     workflow.add_connection(source_port = workflow.nodes["node.same_image.0"].output_ports["image.output"],
@@ -1062,7 +1062,7 @@ def test_edit_node_wrong_type():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
 
     workflow.edit_node(workflow.nodes["node.same_image.0"],{"test": 2})
     for item in log:
@@ -1076,7 +1076,7 @@ def test_edit_node_string_not_key():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
     workflow.edit_node("non-existent node",{"test": 2})
     for item in log:
         if item.class_name == "WorkFlow" and item.function_name == "edit_node":
@@ -1090,7 +1090,7 @@ def test_edit_node_values_not_dict():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image"])
+    workflow.add_node("same_image")
     workflow.edit_node("node.same_image.0","2")
     for item in log:
         if item.class_name == "WorkFlow" and item.function_name == "edit_node":
@@ -1104,7 +1104,7 @@ def test_edit_node_values_invalid_key():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["select_channel"])
+    workflow.add_node("select_channel")
     workflow.edit_node("node.select_channel.0",{"output":2})
     for item in log:
         if item.class_name == "WorkFlow" and item.function_name == "edit_node":
@@ -1118,7 +1118,7 @@ def test_edit_node_values_incompatible_value():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["select_channel"])
+    workflow.add_node("select_channel")
     workflow.edit_node("node.select_channel.0",{"parameter.channel":"two"})
     for item in log:
         if item.class_name == "WorkFlow" and item.function_name == "edit_node":
@@ -1133,7 +1133,7 @@ def test_edit_node_sets_needs_update_to_true():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["select_channel"])
+    workflow.add_node("select_channel")
     workflow.nodes["node.select_channel.0"].needs_update = False
 
     assert workflow.nodes["node.select_channel.0"].needs_update == False
@@ -1160,14 +1160,14 @@ def test_edit_node_sets_downstream_needs_update_to_true():
     #   V             V
     # node6         node7
 
-    workflow.add_node(directory["select_channel"]) # node0: node.same_image.0
-    workflow.add_node(directory["select_channel"]) # node1: node.select_channel.1
-    workflow.add_node(directory["select_channel"]) # node2: node.same_image.2
-    workflow.add_node(directory["select_channel"]) # node3: node.same_image.3
-    workflow.add_node(directory["select_channel"]) # node4: node.same_image.4
-    workflow.add_node(directory["select_channel"]) # node5: node.same_image.5
-    workflow.add_node(directory["select_channel"]) # node6: node.same_image.6
-    workflow.add_node(directory["select_channel"]) # node7: node.same_image.7
+    workflow.add_node("select_channel") # node0: node.same_image.0
+    workflow.add_node("select_channel") # node1: node.select_channel.1
+    workflow.add_node("select_channel") # node2: node.same_image.2
+    workflow.add_node("select_channel") # node3: node.same_image.3
+    workflow.add_node("select_channel") # node4: node.same_image.4
+    workflow.add_node("select_channel") # node5: node.same_image.5
+    workflow.add_node("select_channel") # node6: node.same_image.6
+    workflow.add_node("select_channel") # node7: node.same_image.7
 
     workflow.add_connection(source_port = workflow.nodes["node.select_channel.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.select_channel.1"].input_ports["image.input"])
@@ -1221,9 +1221,9 @@ def test_update_graph_start_node_list():
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
-    workflow.add_node(directory["same_image_two_inputs"])  # node0: node.same_image_two_inputs.0
-    workflow.add_node(directory["same_image"]) # node0: node.same_image.1            
-    workflow.add_node(directory["load_image"])  # node0: node.same_image_two_inputs.2
+    workflow.add_node("same_image_two_inputs")  # node0: node.same_image_two_inputs.0
+    workflow.add_node("same_image") # node0: node.same_image.1            
+    workflow.add_node("load_image")  # node0: node.same_image_two_inputs.2
     workflow.update_graph(test=True)
 
     for item in workflow.workflow_logger:
@@ -1243,9 +1243,9 @@ def test_update_graph_start_node_list_no_list():
     directory = ImageOperationDirectory(logger = log, testing = True)
     directory.import_operations_dict()
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
-    workflow.add_node(directory["same_image_two_inputs"])  # node0: node.same_image_two_inputs.0
-    workflow.add_node(directory["same_image"]) # node0: node.same_image.1            
-    workflow.add_node(directory["same_image_two_inputs"])  # node0: node.same_image_two_inputs.2
+    workflow.add_node("same_image_two_inputs")  # node0: node.same_image_two_inputs.0
+    workflow.add_node("same_image") # node0: node.same_image.1            
+    workflow.add_node("same_image_two_inputs")  # node0: node.same_image_two_inputs.2
 
     workflow.update_graph(test=True)
     core.io_image_operations.start_nodes = old_start_nodes
@@ -1260,9 +1260,9 @@ def test_update_graph_previous_input_port_not_connected():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
 
-    workflow.add_node(directory["same_image_two_inputs"])  # node0: node.same_image_two_inputs.0
-    workflow.add_node(directory["load_image"]) # node1: node.load_image.1            
-    workflow.add_node(directory["same_image"])  # node2: node.same_image.2
+    workflow.add_node("same_image_two_inputs")  # node0: node.same_image_two_inputs.0
+    workflow.add_node("load_image") # node1: node.load_image.1            
+    workflow.add_node("same_image")  # node2: node.same_image.2
 
     # create the following structure:
     # node1         node2
@@ -1293,9 +1293,9 @@ def test_update_graph_previous_input_port_not_ready():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
 
-    workflow.add_node(directory["same_image_two_inputs"])  # node0: node.same_image_two_inputs.0
-    workflow.add_node(directory["load_image"]) # node1: node.load_image.1            
-    workflow.add_node(directory["same_image"])  # node2: node.same_image.2
+    workflow.add_node("same_image_two_inputs")  # node0: node.same_image_two_inputs.0
+    workflow.add_node("load_image") # node1: node.load_image.1            
+    workflow.add_node("same_image")  # node2: node.same_image.2
 
     # create the following structure:
     # node1         node2
@@ -1328,9 +1328,9 @@ def test_update_graph_connected_but_needs_update_false():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
 
-    workflow.add_node(directory["same_image_two_inputs"])  # node0: node.same_image_two_inputs.0
-    workflow.add_node(directory["load_image"]) # node1: node.load_image.1            
-    workflow.add_node(directory["load_image"])  # node2: node.same_image.2
+    workflow.add_node("same_image_two_inputs")  # node0: node.same_image_two_inputs.0
+    workflow.add_node("load_image") # node1: node.load_image.1            
+    workflow.add_node("load_image")  # node2: node.same_image.2
 
     # create the following structure:
     # node1         node2
@@ -1364,8 +1364,8 @@ def test_update_graph_data_not_present():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
 
-    workflow.add_node(directory["same_image"])  # node0: node.same_images.0
-    workflow.add_node(directory["load_image"]) # node1: node.test_load_image_int.1            
+    workflow.add_node("same_image")  # node0: node.same_images.0
+    workflow.add_node("load_image") # node1: node.test_load_image_int.1            
 
 
     # create the following structure:
@@ -1405,8 +1405,8 @@ def test_update_graph_tranpose_improper_value():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
 
-    workflow.add_node(directory["same_image"])  # node0: node.same_images.0
-    workflow.add_node(directory["load_image"]) # node1: node.load_image.1             
+    workflow.add_node("same_image")  # node0: node.same_images.0
+    workflow.add_node("load_image") # node1: node.load_image.1             
 
 
     # create the following structure:
@@ -1441,8 +1441,8 @@ def test_update_graph_tranpose():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
 
-    workflow.add_node(directory["same_image"])  # node0: node.same_images.0
-    workflow.add_node(directory["load_image"]) # node1: node.test_load_image_int.1            
+    workflow.add_node("same_image")  # node0: node.same_images.0
+    workflow.add_node("load_image") # node1: node.test_load_image_int.1            
 
 
     # create the following structure:
@@ -1497,8 +1497,8 @@ def test_update_graph_shape_check_data():
     #   v             
     # node0 (single_channel_input)
 
-    workflow.add_node(directory["single_channel_input"])  # node0: node.single_channel_input.0
-    workflow.add_node(directory["load_image"]) # node1: node.test_load_image_int.1   
+    workflow.add_node("single_channel_input")  # node0: node.single_channel_input.0
+    workflow.add_node("load_image") # node1: node.test_load_image_int.1   
 
     workflow.nodes["node.load_image.1"].input_ports["parameter.shape"].data = "ZCYX"
 
@@ -1527,8 +1527,8 @@ def test_update_graph_convert_improper_value():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
 
-    workflow.add_node(directory["same_image"])  # node0: node.same_images.0
-    workflow.add_node(directory["load_image"]) # node1: node.test_load_image_int.1            
+    workflow.add_node("same_image")  # node0: node.same_images.0
+    workflow.add_node("load_image") # node1: node.test_load_image_int.1            
 
 
     # create the following structure:
@@ -1563,8 +1563,8 @@ def test_update_graph_convert():
     workflow = WorkFlow(logger = log, image_operation_directory = directory)
 
 
-    workflow.add_node(directory["same_image"])  # node0: node.same_images.0
-    workflow.add_node(directory["load_image_binary"]) # node1: node.test_load_image_float.1            
+    workflow.add_node("same_image")  # node0: node.same_images.0
+    workflow.add_node("load_image_binary") # node1: node.test_load_image_float.1            
 
 
     # create the following structure:

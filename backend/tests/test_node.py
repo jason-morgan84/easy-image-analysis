@@ -92,7 +92,7 @@ def test_initiation_number_inputs():
     assert "image.output 1" in test_node2.output_ports.keys()
     assert "parameter.out_param_1" in test_node2.output_ports.keys()
     assert "parameter.out_param_1" in test_node2.output_ports.keys()
-    assert test_node2.input_ports["parameter.parameter 2"].data == test_node2.input_ports["parameter.parameter 2"].metadata.dtype.numpy(
+    assert test_node2.input_ports["parameter.parameter 2"].data == test_node2.input_ports["parameter.parameter 2"].metadata.dtype.type(
         test_node2.input_ports["parameter.parameter 2"].metadata.ui_element_options["default"])
 
 """pre tests"""
@@ -238,7 +238,7 @@ def test_data_flow_image_pass_through():
     #assert isinstance(pass_through_node.output_ports["image.output 1"].output_data, Image)
     print("\n\n\n\n",type(pass_through_node.output_ports["image.output 1"].data))
     # assert that output port output data is the expected data type
-    assert pass_through_node.output_ports["image.output 1"].data.dtype == pass_through_node.output_ports["image.output 1"].metadata.dtype.numpy
+    assert pass_through_node.output_ports["image.output 1"].data.dtype == pass_through_node.output_ports["image.output 1"].metadata.dtype.type
 
     # assert that output port output pixel_array is expected shape
     assert pass_through_node.output_ports["image.output 1"].data.shape == pass_through_node.input_ports["image.image 1"].data.shape

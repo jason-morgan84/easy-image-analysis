@@ -219,12 +219,12 @@ def test_for_value_drift_image_types(DataType, Input, OutputType):
     (DataPolicy.ValueFloat, 5.6, DataPolicy.ValueInt),        
 ])
 def test_for_value_drift_value_types(DataType, Input, OutputType):
-    a = DataType.numpy(Input)
+    a = DataType.type(Input)
     for i in range (5):
         b = DataType.to(value=a, dtype=OutputType)
         a = OutputType.to(value=b, dtype=DataType)
 
-    c = DataType.numpy(Input)
+    c = DataType.type(Input)
     for i in range (15):
         d = DataType.to(value=c, dtype=OutputType)
         c = OutputType.to(value=d, dtype=DataType)
@@ -238,12 +238,12 @@ def test_for_value_drift_value_types(DataType, Input, OutputType):
     (DataPolicy.ArrayFloat, [5.6, 8.1], DataPolicy.ArrayInt),        
 ])
 def test_for_value_drift_array_types(DataType, Input, OutputType):
-    a = DataType.numpy(Input)
+    a = DataType.type(Input)
     for i in range (5):
         b = DataType.to(value=a, dtype=OutputType)
         a = OutputType.to(value=b, dtype=DataType)
 
-    c = DataType.numpy(Input)
+    c = DataType.type(Input)
     for i in range (15):
         d = DataType.to(value=c, dtype=OutputType)
         c = OutputType.to(value=d, dtype=DataType)
@@ -258,10 +258,10 @@ def test_for_value_drift_array_types(DataType, Input, OutputType):
 def test_all_datatype_classes_have_required_attributes(enum_member):
 
     
-    assert enum_member.data_type is not None, f"'{enum_member.__name__}.data_type' is not defined"
-    assert enum_member.data_type == enum_member, f"'{enum_member.__name__}.data_type' ({enum_member.data_type}) does not match Enum member {enum_member}"
-    assert enum_member.numpy is not None, f"'{enum_member.__name__}.numpy' is not defined"
-    assert isinstance(enum_member.is_array, bool), f"'{enum_member.__name__}.is_array' is not boolean"
+    assert enum_member.policy_reference is not None, f"'{enum_member.__name__}.policy_reference' is not defined"
+    assert enum_member.policy_reference == enum_member, f"'{enum_member.__name__}.policy_reference' ({enum_member.policy_reference}) does not match Enum member {enum_member}"
+    assert enum_member.type is not None, f"'{enum_member.__name__}.type' is not defined"
+
 
 
 

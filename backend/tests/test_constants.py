@@ -48,8 +48,8 @@ def test_enum_resolves_to_correct_class_name(enum_member, expected_name):
 (DataPolicy.ImageBinary, ImageBinary),
 (DataPolicy.ValueInt, ValueInt),
 (DataPolicy.ValueFloat, ValueFloat)])
-def test_data_type_resolves_to_correct_class_type(enum_member, data_type):
-    assert data_type.data_type == enum_member
+def test_policy_reference_resolves_to_correct_class_type(enum_member, data_type):
+    assert data_type.policy_reference == enum_member
 
 
 

@@ -17,8 +17,8 @@ sample_image = sample_data(dtype=DataPolicy.ImageInt,
 sample_image_float = sample_data(dtype=DataPolicy.ImageFloat,
                            shape=(1,2,3,4))
 
-sample_parameter = DataPolicy.ValueInt.numpy(2)
-sample_parameter_float = DataPolicy.ValueFloat.numpy(2)
+sample_parameter = DataPolicy.ValueInt.type(2)
+sample_parameter_float = DataPolicy.ValueFloat.type(2)
 """check_metadata"""
 # send metadata not as dictionary
 @pytest.mark.parametrize("metadata, dtype, identifier, message", 
@@ -166,19 +166,19 @@ def test_sample_data_type_incorrect(dtype, shape, message):
     with pytest.raises(TypeError, match=message):
         sample_data(dtype = dtype,
                     shape = shape)
-# test sample_data type - Input value of DataType type, output of expected numpy type
+# test sample_data type - Input value of DataType type, output of expected  type
 
 def test_sample_data_type_correct():
     test_image = sample_data(dtype=DataPolicy.ImageInt,
                              shape=[2,3],
                              zero=False)
-    assert test_image.dtype == DataPolicy.ImageInt.numpy
+    assert test_image.dtype == DataPolicy.ImageInt.type
     assert test_image.shape == (2,3)
 
     test_image_zeros = sample_data(dtype=DataPolicy.ImageFloat, 
                                    shape=[1,5,9], 
                                    zero=True)
-    assert test_image_zeros.dtype == DataPolicy.ImageFloat.numpy
+    assert test_image_zeros.dtype == DataPolicy.ImageFloat.type
     assert test_image_zeros.shape == (1,5,9)
     assert test_image_zeros.min() == 0
     assert test_image_zeros.max() == 0
@@ -186,25 +186,25 @@ def test_sample_data_type_correct():
     test_array = sample_data(dtype=DataPolicy.ArrayInt,
                              shape=[1,4],
                              zero=False)
-    assert test_array.dtype == DataPolicy.ArrayInt.numpy
+    assert test_array.dtype == DataPolicy.ArrayInt.type
     assert test_array.shape == (1,4)
 
     test_array_zeros = sample_data(dtype=DataPolicy.ArrayInt,
                                    shape=[5,2],
                                    zero=True)
-    assert test_array_zeros.dtype == DataPolicy.ArrayInt.numpy
+    assert test_array_zeros.dtype == DataPolicy.ArrayInt.type
     assert test_array_zeros.shape == (5,2)
     assert test_array_zeros.min() == 0
     assert test_array_zeros.max() == 0
 
     test_value = sample_data(dtype=DataPolicy.ValueFloat,
                                    zero=False)
-    assert test_value.dtype == DataPolicy.ValueFloat.numpy
+    assert test_value.dtype == DataPolicy.ValueFloat.type
 
 
     test_value_zero = sample_data(dtype=DataPolicy.ValueInt,
                                    zero=True)
-    assert test_value_zero.dtype == DataPolicy.ValueInt.numpy
+    assert test_value_zero.dtype == DataPolicy.ValueInt.type
     assert test_value_zero == 0
 
 

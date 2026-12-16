@@ -120,10 +120,6 @@ def test_correct_code_user_input(function_name):
     assert function_name in directory.image_operation_list.keys()
 
 
-
-        # does it work when user_input == True and value.dtype.is_array == True?
-        # does it work when user_input == True and value.dtype.is_array == False?
-
 # Import an ImageOperation with unacceptable import
 @pytest.mark.parametrize("function_name, error_message", [
     # Supply dtype as not member of DataTypes.image_types
