@@ -42,7 +42,8 @@ other_imports = {
 class DataPolicy(Enum):
     ImageInt = auto()    
     ImageFloat = auto()  
-    ImageBinary = auto()       
+    ImageBinary = auto()    
+    ImageSegmented = auto()   
     ValueInt = auto()      
     ValueFloat = auto()  
     ValueString = auto()
@@ -51,30 +52,18 @@ class DataPolicy(Enum):
 
     @classmethod
     def policies(cls) -> set:
-        return {cls.ImageInt, cls.ImageFloat, cls.ImageBinary,
-                cls.ValueInt, cls.ValueFloat, cls.ValueString,
-                cls.ArrayInt, cls.ArrayFloat}
-                
+        return set(cls)
+
     # allows resolving of target class from DataType (e.g, can access DataType.ValueInt.to_numpy() as DataType.ValueInt.target_class.to_numpy()
     @property
     def target_class(self):
-        from core.type_policies import ImageInt, ImageFloat, ImageBinary, ValueInt, ValueFloat, ArrayInt, ArrayFloat, ValueString
+        from core import type_policies 
         
-        mapping = {
-            DataPolicy.ImageInt: ImageInt,
-            DataPolicy.ImageFloat: ImageFloat,
-            DataPolicy.ImageBinary: ImageBinary,
-            DataPolicy.ValueInt: ValueInt,
-            DataPolicy.ValueFloat: ValueFloat,
-            DataPolicy.ValueString: ValueString,
-            DataPolicy.ArrayInt: ArrayInt,
-            DataPolicy.ArrayFloat: ArrayFloat
-        }
+        plcy = getattr(type_policies, self.name, None)
         
-        cls_ = mapping.get(self)
-        if cls_ is None:
+        if plcy is None:
             raise NotImplementedError(f"No class mapped for data type: {self.name}")
-        return cls_
+        return plcy
 
     # Automatically gets attribute lookups from the underly enum target class
     # ie, can do DataType.ImageInt.numpy rather than DataType.Type.target_class.numpy

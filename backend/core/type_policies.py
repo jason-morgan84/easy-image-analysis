@@ -167,6 +167,7 @@ class ImageSegmented(BasePolicy):
     min_value = 0
     max_value = 255
     warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat]
+    colour = "#6f8a91"
     id = "segmented image image"
 
     @classmethod

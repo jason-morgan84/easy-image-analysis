@@ -5,7 +5,7 @@ from core.type_policies import ImageInt, ArrayFloat, ImageFloat, ImageBinary, Va
 from core.data_checks import sample_data
 
 """test validate class"""
-# test is_image or is_array flagged class without np.array
+# test image or array formatted class without np.array
 @pytest.mark.parametrize("dtype, invalid_input, message", [
     (ImageInt, 2, "expected np.array for DataPolicy.ImageInt"), # not an array
     (ArrayFloat, "1", "expected np.array for DataPolicy.ArrayFloat"), # not an array
@@ -15,7 +15,6 @@ from core.data_checks import sample_data
 def test_array_validation(dtype, invalid_input, message):
     with pytest.raises(TypeError, match = message):
         dtype.validate(invalid_input)
-
 
 # test scalar class with list/tuple/np.array
 @pytest.mark.parametrize("dtype, invalid_input, message", [
