@@ -347,11 +347,11 @@ Details of complete Backend and frontend unit testing.
 |:--        |:--    |:--                |
 |check input image  | send in non np.ndarray| TypeError: expected input_image as np.ndarray |
 |check input image  | send in np.ndarray not of np.uint8| TypeError: expected input_image as np.ndarray of np.uint8 |
-|check luts | send in luts not as dictionary| TypeError: expected luts as dictionary |
-|check luts | send in luts with non-integer key| TypeError: expected luts keys as integers |
-|check luts | send in luts with key that doesn't match channel| ValueError: luts dictionary contains out of range key |
-|check luts | send in luts with non-dictionary value| TypeError: expected luts values as np.ndarray |
-|check luts | send in luts with value that isn't of correct shape| ValueError: expected luts values as np.ndarray of shape (256,3)|
+|check luts | send in luts not as dictionary or string | TypeError: expected luts as dictionary or string|
+|check luts | send in luts as dictionarywith non-integer key| TypeError: expected luts keys as integers |
+|check luts | send in luts as dictionarywith key that doesn't match channel| ValueError: luts dictionary contains out of range key |
+|check luts | send in luts as dictionary with value that isn't a loaded lut key| TypeError: expected luts values as LUT id |
+|check luts | send in luts as string that isn't a loaded lut key| ValueError: expected luts_input as LUT id|
 |check centres| send in centre_y not as integer | TypeError: expected centre_y as integer|
 |check centres| send in centre_y less than 0 or higher than image size | ValueError: centre_y out of range for image sizer|
 |check centres| send in centre_x not as integer | TypeError: expected centre_x as integer|
