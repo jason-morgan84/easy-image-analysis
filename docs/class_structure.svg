@@ -8,7 +8,7 @@
    version="1.1"
    id="svg1"
    inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
-   sodipodi:docname="Structure.svg"
+   sodipodi:docname="class_structure.svg"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -23,9 +23,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#ffffff"
      inkscape:document-units="mm"
-     inkscape:zoom="0.5046682"
-     inkscape:cx="689.56197"
-     inkscape:cy="714.33072"
+     inkscape:zoom="0.71370861"
+     inkscape:cx="856.09167"
+     inkscape:cy="533.13074"
      inkscape:window-width="2560"
      inkscape:window-height="1351"
      inkscape:window-x="-9"
@@ -118,12 +118,12 @@
      id="layer1"
      transform="translate(195.20552,18.001631)">
     <rect
-       style="fill:#ffffff;stroke:#ffffff;stroke-width:0.352777;-inkscape-stroke:none"
-       id="rect31"
-       width="554.67963"
-       height="318.75729"
-       x="-195.02913"
-       y="-17.825243" />
+       style="fill:#ffffff;stroke:#ffffff;stroke-width:0.529169;stroke-linecap:square;-inkscape-stroke:none"
+       id="rect8"
+       width="539.39203"
+       height="305.09943"
+       x="-185.56689"
+       y="-6.5094295" />
     <rect
        style="font-variation-settings:normal;opacity:1;vector-effect:none;fill:none;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.529167;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
        id="rect192"
@@ -143,126 +143,130 @@
        transform="translate(-51.09853,-582.49133)" />
     <text
        xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:pre;inline-size:208.224;opacity:1;vector-effect:none;fill:#000000;fill-opacity:1;stroke-width:0.189093;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:pre;inline-size:208.224;display:inline;opacity:1;vector-effect:none;fill:#000000;fill-opacity:1;stroke-width:0.189093;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
        x="-19.70577"
        y="30.747581"
        id="text15-8-9"><tspan
          x="-19.70577"
          y="30.747581"
-         id="tspan13"><tspan
+         id="tspan9"><tspan
            style="font-weight:bold;baseline-shift:baseline;vector-effect:none;stop-color:#000000;stop-opacity:1"
-           id="tspan1">Workflow class
+           id="tspan2">Workflow class
 </tspan></tspan><tspan
          x="-19.70577"
          y="36.039242"
-         id="tspan15"><tspan
+         id="tspan11"><tspan
            style="baseline-shift:baseline;vector-effect:none;stop-color:#000000;stop-opacity:1"
-           id="tspan14">
+           id="tspan10">
 </tspan></tspan><tspan
          x="-19.70577"
          y="41.330906"
-         id="tspan17"><tspan
+         id="tspan98"><tspan
            style="baseline-shift:baseline;vector-effect:none;stop-color:#000000;stop-opacity:1"
-           id="tspan16">Contains lists of all nodes, ports and connections.
+           id="tspan12">Contains lists of all nodes, ports and connections.
 </tspan></tspan><tspan
          x="-19.70577"
          y="46.62257"
-         id="tspan19"><tspan
+         id="tspan101"><tspan
            style="baseline-shift:baseline;vector-effect:none;stop-color:#000000;stop-opacity:1"
-           id="tspan18">
+           id="tspan100">
 </tspan></tspan><tspan
          x="-19.70577"
          y="51.914234"
-         id="tspan21"><tspan
+         id="tspan103"><tspan
            style="baseline-shift:baseline;vector-effect:none;stop-color:#000000;stop-opacity:1"
-           id="tspan20">Ports form part of node accepting inputs and delivering outputs. They act as a buffer interpreting </tspan></tspan><tspan
+           id="tspan102">Ports form part of node accepting inputs and delivering outputs. They act as a buffer interpreting </tspan></tspan><tspan
          x="-19.70577"
          y="57.205898"
-         id="tspan23"><tspan
+         id="tspan107"><tspan
            style="baseline-shift:baseline;vector-effect:none;stop-color:#000000;stop-opacity:1"
-           id="tspan22">ImageOperation outputs for other backend code.
+           id="tspan106">ImageOperation outputs for other backend code.
 </tspan></tspan><tspan
          x="-19.70577"
          y="62.497562"
-         id="tspan25"><tspan
+         id="tspan109"><tspan
            style="baseline-shift:baseline;vector-effect:none;stop-color:#000000;stop-opacity:1"
-           id="tspan24">
+           id="tspan108">
 </tspan></tspan><tspan
          x="-19.70577"
          y="67.789227"
-         id="tspan27"><tspan
+         id="tspan111"><tspan
            style="baseline-shift:baseline;vector-effect:none;stop-color:#000000;stop-opacity:1"
-           id="tspan26">Connections connect ports between nodes. They deal with data checking.
+           id="tspan110">Connections connect ports between nodes. They deal with data checking.
 </tspan></tspan><tspan
          x="-19.70577"
          y="73.080891"
-         id="tspan29"><tspan
+         id="tspan113"><tspan
            style="baseline-shift:baseline;vector-effect:none;stop-color:#000000;stop-opacity:1"
-           id="tspan28">
+           id="tspan112">
 </tspan></tspan><tspan
          x="-19.70577"
          y="78.372555"
-         id="tspan31"><tspan
+         id="tspan115"><tspan
            style="baseline-shift:baseline;white-space:normal;vector-effect:none;stop-color:#000000;stop-opacity:1"
-           id="tspan30">Functions to create nodes, ports and connections.</tspan></tspan></text>
-    <rect
-       style="font-variation-settings:normal;vector-effect:none;fill:none;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.529167;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000"
-       id="rect2-2"
-       width="109.88451"
-       height="68.522736"
-       x="-156.33383"
-       y="118.24862" />
-    <text
-       xml:space="preserve"
-       style="font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-color:#000000;text-anchor:start;white-space:pre;inline-size:107.612;display:inline;fill:#000000;stroke-width:0.189093;-inkscape-stroke:none;stop-color:#000000"
-       x="120.80676"
-       y="-269.33859"
-       id="text15-3"
-       transform="translate(-274.86813,395.67701)"><tspan
+           id="tspan114">Functions to create nodes, ports and connections.</tspan></tspan></text>
+    <g
+       id="g3"
+       transform="translate(-6.1709084,29.359224)">
+      <rect
+         style="font-variation-settings:normal;vector-effect:none;fill:none;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.529167;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000"
+         id="rect2-2"
+         width="109.88451"
+         height="68.522736"
+         x="-156.33383"
+         y="118.24862" />
+      <text
+         xml:space="preserve"
+         style="font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-color:#000000;text-anchor:start;white-space:pre;inline-size:107.612;display:inline;fill:#000000;stroke-width:0.189093;-inkscape-stroke:none;stop-color:#000000"
          x="120.80676"
          y="-269.33859"
-         id="tspan33"><tspan
-           style="font-weight:bold"
-           id="tspan32">ImageOperation class
+         id="text15-3"
+         transform="translate(-274.86813,395.67701)"><tspan
+           x="120.80676"
+           y="-269.33859"
+           id="tspan124"><tspan
+             style="font-weight:bold"
+             id="tspan123">ImageOperation class
 </tspan></tspan><tspan
-         x="120.80676"
-         y="-264.04695"
-         id="tspan34">
+           x="120.80676"
+           y="-264.04695"
+           id="tspan125">
 </tspan><tspan
-         x="120.80676"
-         y="-258.75529"
-         id="tspan35">Imports from all files in ImageOperation folder.
+           x="120.80676"
+           y="-258.75529"
+           id="tspan126">Imports from all files in ImageOperation folder.
 </tspan><tspan
-         x="120.80676"
-         y="-253.46363"
-         id="tspan36">
+           x="120.80676"
+           y="-253.46363"
+           id="tspan127">
 </tspan><tspan
-         x="120.80676"
-         y="-248.17198"
-         id="tspan37">Contains code, required inputs, delivered outputs, </tspan><tspan
-         x="120.80676"
-         y="-242.88032"
-         id="tspan38">parameters, documentation (including alerts to users in </tspan><tspan
-         x="120.80676"
-         y="-237.58866"
-         id="tspan39">UI), category(s) of operation.
+           x="120.80676"
+           y="-248.17198"
+           id="tspan128">Contains code, required inputs, delivered outputs, </tspan><tspan
+           x="120.80676"
+           y="-242.88032"
+           id="tspan129">parameters, documentation (including alerts to users in </tspan><tspan
+           x="120.80676"
+           y="-237.58866"
+           id="tspan130">UI), category(s) of operation.
 </tspan><tspan
-         x="120.80676"
-         y="-232.29701"
-         id="tspan40">
+           x="120.80676"
+           y="-232.29701"
+           id="tspan131">
 </tspan><tspan
-         x="120.80676"
-         y="-227.00535"
-         id="tspan41">For future proofing, also contains ImageOperation </tspan><tspan
-         x="120.80676"
-         y="-221.7137"
-         id="tspan42">version it was written under (if future changes in back </tspan><tspan
-         x="120.80676"
-         y="-216.42204"
-         id="tspan43">end code change how ImageOperations interact with </tspan><tspan
-         x="120.80676"
-         y="-211.13038"
-         id="tspan44">other code).</tspan></text>
+           x="120.80676"
+           y="-227.00535"
+           id="tspan132">For future proofing, also contains ImageOperation </tspan><tspan
+           x="120.80676"
+           y="-221.7137"
+           id="tspan133">version it was written under (if future changes in back </tspan><tspan
+           x="120.80676"
+           y="-216.42204"
+           id="tspan134">end code change how ImageOperations interact with </tspan><tspan
+           x="120.80676"
+           y="-211.13038"
+           id="tspan135">other code).</tspan></text>
+    </g>
     <text
        xml:space="preserve"
        style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:pre;vector-effect:none;fill:#000000;fill-opacity:1;stroke-width:0.189093;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000"
@@ -293,12 +297,42 @@
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:pre;vector-effect:none;fill:#000000;fill-opacity:1;stroke-width:0.189093;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
          x="-162.76312"
          y="107.80949"
-         id="tspan152">Code for importing ImageOperation classes</tspan></text>
+         id="tspan152">Code for importing ImageOperation classes.</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:pre;vector-effect:none;fill:#000000;fill-opacity:1;stroke-width:0.189093;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
+         x="-162.76312"
+         y="113.10116"
+         id="tspan3" /><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:pre;vector-effect:none;fill:#000000;fill-opacity:1;stroke-width:0.189093;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
+         x="-162.76312"
+         y="118.39282"
+         id="tspan4">Validates proper format.</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:pre;vector-effect:none;fill:#000000;fill-opacity:1;stroke-width:0.189093;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
+         x="-162.76312"
+         y="123.68448"
+         id="tspan5" /><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:pre;vector-effect:none;fill:#000000;fill-opacity:1;stroke-width:0.189093;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
+         x="-162.76312"
+         y="128.97614"
+         id="tspan6">Security checks for non-permitted module imports.</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:pre;vector-effect:none;fill:#000000;fill-opacity:1;stroke-width:0.189093;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
+         x="-162.76312"
+         y="134.26781"
+         id="tspan7" /><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:pre;vector-effect:none;fill:#000000;fill-opacity:1;stroke-width:0.189093;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
+         x="-162.76312"
+         y="139.55946"
+         id="tspan8">Tests against sample data</tspan></text>
     <rect
        style="font-variation-settings:normal;vector-effect:none;fill:none;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.529167;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000"
        id="rect136"
        width="129.75066"
-       height="117.51704"
+       height="142.15781"
        x="-168.10187"
        y="78.714684" />
     <rect
@@ -324,52 +358,52 @@
        transform="matrix(0.26458333,0,0,0.26458333,98.697795,504.87379)"><tspan
          x="-430.97623"
          y="-1566.3757"
-         id="tspan46"><tspan
+         id="tspan137"><tspan
            style="font-weight:bold"
-           id="tspan45">Node class
+           id="tspan136">Node class
 </tspan></tspan><tspan
          x="-430.97623"
          y="-1546.3758"
-         id="tspan47">
+         id="tspan138">
 </tspan><tspan
          x="-430.97623"
          y="-1526.3758"
-         id="tspan48">Defines ImageOperation to be run
+         id="tspan139">Defines ImageOperation to be run
 </tspan><tspan
          x="-430.97623"
          y="-1506.3758"
-         id="tspan49">
+         id="tspan140">
 </tspan><tspan
          x="-430.97623"
          y="-1486.3758"
-         id="tspan50">Has unique ID
+         id="tspan141">Has unique ID
 </tspan><tspan
          x="-430.97623"
          y="-1466.3758"
-         id="tspan51">
+         id="tspan142">
 </tspan><tspan
          x="-430.97623"
          y="-1446.3758"
-         id="tspan52">Has flags: IsReady, NeedsUpdate
+         id="tspan143">Has flags: IsReady, NeedsUpdate
 </tspan><tspan
          x="-430.97623"
          y="-1426.3758"
-         id="tspan53">
+         id="tspan144">
 </tspan><tspan
          x="-430.97623"
          y="-1406.3758"
-         id="tspan54">Contains input and output ports </tspan><tspan
+         id="tspan145">Contains input and output ports </tspan><tspan
          x="-430.97623"
          y="-1386.3758"
-         id="tspan55">defined by ImageOperation class
+         id="tspan146">defined by ImageOperation class
 </tspan><tspan
          x="-430.97623"
          y="-1366.3758"
-         id="tspan56">
+         id="tspan147">
 </tspan><tspan
          x="-430.97623"
          y="-1346.3758"
-         id="tspan57">Holds input and output image</tspan></text>
+         id="tspan148">Holds input and output image</tspan></text>
     <rect
        style="font-variation-settings:normal;vector-effect:none;fill:none;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.529167;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000"
        id="rect157-6"
@@ -386,60 +420,60 @@
        transform="matrix(0.26458333,0,0,0.26458333,188.36489,504.87379)"><tspan
          x="-430.97623"
          y="-1566.3757"
-         id="tspan59"><tspan
+         id="tspan150"><tspan
            style="font-weight:bold"
-           id="tspan58">Port class
+           id="tspan149">Port class
 </tspan></tspan><tspan
          x="-430.97623"
          y="-1546.3758"
-         id="tspan61"><tspan
+         id="tspan154"><tspan
            style="font-weight:bold"
-           id="tspan60">
+           id="tspan153">
 </tspan></tspan><tspan
          x="-430.97623"
          y="-1526.3758"
-         id="tspan62">Added to node class on creation
+         id="tspan155">Added to node class on creation
 </tspan><tspan
          x="-430.97623"
          y="-1506.3758"
-         id="tspan63">
+         id="tspan156">
 </tspan><tspan
          x="-430.97623"
          y="-1486.3758"
-         id="tspan64">Has PortID and NodeID
+         id="tspan157">Has PortID and NodeID
 </tspan><tspan
          x="-430.97623"
          y="-1466.3758"
-         id="tspan65">
+         id="tspan158">
 </tspan><tspan
          x="-430.97623"
          y="-1446.3758"
-         id="tspan66">Contains Metadata class defining data structure, </tspan><tspan
+         id="tspan159">Contains Metadata class defining data structure, </tspan><tspan
          x="-430.97623"
          y="-1426.3758"
-         id="tspan67">checks data structure against Metadata, caches data.
+         id="tspan160">checks data structure against Metadata, caches data.
 </tspan><tspan
          x="-430.97623"
          y="-1406.3758"
-         id="tspan68">
+         id="tspan161">
 </tspan><tspan
          x="-430.97623"
          y="-1386.3758"
-         id="tspan69">Is an InputPort or OutputPort:
+         id="tspan162">Is an InputPort or OutputPort:
 </tspan><tspan
          x="-430.97623"
          y="-1366.3758"
-         id="tspan70">     InputPorts are alllowed one connection to a previous </tspan><tspan
+         id="tspan163">     InputPorts are alllowed one connection to a previous </tspan><tspan
          x="-430.97623"
          y="-1346.3758"
-         id="tspan71">OutputPort
+         id="tspan164">OutputPort
 </tspan><tspan
          x="-430.97623"
          y="-1326.3758"
-         id="tspan72">     Outputs are allowed multiple connections to other </tspan><tspan
+         id="tspan165">     Outputs are allowed multiple connections to other </tspan><tspan
          x="-430.97623"
          y="-1306.3758"
-         id="tspan73">InputPorts</tspan></text>
+         id="tspan166">InputPorts</tspan></text>
     <rect
        style="font-variation-settings:normal;vector-effect:none;fill:none;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.529167;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000"
        id="rect157-6-8"
@@ -456,88 +490,88 @@
        transform="matrix(0.26458333,0,0,0.26458333,188.35868,589.92381)"><tspan
          x="-430.97623"
          y="-1566.3757"
-         id="tspan75"><tspan
+         id="tspan168"><tspan
            style="font-weight:bold"
-           id="tspan74">Connection class
+           id="tspan167">Connection class
 </tspan></tspan><tspan
          x="-430.97623"
          y="-1546.3758"
-         id="tspan77"><tspan
+         id="tspan172"><tspan
            style="font-weight:bold"
-           id="tspan76">
+           id="tspan171">
 </tspan></tspan><tspan
          x="-430.97623"
          y="-1526.3758"
-         id="tspan78">Created on connection between nodes by user
+         id="tspan173">Created on connection between nodes by user
 </tspan><tspan
          x="-430.97623"
          y="-1506.3758"
-         id="tspan79">
+         id="tspan174">
 </tspan><tspan
          x="-430.97623"
          y="-1486.3758"
-         id="tspan80">Has direction - defined input and output
+         id="tspan175">Has direction - defined input and output
 </tspan><tspan
          x="-430.97623"
          y="-1466.3758"
-         id="tspan81">
+         id="tspan176">
 </tspan><tspan
          x="-430.97623"
          y="-1446.3758"
-         id="tspan82">One connection carries one item from one output Port </tspan><tspan
+         id="tspan177">One connection carries one item from one output Port </tspan><tspan
          x="-430.97623"
          y="-1426.3758"
-         id="tspan83">to one input Port
+         id="tspan178">to one input Port
 </tspan><tspan
          x="-430.97623"
          y="-1406.3758"
-         id="tspan84">
+         id="tspan179">
 </tspan><tspan
          x="-430.97623"
          y="-1386.3758"
-         id="tspan85">Carries out type structure/constraint/type checking (see </tspan><tspan
+         id="tspan180">Carries out type structure/constraint/type checking (see </tspan><tspan
          x="-430.97623"
          y="-1366.3758"
-         id="tspan86">Workflow graph map)
+         id="tspan181">Workflow graph map)
 </tspan><tspan
          x="-430.97623"
          y="-1346.3758"
-         id="tspan87">
+         id="tspan182">
 </tspan><tspan
          x="-430.97623"
          y="-1326.3758"
-         id="tspan88">Where possible, carries out type conversions to allow </tspan><tspan
+         id="tspan183">Where possible, carries out type conversions to allow </tspan><tspan
          x="-430.97623"
          y="-1306.3758"
-         id="tspan89">data flow between ports
+         id="tspan184">data flow between ports
 </tspan><tspan
          x="-430.97623"
          y="-1286.3758"
-         id="tspan90">
+         id="tspan185">
 </tspan><tspan
          x="-430.97623"
          y="-1266.3758"
-         id="tspan91">Otherwise, tries to suggest ImageOperations that may </tspan><tspan
+         id="tspan186">Otherwise, tries to suggest ImageOperations that may </tspan><tspan
          x="-430.97623"
          y="-1246.3758"
-         id="tspan92">fix incompatible shape/type
+         id="tspan187">fix incompatible shape/type
 </tspan><tspan
          x="-430.97623"
          y="-1226.3758"
-         id="tspan93">
+         id="tspan188">
 </tspan><tspan
          x="-430.97623"
          y="-1206.3758"
-         id="tspan94">Otherwise, returns defined error type (layout error, </tspan><tspan
+         id="tspan189">Otherwise, returns defined error type (layout error, </tspan><tspan
          x="-430.97623"
          y="-1186.3758"
-         id="tspan95">shape error etc)
+         id="tspan190">shape error etc)
 </tspan><tspan
          x="-430.97623"
          y="-1166.3758"
-         id="tspan97"><tspan
+         id="tspan193"><tspan
            style="font-weight:bold"
-           id="tspan96">
+           id="tspan191">
 </tspan></tspan></text>
     <g
        id="g192"
@@ -599,35 +633,13 @@
        xml:space="preserve"
        style="font-size:8.46667px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;text-decoration:none;text-decoration-line:none;text-decoration-color:#000000;fill:#000000;stroke-width:0.189093;-inkscape-stroke:none;stop-color:#000000"
        x="-178.62518"
-       y="0.86428165"
+       y="4.9421597"
        id="text192"><tspan
          sodipodi:role="line"
          id="tspan192"
          style="font-size:8.46667px;stroke-width:0.189093"
          x="-178.62518"
-         y="0.86428165">Backend Folder</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-size:5.64444px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;text-decoration:none;text-decoration-line:none;text-decoration-color:#000000;fill:#000000;stroke-width:0.189093;-inkscape-stroke:none;stop-color:#000000"
-       x="-27.563192"
-       y="17.920219"
-       id="text192-6"><tspan
-         sodipodi:role="line"
-         id="tspan192-8"
-         style="font-size:5.64444px;stroke-width:0.189093"
-         x="-27.563192"
-         y="17.920219">WorkflowClasses.py</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-size:5.64444px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;text-decoration:none;text-decoration-line:none;text-decoration-color:#000000;fill:#000000;stroke-width:0.189093;-inkscape-stroke:none;stop-color:#000000"
-       x="-168.43536"
-       y="76.816826"
-       id="text192-6-9"><tspan
-         sodipodi:role="line"
-         id="tspan192-8-9"
-         style="font-size:5.64444px;stroke-width:0.189093"
-         x="-168.43536"
-         y="76.816826">ImageOperationClasses.py</tspan></text>
+         y="4.9421597">Backend</tspan></text>
     <g
        id="g238"
        transform="translate(175.62355,284.82889)">
@@ -635,7 +647,7 @@
          style="font-variation-settings:normal;vector-effect:none;fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.529168;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000"
          id="rect1-5-7-9-6-0-2"
          width="112.58501"
-         height="91.467598"
+         height="112.96274"
          x="41.094425"
          y="-257.7796" />
       <text
@@ -646,27 +658,27 @@
          id="text215-5"><tspan
            x="43.847683"
            y="-250.62613"
-           id="tspan99"><tspan
+           id="tspan195"><tspan
              style="font-weight:bold"
-             id="tspan98">Data type list class
+             id="tspan194">DataPolicy enum
 </tspan></tspan><tspan
            x="43.847683"
            y="-245.33447"
-           id="tspan101"><tspan
+           id="tspan197"><tspan
              style="font-weight:bold"
-             id="tspan100">
+             id="tspan196">
 </tspan></tspan><tspan
            x="43.847683"
            y="-240.04281"
-           id="tspan102">List of all allowed data types for inputs/outputs (includes </tspan><tspan
+           id="tspan198">Contains all policies defining how data is transferred </tspan><tspan
            x="43.847683"
            y="-234.75116"
-           id="tspan103">image and non-image data types.</tspan></text>
+           id="tspan199">through the graph.</tspan></text>
       <rect
          style="font-variation-settings:normal;vector-effect:none;fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.529168;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000"
          id="rect1-5-7-9-6-0-2-0"
-         width="73.145126"
-         height="60.062748"
+         width="95.950951"
+         height="78.818932"
          x="44.11224"
          y="-229.50581" />
       <text
@@ -678,47 +690,70 @@
          transform="translate(3.0178183,28.273783)"><tspan
            x="43.847683"
            y="-250.62613"
-           id="tspan105"><tspan
+           id="tspan201"><tspan
              style="font-weight:bold"
-             id="tspan104">Data type class
+             id="tspan200">BasePolicy class
 </tspan></tspan><tspan
            x="43.847683"
            y="-245.33447"
-           id="tspan107"><tspan
+           id="tspan203"><tspan
              style="font-weight:bold"
-             id="tspan106">
+             id="tspan202">
 </tspan></tspan><tspan
            x="43.847683"
            y="-240.04281"
-           id="tspan108">Applicable data types:     
+           id="tspan205"><tspan
+   style="font-weight:bold"
+   id="tspan204">Extended to define each policy </tspan>:     
 </tspan><tspan
            x="43.847683"
            y="-234.75116"
-           id="tspan109">
+           id="tspan206">
 </tspan><tspan
            x="43.847683"
            y="-229.4595"
-           id="tspan110">IntImage(0-255)
+           id="tspan207">ImageInt (numpy array of 0-255)
 </tspan><tspan
            x="43.847683"
            y="-224.16784"
-           id="tspan111">FloatImage (0-255) 
+           id="tspan208">ImageFloat (numpy array of 0-255) 
 </tspan><tspan
            x="43.847683"
            y="-218.87619"
-           id="tspan112">FloatImage (0-1)
+           id="tspan209">ImageBinary (numpy array of 0-1)
 </tspan><tspan
            x="43.847683"
            y="-213.58453"
-           id="tspan113">BinaryImage (0/1)
+           id="tspan210">ImageSegmented (numpy array of int in limits)
 </tspan><tspan
            x="43.847683"
            y="-208.29287"
-           id="tspan114">SegmentedImage (int in limts)
+           id="tspan211">ValueInt (int)
 </tspan><tspan
            x="43.847683"
            y="-203.00122"
-           id="tspan115">Int (just integer)</tspan></text>
+           id="tspan212">ValueFloat (float)
+</tspan><tspan
+           x="43.847683"
+           y="-197.70956"
+           id="tspan213">ValueString (string)
+</tspan><tspan
+           x="43.847683"
+           y="-192.4179"
+           id="tspan214">ArrayInt (numpy array of int)
+</tspan><tspan
+           x="43.847683"
+           y="-187.12625"
+           id="tspan217">ArrayFloat (numpy array of float)
+</tspan><tspan
+           x="43.847683"
+           y="-181.83459"
+           id="tspan218">Table (pandas DataFrame)
+</tspan><tspan
+           x="43.847683"
+           y="-176.54293"
+           id="tspan219">
+</tspan></text>
     </g>
     <rect
        style="font-variation-settings:normal;opacity:1;vector-effect:none;fill:none;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.529167;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
@@ -729,12 +764,12 @@
        y="20.345116" />
     <g
        id="g239"
-       transform="translate(175.62355,551.78648)">
+       transform="translate(175.62355,555.98139)">
       <rect
          style="font-variation-settings:normal;vector-effect:none;fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.529167;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000"
          id="rect1-5-7-9-6-0"
          width="112.58501"
-         height="55.878906"
+         height="44.344925"
          x="41.094425"
          y="-327.28958" />
       <text
@@ -760,37 +795,34 @@
            id="tspan223" /></text>
       <text
          xml:space="preserve"
-         style="font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;text-decoration:none;text-decoration-line:none;text-decoration-color:#000000;white-space:pre;inline-size:77.3119;display:inline;fill:#000000;stroke-width:0.189093;-inkscape-stroke:none;stop-color:#000000"
+         style="font-size:4.23333px;line-height:normal;font-family:Arial;-inkscape-font-specification:Arial;text-decoration:none;text-decoration-line:none;text-decoration-color:#000000;white-space:pre;inline-size:108.768;display:inline;fill:#000000;stroke-width:0.189093;-inkscape-stroke:none;stop-color:#000000"
          x="76.367531"
          y="-309.548"
          id="text224"
          transform="translate(-32.366542)"><tspan
            x="76.367531"
            y="-309.548"
-           id="tspan116">Class for holding data defining Shape </tspan><tspan
+           id="tspan220">Class for holding data defining Shape constraints and </tspan><tspan
            x="76.367531"
            y="-304.25636"
-           id="tspan117">constraints and mapping.
+           id="tspan221">mapping.
 </tspan><tspan
            x="76.367531"
            y="-298.9647"
-           id="tspan118">
+           id="tspan222">
 </tspan><tspan
            x="76.367531"
            y="-293.67305"
-           id="tspan119">Has attributes defined by Dimension </tspan><tspan
-           x="76.367531"
-           y="-288.38139"
-           id="tspan120">tuple (c, z, y, x).</tspan></text>
+           id="tspan224">Has attributes defined by Dimension attribute (C, Z, Y, X)</tspan></text>
     </g>
     <g
        id="g31"
-       transform="translate(-119.81398,98.723806)">
+       transform="translate(-119.81398,118.66045)">
       <rect
          style="font-variation-settings:normal;vector-effect:none;fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.529168;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000"
          id="rect1"
          width="112.58501"
-         height="91.467598"
+         height="78.885071"
          x="336.53195"
          y="27.049288" />
       <text
@@ -802,62 +834,62 @@
          transform="translate(295.43752,284.82889)"><tspan
            x="43.847683"
            y="-250.62613"
-           id="tspan122"><tspan
+           id="tspan226"><tspan
              style="font-weight:bold"
-             id="tspan121">Metadata class
+             id="tspan225">Metadata class
 </tspan></tspan><tspan
            x="43.847683"
            y="-245.33447"
-           id="tspan124"><tspan
+           id="tspan228"><tspan
              style="font-weight:bold"
-             id="tspan123">
+             id="tspan227">
 </tspan></tspan><tspan
            x="43.847683"
            y="-240.04281"
-           id="tspan125">Either ImageMetadata or ParameterMetadata.
+           id="tspan229">ImageMetadata or ParameterMetadata.
 </tspan><tspan
            x="43.847683"
            y="-234.75116"
-           id="tspan126">
+           id="tspan230">
 </tspan><tspan
            x="43.847683"
            y="-229.4595"
-           id="tspan127">Defines characteristics of data.
+           id="tspan231">Defines characteristics of data.
 </tspan><tspan
            x="43.847683"
            y="-224.16784"
-           id="tspan128">
+           id="tspan232">
 </tspan><tspan
            x="43.847683"
            y="-218.87619"
-           id="tspan129">Based on ImageOperation - this will describe the </tspan><tspan
+           id="tspan233">Based on ImageOperation - this will describe the </tspan><tspan
            x="43.847683"
            y="-213.58453"
-           id="tspan130">expectation for inputted data and format of outputted data.
+           id="tspan234">expectation for inputted data and format of outputted data.
 </tspan><tspan
            x="43.847683"
            y="-208.29287"
-           id="tspan131">
+           id="tspan235">
 </tspan><tspan
            x="43.847683"
            y="-203.00122"
-           id="tspan132">Contains:
+           id="tspan236">Contains:
 </tspan><tspan
            x="43.847683"
            y="-197.70956"
-           id="tspan133">- dtype (of DataType class)
+           id="tspan237">- dtype (of DataPolicy class)
 </tspan><tspan
            x="43.847683"
            y="-192.4179"
-           id="tspan134">- shape (for array parameter)
+           id="tspan238">- image_shape_constraints (for image)
 </tspan><tspan
            x="43.847683"
            y="-187.12625"
-           id="tspan135">- image_shape_constraints (for image)
+           id="tspan239">- image_mapping (for image)
 </tspan><tspan
            x="43.847683"
            y="-181.83459"
-           id="tspan136">- image_mapping (for image)</tspan></text>
+           id="tspan240">- ui options</tspan></text>
     </g>
   </g>
 </svg>
