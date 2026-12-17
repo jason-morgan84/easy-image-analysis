@@ -148,7 +148,7 @@ class ImageBinary(BasePolicy):
     permitted_conversions = [DataPolicy.ImageSegmented]
     colour = "#6f8a91"
     id = "binary image"
-    default_lut_id = "binary"
+    default_lut_id = "Binary"
 
     @classmethod
     def _convert(cls, value, dtype):
@@ -171,7 +171,7 @@ class ImageSegmented(BasePolicy):
     warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat]
     colour = "#6f8a91"
     id = "segmented image image"
-    default_lut_id = "segmented"
+    default_lut_id = "Segmented"
 
     @classmethod
     def _convert(cls, value, dtype):

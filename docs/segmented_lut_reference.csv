@@ -1,0 +1,257 @@
+index,cycle,color_name,r,g,b,hex
+0,0,black,0,0,0,#000000
+1,0,xkcd:pale blue,208,254,254,#d0fefe
+2,0,xkcd:orange,249,115,6,#f97306
+3,0,xkcd:blue violet,93,6,233,#5d06e9
+4,0,xkcd:bright sky blue,2,204,254,#02ccfe
+5,0,xkcd:greeny grey,126,160,122,#7ea07a
+6,0,xkcd:barbie pink,254,70,165,#fe46a5
+7,0,xkcd:wine red,123,3,35,#7b0323
+8,0,xkcd:sunny yellow,255,249,23,#fff917
+9,0,xkcd:royal,12,23,147,#0c1793
+10,0,xkcd:fire engine red,254,0,2,#fe0002
+11,0,xkcd:foam green,144,253,169,#90fda9
+12,0,xkcd:bright lavender,199,96,255,#c760ff
+13,0,xkcd:shit,127,95,0,#7f5f00
+14,0,xkcd:teal blue,1,136,159,#01889f
+15,0,xkcd:butterscotch,253,177,71,#fdb147
+16,0,xkcd:magenta,194,0,120,#c20078
+17,0,xkcd:light beige,255,254,182,#fffeb6
+18,0,xkcd:faded pink,222,157,172,#de9dac
+19,0,xkcd:grass,92,172,45,#5cac2d
+20,0,xkcd:cyan,0,255,255,#00ffff
+21,0,xkcd:cool blue,73,132,184,#4984b8
+22,0,xkcd:rose red,190,1,60,#be013c
+23,0,xkcd:bile,181,195,6,#b5c306
+24,0,xkcd:light lavendar,239,192,254,#efc0fe
+25,0,xkcd:dark forest green,0,45,4,#002d04
+26,0,xkcd:aqua marine,46,232,187,#2ee8bb
+27,0,xkcd:purpleish,152,86,141,#98568d
+28,0,xkcd:brick orange,193,74,9,#c14a09
+29,0,xkcd:light lime,174,253,108,#aefd6c
+30,0,xkcd:cloudy blue,172,194,217,#acc2d9
+31,0,xkcd:jade green,43,175,106,#2baf6a
+32,0,xkcd:light brown,173,129,80,#ad8150
+33,0,xkcd:purple/blue,93,33,208,#5d21d0
+34,0,xkcd:pinkish purple,214,72,215,#d648d7
+35,0,xkcd:yellowish tan,252,252,129,#fcfc81
+36,0,xkcd:reddish brown,127,43,10,#7f2b0a
+37,0,xkcd:sickly yellow,208,228,41,#d0e429
+38,0,xkcd:toupe,199,172,125,#c7ac7d
+39,0,xkcd:steel blue,90,125,154,#5a7d9a
+40,0,xkcd:lavender,199,159,239,#c79fef
+41,0,xkcd:celadon,190,253,183,#befdb7
+42,0,xkcd:claret,104,0,24,#680018
+43,0,xkcd:caramel,175,111,9,#af6f09
+44,0,xkcd:khaki,170,166,98,#aaa662
+45,0,xkcd:rosa,254,134,164,#fe86a4
+46,0,xkcd:gold,219,180,12,#dbb40c
+47,0,xkcd:pale cyan,183,255,250,#b7fffa
+48,0,xkcd:beige,230,218,166,#e6daa6
+49,0,xkcd:rust,168,60,9,#a83c09
+50,0,xkcd:off blue,86,132,174,#5684ae
+51,0,xkcd:pinkish brown,177,114,97,#b17261
+52,0,xkcd:puke,165,165,2,#a5a502
+53,0,xkcd:pastel orange,255,150,79,#ff964f
+54,0,xkcd:eggshell blue,196,255,247,#c4fff7
+55,0,xkcd:sand,226,202,118,#e2ca76
+56,0,xkcd:dark lavender,133,103,152,#856798
+57,0,xkcd:sage green,136,179,120,#88b378
+58,0,xkcd:orangey brown,177,96,2,#b16002
+59,0,xkcd:mustard yellow,210,189,10,#d2bd0a
+60,0,xkcd:mint,159,254,176,#9ffeb0
+61,0,xkcd:pinkish grey,200,172,169,#c8aca9
+62,0,xkcd:faded orange,240,148,77,#f0944d
+63,0,xkcd:dark orange,198,81,2,#c65102
+64,1,xkcd:turquoise,6,194,172,#06c2ac
+65,1,xkcd:pale blue,208,254,254,#d0fefe
+66,1,xkcd:orange,249,115,6,#f97306
+67,1,xkcd:blue violet,93,6,233,#5d06e9
+68,1,xkcd:bright sky blue,2,204,254,#02ccfe
+69,1,xkcd:greeny grey,126,160,122,#7ea07a
+70,1,xkcd:barbie pink,254,70,165,#fe46a5
+71,1,xkcd:wine red,123,3,35,#7b0323
+72,1,xkcd:sunny yellow,255,249,23,#fff917
+73,1,xkcd:royal,12,23,147,#0c1793
+74,1,xkcd:fire engine red,254,0,2,#fe0002
+75,1,xkcd:foam green,144,253,169,#90fda9
+76,1,xkcd:bright lavender,199,96,255,#c760ff
+77,1,xkcd:shit,127,95,0,#7f5f00
+78,1,xkcd:teal blue,1,136,159,#01889f
+79,1,xkcd:butterscotch,253,177,71,#fdb147
+80,1,xkcd:magenta,194,0,120,#c20078
+81,1,xkcd:light beige,255,254,182,#fffeb6
+82,1,xkcd:faded pink,222,157,172,#de9dac
+83,1,xkcd:grass,92,172,45,#5cac2d
+84,1,xkcd:cyan,0,255,255,#00ffff
+85,1,xkcd:cool blue,73,132,184,#4984b8
+86,1,xkcd:rose red,190,1,60,#be013c
+87,1,xkcd:bile,181,195,6,#b5c306
+88,1,xkcd:light lavendar,239,192,254,#efc0fe
+89,1,xkcd:dark forest green,0,45,4,#002d04
+90,1,xkcd:aqua marine,46,232,187,#2ee8bb
+91,1,xkcd:purpleish,152,86,141,#98568d
+92,1,xkcd:brick orange,193,74,9,#c14a09
+93,1,xkcd:light lime,174,253,108,#aefd6c
+94,1,xkcd:cloudy blue,172,194,217,#acc2d9
+95,1,xkcd:jade green,43,175,106,#2baf6a
+96,1,xkcd:light brown,173,129,80,#ad8150
+97,1,xkcd:purple/blue,93,33,208,#5d21d0
+98,1,xkcd:pinkish purple,214,72,215,#d648d7
+99,1,xkcd:yellowish tan,252,252,129,#fcfc81
+100,1,xkcd:reddish brown,127,43,10,#7f2b0a
+101,1,xkcd:sickly yellow,208,228,41,#d0e429
+102,1,xkcd:toupe,199,172,125,#c7ac7d
+103,1,xkcd:steel blue,90,125,154,#5a7d9a
+104,1,xkcd:lavender,199,159,239,#c79fef
+105,1,xkcd:celadon,190,253,183,#befdb7
+106,1,xkcd:claret,104,0,24,#680018
+107,1,xkcd:caramel,175,111,9,#af6f09
+108,1,xkcd:khaki,170,166,98,#aaa662
+109,1,xkcd:rosa,254,134,164,#fe86a4
+110,1,xkcd:gold,219,180,12,#dbb40c
+111,1,xkcd:pale cyan,183,255,250,#b7fffa
+112,1,xkcd:beige,230,218,166,#e6daa6
+113,1,xkcd:rust,168,60,9,#a83c09
+114,1,xkcd:off blue,86,132,174,#5684ae
+115,1,xkcd:pinkish brown,177,114,97,#b17261
+116,1,xkcd:puke,165,165,2,#a5a502
+117,1,xkcd:pastel orange,255,150,79,#ff964f
+118,1,xkcd:eggshell blue,196,255,247,#c4fff7
+119,1,xkcd:sand,226,202,118,#e2ca76
+120,1,xkcd:dark lavender,133,103,152,#856798
+121,1,xkcd:sage green,136,179,120,#88b378
+122,1,xkcd:orangey brown,177,96,2,#b16002
+123,1,xkcd:mustard yellow,210,189,10,#d2bd0a
+124,1,xkcd:mint,159,254,176,#9ffeb0
+125,1,xkcd:pinkish grey,200,172,169,#c8aca9
+126,1,xkcd:faded orange,240,148,77,#f0944d
+127,1,xkcd:dark orange,198,81,2,#c65102
+128,2,xkcd:crimson,140,0,15,#8c000f
+129,2,xkcd:pale blue,208,254,254,#d0fefe
+130,2,xkcd:orange,249,115,6,#f97306
+131,2,xkcd:blue violet,93,6,233,#5d06e9
+132,2,xkcd:bright sky blue,2,204,254,#02ccfe
+133,2,xkcd:greeny grey,126,160,122,#7ea07a
+134,2,xkcd:barbie pink,254,70,165,#fe46a5
+135,2,xkcd:wine red,123,3,35,#7b0323
+136,2,xkcd:sunny yellow,255,249,23,#fff917
+137,2,xkcd:royal,12,23,147,#0c1793
+138,2,xkcd:fire engine red,254,0,2,#fe0002
+139,2,xkcd:foam green,144,253,169,#90fda9
+140,2,xkcd:bright lavender,199,96,255,#c760ff
+141,2,xkcd:shit,127,95,0,#7f5f00
+142,2,xkcd:teal blue,1,136,159,#01889f
+143,2,xkcd:butterscotch,253,177,71,#fdb147
+144,2,xkcd:magenta,194,0,120,#c20078
+145,2,xkcd:light beige,255,254,182,#fffeb6
+146,2,xkcd:faded pink,222,157,172,#de9dac
+147,2,xkcd:grass,92,172,45,#5cac2d
+148,2,xkcd:cyan,0,255,255,#00ffff
+149,2,xkcd:cool blue,73,132,184,#4984b8
+150,2,xkcd:rose red,190,1,60,#be013c
+151,2,xkcd:bile,181,195,6,#b5c306
+152,2,xkcd:light lavendar,239,192,254,#efc0fe
+153,2,xkcd:dark forest green,0,45,4,#002d04
+154,2,xkcd:aqua marine,46,232,187,#2ee8bb
+155,2,xkcd:purpleish,152,86,141,#98568d
+156,2,xkcd:brick orange,193,74,9,#c14a09
+157,2,xkcd:light lime,174,253,108,#aefd6c
+158,2,xkcd:cloudy blue,172,194,217,#acc2d9
+159,2,xkcd:jade green,43,175,106,#2baf6a
+160,2,xkcd:light brown,173,129,80,#ad8150
+161,2,xkcd:purple/blue,93,33,208,#5d21d0
+162,2,xkcd:pinkish purple,214,72,215,#d648d7
+163,2,xkcd:yellowish tan,252,252,129,#fcfc81
+164,2,xkcd:reddish brown,127,43,10,#7f2b0a
+165,2,xkcd:sickly yellow,208,228,41,#d0e429
+166,2,xkcd:toupe,199,172,125,#c7ac7d
+167,2,xkcd:steel blue,90,125,154,#5a7d9a
+168,2,xkcd:lavender,199,159,239,#c79fef
+169,2,xkcd:celadon,190,253,183,#befdb7
+170,2,xkcd:claret,104,0,24,#680018
+171,2,xkcd:caramel,175,111,9,#af6f09
+172,2,xkcd:khaki,170,166,98,#aaa662
+173,2,xkcd:rosa,254,134,164,#fe86a4
+174,2,xkcd:gold,219,180,12,#dbb40c
+175,2,xkcd:pale cyan,183,255,250,#b7fffa
+176,2,xkcd:beige,230,218,166,#e6daa6
+177,2,xkcd:rust,168,60,9,#a83c09
+178,2,xkcd:off blue,86,132,174,#5684ae
+179,2,xkcd:pinkish brown,177,114,97,#b17261
+180,2,xkcd:puke,165,165,2,#a5a502
+181,2,xkcd:pastel orange,255,150,79,#ff964f
+182,2,xkcd:eggshell blue,196,255,247,#c4fff7
+183,2,xkcd:sand,226,202,118,#e2ca76
+184,2,xkcd:dark lavender,133,103,152,#856798
+185,2,xkcd:sage green,136,179,120,#88b378
+186,2,xkcd:orangey brown,177,96,2,#b16002
+187,2,xkcd:mustard yellow,210,189,10,#d2bd0a
+188,2,xkcd:mint,159,254,176,#9ffeb0
+189,2,xkcd:pinkish grey,200,172,169,#c8aca9
+190,2,xkcd:faded orange,240,148,77,#f0944d
+191,2,xkcd:dark orange,198,81,2,#c65102
+192,3,xkcd:chartreuse,193,248,10,#c1f80a
+193,3,xkcd:pale blue,208,254,254,#d0fefe
+194,3,xkcd:orange,249,115,6,#f97306
+195,3,xkcd:blue violet,93,6,233,#5d06e9
+196,3,xkcd:bright sky blue,2,204,254,#02ccfe
+197,3,xkcd:greeny grey,126,160,122,#7ea07a
+198,3,xkcd:barbie pink,254,70,165,#fe46a5
+199,3,xkcd:wine red,123,3,35,#7b0323
+200,3,xkcd:sunny yellow,255,249,23,#fff917
+201,3,xkcd:royal,12,23,147,#0c1793
+202,3,xkcd:fire engine red,254,0,2,#fe0002
+203,3,xkcd:foam green,144,253,169,#90fda9
+204,3,xkcd:bright lavender,199,96,255,#c760ff
+205,3,xkcd:shit,127,95,0,#7f5f00
+206,3,xkcd:teal blue,1,136,159,#01889f
+207,3,xkcd:butterscotch,253,177,71,#fdb147
+208,3,xkcd:magenta,194,0,120,#c20078
+209,3,xkcd:light beige,255,254,182,#fffeb6
+210,3,xkcd:faded pink,222,157,172,#de9dac
+211,3,xkcd:grass,92,172,45,#5cac2d
+212,3,xkcd:cyan,0,255,255,#00ffff
+213,3,xkcd:cool blue,73,132,184,#4984b8
+214,3,xkcd:rose red,190,1,60,#be013c
+215,3,xkcd:bile,181,195,6,#b5c306
+216,3,xkcd:light lavendar,239,192,254,#efc0fe
+217,3,xkcd:dark forest green,0,45,4,#002d04
+218,3,xkcd:aqua marine,46,232,187,#2ee8bb
+219,3,xkcd:purpleish,152,86,141,#98568d
+220,3,xkcd:brick orange,193,74,9,#c14a09
+221,3,xkcd:light lime,174,253,108,#aefd6c
+222,3,xkcd:cloudy blue,172,194,217,#acc2d9
+223,3,xkcd:jade green,43,175,106,#2baf6a
+224,3,xkcd:light brown,173,129,80,#ad8150
+225,3,xkcd:purple/blue,93,33,208,#5d21d0
+226,3,xkcd:pinkish purple,214,72,215,#d648d7
+227,3,xkcd:yellowish tan,252,252,129,#fcfc81
+228,3,xkcd:reddish brown,127,43,10,#7f2b0a
+229,3,xkcd:sickly yellow,208,228,41,#d0e429
+230,3,xkcd:toupe,199,172,125,#c7ac7d
+231,3,xkcd:steel blue,90,125,154,#5a7d9a
+232,3,xkcd:lavender,199,159,239,#c79fef
+233,3,xkcd:celadon,190,253,183,#befdb7
+234,3,xkcd:claret,104,0,24,#680018
+235,3,xkcd:caramel,175,111,9,#af6f09
+236,3,xkcd:khaki,170,166,98,#aaa662
+237,3,xkcd:rosa,254,134,164,#fe86a4
+238,3,xkcd:gold,219,180,12,#dbb40c
+239,3,xkcd:pale cyan,183,255,250,#b7fffa
+240,3,xkcd:beige,230,218,166,#e6daa6
+241,3,xkcd:rust,168,60,9,#a83c09
+242,3,xkcd:off blue,86,132,174,#5684ae
+243,3,xkcd:pinkish brown,177,114,97,#b17261
+244,3,xkcd:puke,165,165,2,#a5a502
+245,3,xkcd:pastel orange,255,150,79,#ff964f
+246,3,xkcd:eggshell blue,196,255,247,#c4fff7
+247,3,xkcd:sand,226,202,118,#e2ca76
+248,3,xkcd:dark lavender,133,103,152,#856798
+249,3,xkcd:sage green,136,179,120,#88b378
+250,3,xkcd:orangey brown,177,96,2,#b16002
+251,3,xkcd:mustard yellow,210,189,10,#d2bd0a
+252,3,xkcd:mint,159,254,176,#9ffeb0
+253,3,xkcd:pinkish grey,200,172,169,#c8aca9
+254,3,xkcd:faded orange,240,148,77,#f0944d
+255,3,xkcd:dark orange,198,81,2,#c65102
