@@ -266,10 +266,10 @@ async def get_image(request: Request,
 
     # check if the canvas with canvas_id is currently locked, if so, used saved data
     if canvas_id in map.keys():
-        locked_metadata = map[canvas_id]["metadata"]
-        locked_data = map[canvas_id]["data"]
+        image_metadata = map[canvas_id]["metadata"]
+        image_data = map[canvas_id]["data"]
         try:
-            image = locked_metadata.dtype.to(value=locked_data, dtype=DataPolicy.ImageInt)
+            image = image_metadata.dtype.to(value=image_data, dtype=DataPolicy.ImageInt)
         except Exception as e:
             log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
 
@@ -277,10 +277,12 @@ async def get_image(request: Request,
     elif node_id in wf.nodes.keys() and port_id in wf.nodes[node_id].output_ports.keys():
         # get port of interest for image
         image_port = wf.nodes[node_id].output_ports[port_id]
+        image_metadata = image_port.metadata
+        image_data = image_port.data
 
         # convert whatever data type data is held in to ImageInt for create_image
         try:
-            image = image_port.metadata.dtype.to(value=image_port.data, dtype=DataPolicy.ImageInt)
+            image = image_metadata.dtype.to(value=image_data, dtype=DataPolicy.ImageInt)
         except Exception as e:
             log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
     
@@ -288,6 +290,7 @@ async def get_image(request: Request,
         return_image, image_size = create_image(input_image=image,
                                                 z = z,
                                                 #c = c,
+                                                luts_input=image_metadata.dtype.default_lut_id,
                                                 centre_x=centre_x,
                                                 centre_y=centre_y,
                                                 zoom=zoom,
