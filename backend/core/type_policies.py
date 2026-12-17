@@ -25,6 +25,7 @@ class BasePolicy:
     #is_array = False                # does this represent a multi-dimensional value?
     permitted_conversions = []      # list of other DataType classes this can be converted to automatically
     warned_conversions = []         # list of other DataType classes this can be converted to, with a prompt to user
+    default_lut_id = None           # the name of a default LUT for displaying this policy
     id = ""                         # id for UI
 
 
@@ -147,6 +148,7 @@ class ImageBinary(BasePolicy):
     permitted_conversions = [DataPolicy.ImageSegmented]
     colour = "#6f8a91"
     id = "binary image"
+    default_lut_id = "binary"
 
     @classmethod
     def _convert(cls, value, dtype):
@@ -169,6 +171,7 @@ class ImageSegmented(BasePolicy):
     warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat]
     colour = "#6f8a91"
     id = "segmented image image"
+    default_lut_id = "segmented"
 
     @classmethod
     def _convert(cls, value, dtype):
