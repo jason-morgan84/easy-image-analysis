@@ -4,6 +4,7 @@ from core.shape import Shape
 
 
 class ImageMetadata:
+    allowed_formats = ["image"]
     def __init__(self, dtype, image_shape_constraints, image_map):
         self.dtype = dtype
         self.image_shape_constraints = image_shape_constraints
@@ -18,8 +19,8 @@ class ImageMetadata:
         # check that dtype is a member of DataType.types and that dtype of "image" format
         if typ not in DataPolicy.policies():
             raise TypeError(f"expected ImageMetadata dtype from DataType.types: {typ} ")
-        if typ.format != "image":
-            raise TypeError(f"expected ImageMetadata dtype to have format as 'image' not '{typ.format}'")
+        if typ.format not in self.allowed_formats:
+            raise TypeError(f"expected ImageMetadata dtype to have format as '{self.allowed_formats}' not '{typ.format}'")
         self._dtype = typ
 
     # check that image_shape_constraints is of type Shape
@@ -45,6 +46,7 @@ class ImageMetadata:
 
 # simple class to hold parameter inputs and outputs
 class ParameterMetadata:
+    allowed_formats = ["value", "array", "table"]
     def __init__(self, dtype, user_input = False, ui_element = None, ui_element_options = None):
         self.dtype = dtype
         self.user_input = user_input                    # flag for user input - if True, expect parameter via UI not through graph input
@@ -59,8 +61,8 @@ class ParameterMetadata:
         # check that dtype is a member of DataType.types and dtype format is a table, value or array
         if typ not in DataPolicy.policies():
             raise TypeError(f"expected ParameterMetadata dtype from DataType.types, got: {typ} ")
-        if typ.format not in ["array", "value", "table"]:
-            raise TypeError(f"expected ParameterMetadata dtype to have format of 'table', 'value' or 'array', not {typ.format}")
+        if typ.format not in self.allowed_formats:
+            raise TypeError(f"expected ParameterMetadata dtype to have format of '{self.allowed_formats}', not {typ.format}")
         self._dtype = typ
 
     @property
