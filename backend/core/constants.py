@@ -79,5 +79,5 @@ class DataPolicy(Enum):
             return getattr(target, name)
 
         # otherwise, returns error
-        raise AttributeError(f"target class {target.__name__} has no attribute {name}")
+        raise AttributeError(f"target class {target.__name__} has no attribute '{name}'")
 

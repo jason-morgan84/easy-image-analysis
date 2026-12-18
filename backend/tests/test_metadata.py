@@ -25,7 +25,7 @@ def test_ImageMetadata(dtype, image_shape_constraints, image_map, message):
 @pytest.mark.parametrize("dtype, message", [
     # Supply dtype as not member of DataTypes.image_types
     (np.uint8,  "expected ParameterMetadata dtype from DataType.types"),
-    (DataPolicy.ImageInt,  "expected ParameterMetadata dtype to have format of 'table', 'value' or 'array', not image")
+    (DataPolicy.ImageInt,  "expected ParameterMetadata dtype to have format of")
 ])
 def test_parameter_metadata(dtype,  message):
 

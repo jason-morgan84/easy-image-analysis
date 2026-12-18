@@ -103,7 +103,7 @@ def sample_data(dtype, shape = None, zero = False):
         if not isinstance(shape[0],(int,np.integer)):
             raise TypeError (f"Shape should be array of integers, not {type(shape[0])}")
         if zero:
-            output = dtype.type(np.zeros(shape))
+            output = dtype.dtype(np.zeros(shape))
             return output
         else:
             max = 255 if dtype.max_value == None else dtype.max_value
@@ -111,14 +111,14 @@ def sample_data(dtype, shape = None, zero = False):
             range = max - min
             random_array = np.random.random(size = shape) # gives random array between 0 and 1 of desired shape
             random_array = (random_array * range) + min # gets array between min and max values
-            output = dtype.type(random_array)
+            output = dtype.dtype(random_array)
             return output
     else:
         if zero:
-            return dtype.type(0)
+            return dtype.dtype(0)
         else:
             max = 255 if dtype.max_value == None else dtype.max_value
             min = 0 if dtype.min_value == None else dtype.min_value
             range = max - min
-            output = dtype.type(np.random.random() * range + min)
+            output = dtype.dtype(np.random.random() * range + min)
             return output

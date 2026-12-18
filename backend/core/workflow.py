@@ -95,7 +95,7 @@ class WorkFlow:
                     log(self.workflow_logger,TypeError,f"{self.nodes[node_id].input_ports.keys()}for edit_node, values key not valid port_id: '{key}'","WorkFlow","edit_node",f"{node_id}.{key}")
                 else:
                     try:
-                        self.nodes[node_id].input_ports[key].metadata.dtype.type(value)
+                        self.nodes[node_id].input_ports[key].metadata.dtype.dtype(value)
                     except Exception as E:
                         update = False
                         log(self.workflow_logger,TypeError,f"for edit_node, value not of compatible type: '{key}: {value}'","WorkFlow","edit_node",f"{node_id}.{key}")
@@ -105,7 +105,7 @@ class WorkFlow:
             # update node values based on values
             for key, value in values.items():
                 try:
-                    self.nodes[node_id].input_ports[key].data = self.nodes[node_id].input_ports[key].metadata.dtype.type(value)
+                    self.nodes[node_id].input_ports[key].data = self.nodes[node_id].input_ports[key].metadata.dtype.dtype(value)
                 except Exception as e:
                     log(self.workflow_logger,TypeError,f"edited node parameter failed validation: '{e}'","WorkFlow","edit_node",node_id)
 

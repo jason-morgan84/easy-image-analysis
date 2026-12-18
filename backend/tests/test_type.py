@@ -7,10 +7,10 @@ from core.data_checks import sample_data
 """test validate class"""
 # test image or array formatted class without np.array
 @pytest.mark.parametrize("dtype, invalid_input, message", [
-    (ImageInt, 2, "expected np.array for DataPolicy.ImageInt"), # not an array
-    (ArrayFloat, "1", "expected np.array for DataPolicy.ArrayFloat"), # not an array
-    (ImageFloat, [1,2],"expected np.array for DataPolicy.ImageFloat, got <class 'list'>"), # unexpected list
-    (ArrayFloat, {"test": np.array([1,2,3])},"expected np.array for DataPolicy.ArrayFloat, got <class 'dict'>"), #unexpected dict
+    (ImageInt, 2, "expected <class 'numpy.ndarray'> for DataPolicy.ImageInt"), # not an array
+    (ArrayFloat, "1", "expected <class 'numpy.ndarray'> for DataPolicy.ArrayFloat"), # not an array
+    (ImageFloat, [1,2],"expected <class 'numpy.ndarray'> for DataPolicy.ImageFloat, got <class 'list'>"), # unexpected list
+    (ArrayFloat, {"test": np.array([1,2,3])},"expected <class 'numpy.ndarray'> for DataPolicy.ArrayFloat, got <class 'dict'>"), #unexpected dict
 ])
 def test_array_validation(dtype, invalid_input, message):
     with pytest.raises(TypeError, match = message):
@@ -29,9 +29,9 @@ def test_scalar_validation(dtype, invalid_input, message):
 # test class with incorrect data type
 @pytest.mark.parametrize("dtype, invalid_input, message", [
     (ValueInt, "2.0", "expected data type of <class 'numpy.int64'> for DataPolicy.ValueInt, got <class 'str'>"), # not an array
-    (ImageBinary, np.array([1,2,3],np.float64), "expected np.array of <class 'numpy.uint8'> for DataPolicy.ImageBinary, got float64"), # not an array
-    (ArrayInt, np.array([1.0,1.1,1.2],np.float64),"expected np.array of <class 'numpy.int64'> for DataPolicy.ArrayInt, got float64"), # unexpected list
-    (ArrayFloat, np.array([1,2,3], np.uint8),"expected np.array of <class 'numpy.float64'> for DataPolicy.ArrayFloat, got uint8"), #unexpected dict
+    (ImageBinary, np.array([1,2,3],np.float64), "expected <class 'numpy.ndarray'> of <class 'numpy.uint8'> for DataPolicy.ImageBinary, got float64"), # not an array
+    (ArrayInt, np.array([1.0,1.1,1.2],np.float64),"expected <class 'numpy.ndarray'> of <class 'numpy.int64'> for DataPolicy.ArrayInt, got float64"), # unexpected list
+    (ArrayFloat, np.array([1,2,3], np.uint8),"expected <class 'numpy.ndarray'> of <class 'numpy.float64'> for DataPolicy.ArrayFloat, got uint8"), #unexpected dict
 ])
 def test_incorrect_data_type(dtype, invalid_input, message):
     with pytest.raises(TypeError, match = message):
@@ -218,12 +218,12 @@ def test_for_value_drift_image_types(DataType, Input, OutputType):
     (DataPolicy.ValueFloat, 5.6, DataPolicy.ValueInt),        
 ])
 def test_for_value_drift_value_types(DataType, Input, OutputType):
-    a = DataType.type(Input)
+    a = DataType.dtype(Input)
     for i in range (5):
         b = DataType.to(value=a, dtype=OutputType)
         a = OutputType.to(value=b, dtype=DataType)
 
-    c = DataType.type(Input)
+    c = DataType.dtype(Input)
     for i in range (15):
         d = DataType.to(value=c, dtype=OutputType)
         c = OutputType.to(value=d, dtype=DataType)
@@ -237,12 +237,12 @@ def test_for_value_drift_value_types(DataType, Input, OutputType):
     (DataPolicy.ArrayFloat, [5.6, 8.1], DataPolicy.ArrayInt),        
 ])
 def test_for_value_drift_array_types(DataType, Input, OutputType):
-    a = DataType.type(Input)
+    a = DataType.dtype(Input)
     for i in range (5):
         b = DataType.to(value=a, dtype=OutputType)
         a = OutputType.to(value=b, dtype=DataType)
 
-    c = DataType.type(Input)
+    c = DataType.dtype(Input)
     for i in range (15):
         d = DataType.to(value=c, dtype=OutputType)
         c = OutputType.to(value=d, dtype=DataType)
@@ -259,7 +259,7 @@ def test_all_datatype_classes_have_required_attributes(enum_member):
     
     assert enum_member.policy_reference is not None, f"'{enum_member.__name__}.policy_reference' is not defined"
     assert enum_member.policy_reference == enum_member, f"'{enum_member.__name__}.policy_reference' ({enum_member.policy_reference}) does not match Enum member {enum_member}"
-    assert enum_member.type is not None, f"'{enum_member.__name__}.type' is not defined"
+    assert enum_member.dtype is not None, f"'{enum_member.__name__}.dtype' is not defined"
 
 
 

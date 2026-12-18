@@ -97,7 +97,7 @@ class ParameterMetadata:
                 raise ValueError(f"ui_element_options missing 'default' dictionary item for user_input")
             else:
                 try: 
-                    self.dtype.type(options["default"])
+                    self.dtype.dtype(options["default"])
                 except:
                     raise ValueError(f"ui_element_options default value of incompatible type")
         self._ui_element_options = options

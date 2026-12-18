@@ -33,12 +33,12 @@ class BasePolicy:
         # if format is an array
         if cls.dcontainer:
             # if input value is not a np array, raise TypeError
-            if not isinstance(val, cls.container):
-                raise TypeError(f"expected {cls.container} for {cls.policy_reference}, got {type(val)}")
+            if not isinstance(val, cls.dcontainer):
+                raise TypeError(f"expected {cls.dcontainer} for {cls.policy_reference}, got {type(val)}")
             # if input array elements are not of expected type, raise TypeError
             if cls.dtype:
                 if val.dtype != cls.dtype:
-                    raise TypeError(f"expected {cls.container} of {cls.dtype} for {cls.policy_reference}, got {val.dtype}")
+                    raise TypeError(f"expected {cls.dcontainer} of {cls.dtype} for {cls.policy_reference}, got {val.dtype}")
             # if a max_value is set, raise ValueError if this is exceeded
             if cls.max_value is not None and val.max() > cls.max_value:
                 raise ValueError(f"array exceeds maximum value: {cls.policy_reference} has max_value of {cls.max_value}, not {val.max()}") 
@@ -95,7 +95,7 @@ class ImageInt(BasePolicy):
     policy_reference = DataPolicy.ImageInt
     description = "Describes multi-dimensional arrays for images as integers in the range 0 - 255 (inclusive)"
     dtype = np.uint8
-    container = np.ndarray
+    dcontainer = np.ndarray
     format = "image"
     min_value = 0
     max_value = 255
@@ -106,9 +106,9 @@ class ImageInt(BasePolicy):
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ImageFloat:
-            return dtype.type(value/255).copy()
+            return dtype.dtype(value/255).copy()
         elif dtype == DataPolicy.ImageBinary:
-            return dtype.type(np.round((value/255))).copy()
+            return dtype.dtype(np.round((value/255))).copy()
         elif dtype == DataPolicy.ImageInt and dtype == cls.policy_reference:
             return value.copy()
         else:
@@ -118,7 +118,7 @@ class ImageFloat(BasePolicy):
     policy_reference = DataPolicy.ImageFloat
     description = "Data type to hold multi-dimensional arrays for images as floats in the range 0 - 1 (inclusive)"
     dtype = np.float64
-    container = np.ndarray
+    dcontainer = np.ndarray
     format = "image"
     min_value = 0.0
     max_value = 1.0
@@ -128,9 +128,9 @@ class ImageFloat(BasePolicy):
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ImageInt:
-            return dtype.type(np.round(value * 255)).copy()
+            return dtype.dtype(np.round(value * 255)).copy()
         elif dtype == DataPolicy.ImageBinary:
-            return dtype.type(np.round(value)).copy()
+            return dtype.dtype(np.round(value)).copy()
         elif dtype == DataPolicy.ImageFloat:
             return value.copy()
         else:
@@ -140,7 +140,7 @@ class ImageBinary(BasePolicy):
     policy_reference = DataPolicy.ImageBinary
     description = "Data type to hold multi-dimensional arrays for images as either 1 or 0"
     dtype = np.uint8
-    container = np.ndarray
+    dcontainer = np.ndarray
     format = "image"
     min_value = 0
     max_value = 1
@@ -153,9 +153,9 @@ class ImageBinary(BasePolicy):
     @classmethod
     def _convert(cls, value, dtype):
         if dtype == DataPolicy.ImageFloat:
-            return dtype.type(value*255).copy()
+            return dtype.dtype(value*255).copy()
         elif dtype == DataPolicy.ImageInt:
-            return dtype.type(value*255).copy()
+            return dtype.dtype(value*255).copy()
         elif dtype == DataPolicy.ImageBinary:
             return value.copy()
         else:
@@ -165,7 +165,7 @@ class ImageSegmented(BasePolicy):
     policy_reference = DataPolicy.ImageSegmented
     description = "Data type to hold multi-dimensional arrays for segmented images as integer values"
     dtype = np.uint8
-    container = np.ndarray
+    dcontainer = np.ndarray
     format = "image"
     min_value = 0
     max_value = 255
@@ -224,7 +224,7 @@ class ArrayInt(BasePolicy):
     policy_reference = DataPolicy.ArrayInt
     description = "Data type to hold variables lists as ints"
     dtype = np.int64
-    container = np.ndarray
+    dcontainer = np.ndarray
     format = "array"
     permitted_conversions = [DataPolicy.ArrayFloat]
     colour = "#44aa00"
@@ -243,7 +243,7 @@ class ArrayFloat(BasePolicy):
     policy_reference = DataPolicy.ArrayFloat
     description = "Data type to hold variables lists as floats"
     dtype = np.float64
-    container = np.ndarray
+    dcontainer = np.ndarray
     format = "array"
     permitted_conversions = [DataPolicy.ArrayInt]
     colour = "#44aa00"

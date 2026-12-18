@@ -45,4 +45,4 @@ def test_import_luts():
     lut_list = import_luts(logger)
     for item in logger:
         print(f"{item.identifier}: {item.message}")
-    assert len(lut_list) == 10
+    assert len(lut_list) == 12

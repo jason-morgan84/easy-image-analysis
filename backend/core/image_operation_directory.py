@@ -243,9 +243,9 @@ class ImageOperationDirectory():
             for key, value in function.input_parameter_metadata.items():
                 if value.user_input:
                     if value.dtype.format == "array":
-                        input_parameter[key] = np.array(value.ui_element_options["default"], value.dtype.type)
+                        input_parameter[key] = np.array(value.ui_element_options["default"], value.dtype.dtype)
                     else:
-                        input_parameter[key] = value.dtype.type(value.ui_element_options["default"])
+                        input_parameter[key] = value.dtype.dtype(value.ui_element_options["default"])
                 else:
                     input_parameter[key] = sample_data(dtype=value.dtype)
 
