@@ -5,15 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [future]
+## [unreleased]
 
 ### Changed
 - refactored type policies in API in preparation for adding new type policies:
     * Rather than flags for is_array, is_image etc added a format attribute with a string value of "array", "image", "table", "value.
     * replaced 'numpy' attribute with 'type' attribute - preparation for non-numpy data types (panda tables).
     * replaced data_type with policy_reference.
-
-## [unreleased]
+- renamed dtype in ParameterMetadata and ImageMetadata as data_policy to remove ambiguity.
 
 ## [2.2.0] - 2026-12-19
 
