@@ -1,5 +1,5 @@
 import 'dart:io';
-
+import 'package:frontend/notifiers.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,15 +14,15 @@ void main() {
 
   testWidgets('Smoke test: test basic functionality with active API and frontend',
       (WidgetTester tester) async {
-    // 1. Launch your real app (which hits http://127.0.0.1:8000 for node/type definitions)
+    // launch app 
     app.main();
     await tester.pumpAndSettle();
 
-    // 2. Verify initial node definitions loaded from the real Python API
+    // check basic node setup
     expect(find.byType(NodeCanvas), findsOneWidget);
     expect(find.byType(NodePalette), findsOneWidget);
 
-    // Drag "Load Image" onto the canvas
+    // drag "Load Image" onto the canvas
     final paletteLoad = find.descendant(
       of: find.byType(NodePalette),
       matching: find.text('Load Image'),
@@ -117,6 +117,45 @@ void main() {
     // check for no error dialog
     expect(find.widgetWithText(AlertDialog, 'Error'), findsNothing);
 
+
+  });
+    testWidgets('Smoke test: test error dialogue is shown on error',
+      (WidgetTester tester) async {
+    // launch app
+    app.main();
+    await tester.pumpAndSettle();
+
+    // check basic node setup
+    expect(find.byType(NodeCanvas), findsOneWidget);
+    expect(find.byType(NodePalette), findsOneWidget);
+
+    errorController.mutedMessages=[];
+
+    // Drag "Select Channel" onto the canvas
+    final paletteNode = find.descendant(
+      of: find.byType(NodePalette),
+      matching: find.text('Select Channel'),
+    );
+    await tester.drag(paletteNode, const Offset(-300,0));
+    await tester.pumpAndSettle();
+
+    final selectNode = find.descendant(
+      of: find.byType(NodeCanvas),
+      matching: find.text('Select Channel'),
+    );
+    expect(selectNode, findsOneWidget);
+
+
+    // check for error dialog
+    expect(find.byType(AlertDialog), findsOneWidget);
+
+    final okButton = find.bySemanticsLabel("OK");
+    expect(okButton, findsOneWidget);
+
+    await tester.tap(okButton);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
 
   });
 }
