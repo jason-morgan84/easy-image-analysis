@@ -3,7 +3,7 @@ import 'package:frontend/notifiers.dart';
 import 'package:flutter/material.dart';
 
 
-Widget errorDialogue(BuildContext context, ErrorDialogController controller) {
+Widget errorDialogue(BuildContext context, ErrorDialogueController controller) {
   return 
     AlertDialog(
       title: Text(controller.title ?? "Error"),
@@ -33,7 +33,7 @@ Widget errorDialogue(BuildContext context, ErrorDialogController controller) {
           child: const Text('OK'),
           onPressed: ()
             {
-              controller.killDialog();
+              controller.killDialogue();
         }
     )
   ]
