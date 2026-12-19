@@ -71,7 +71,7 @@ class ImageStateController extends ChangeNotifier
       if (responseDecode["status"] == "failed")
       {
         isLocked = !isLocked;
-        errorController.popDialog("Error", "API failed locking canvas.", "${responseDecode["error"].join("\n")}");
+        errorController.popDialog("Error", "API failed locking canvas.", responseDecode["error"]);
         notifyListeners();
       }
       else 
@@ -82,7 +82,7 @@ class ImageStateController extends ChangeNotifier
     else
     {
       isLocked = !isLocked;
-      errorController.popDialog("Error", "Connection failed locking canvas","");
+      errorController.popDialog("Error", "Connection failed locking canvas",[]);
       notifyListeners();
     }
 
@@ -99,13 +99,27 @@ class ErrorDialogController extends ChangeNotifier
   bool visible = false;
   String? title;
   String? message;
-  String details = "";
+  List<String> details = [];
+  List<String> mutedMessages = ["Cannot update graph without defined start nodes"];
 
-  void popDialog(String title, String message, String details)
+  void popDialog(String sentTitle, String sentMessage, List<String> sentDetails, {requireDetails = false})
   {
-    this.title = title; 
-    this.message = message; 
-    this.details = details;
+    // if the message would be a muted error message, then return
+    if (mutedMessages.any(sentMessage.contains)) return;
+
+    // remove any muted messages from details
+    details = [];
+    details.addAll(
+      sentDetails.where((detail) => !mutedMessages.any(detail.contains)));
+
+    // if details are required and there aren't any, return.
+    if (requireDetails && details.isEmpty) return;
+
+    // set message and title
+    message = sentMessage;
+    title = sentTitle;
+
+    // make dialogue visible    
     visible = true;
     notifyListeners();
   }
