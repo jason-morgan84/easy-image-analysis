@@ -80,7 +80,7 @@ for id, ImageOperation in image_operation_directory.image_operation_list.items()
     try:
         all_image_operations.append(create_frontend_node_description(ImageOperation))
     except Exception as e:
-        log(logger, f"failed to generate ImageOperation description for frontend for '{id}: {e}")
+        log(logger, Exception, f"failed to generate ImageOperation description for frontend for '{id}: {e}", "main","","")
 
     
 @app.get("/check_ready")
@@ -198,8 +198,8 @@ async def get_add_connection(request: Request,
         output = {"status": "completed", "downstream_nodes": wf.get_downstream_nodes(source_node)}
 
         # check if a data conversion warning is required
-        if wf.connections[new_connection_id].target_port.metadata.dtype in wf.connections[new_connection_id].source_port.metadata.dtype.warned_conversions:
-            output["warning"] = f"{wf.connections[new_connection_id].source_port.metadata.dtype.id.capitalize()} has been converted to {wf.connections[new_connection_id].target_port.metadata.dtype.id}. This conversion is permitted but may affect the properties of the data."
+        if wf.connections[new_connection_id].target_port.metadata.data_policy in wf.connections[new_connection_id].source_port.metadata.data_policy.warned_conversions:
+            output["warning"] = f"{wf.connections[new_connection_id].source_port.metadata.data_policy.id.capitalize()} has been converted to {wf.connections[new_connection_id].target_port.metadata.data_policy.id}. This conversion is permitted but may affect the properties of the data."
         
         return output
     else:
@@ -222,18 +222,19 @@ async def get_set_params(request: Request,
     wf.edit_node(node_id, values)
 
     # get any new error messages   
-    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+
 
     # validates that port that should have been changed has a value matching what it should have been changed to
     validated = True
     for key, value in values.items():
         try:
-            if wf.nodes[node_id].input_ports[key].data != wf.nodes[node_id].input_ports[key].metadata.dtype.numpy(value): 
+            if wf.nodes[node_id].input_ports[key].data != wf.nodes[node_id].input_ports[key].metadata.data_policy.dtype(value): 
                 validated = False
         except Exception as e:
             validated = False
             log(logger,GraphError,f"error updating node parameter: {e}","main.py","get_set_params",".".join([node_id]))
 
+    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
     if validated:
         try:
             background_tasks.add_task(update_graph,wf)
@@ -266,10 +267,10 @@ async def get_image(request: Request,
 
     # check if the canvas with canvas_id is currently locked, if so, used saved data
     if canvas_id in map.keys():
-        locked_metadata = map[canvas_id]["metadata"]
-        locked_data = map[canvas_id]["data"]
+        image_metadata = map[canvas_id]["metadata"]
+        image_data = map[canvas_id]["data"]
         try:
-            image = locked_metadata.dtype.to(value=locked_data, dtype=DataPolicy.ImageInt)
+            image = image_metadata.data_policy.to(value=image_data, data_policy=DataPolicy.ImageInt)
         except Exception as e:
             log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
 
@@ -277,10 +278,12 @@ async def get_image(request: Request,
     elif node_id in wf.nodes.keys() and port_id in wf.nodes[node_id].output_ports.keys():
         # get port of interest for image
         image_port = wf.nodes[node_id].output_ports[port_id]
+        image_metadata = image_port.metadata
+        image_data = image_port.data
 
         # convert whatever data type data is held in to ImageInt for create_image
         try:
-            image = image_port.metadata.dtype.to(value=image_port.data, dtype=DataPolicy.ImageInt)
+            image = image_metadata.data_policy.to(value=image_data, data_policy=DataPolicy.ImageInt)
         except Exception as e:
             log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
     
@@ -288,6 +291,7 @@ async def get_image(request: Request,
         return_image, image_size = create_image(input_image=image,
                                                 z = z,
                                                 #c = c,
+                                                luts_input=image_metadata.data_policy.default_lut_id,
                                                 centre_x=centre_x,
                                                 centre_y=centre_y,
                                                 zoom=zoom,

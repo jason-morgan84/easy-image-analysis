@@ -25,14 +25,14 @@ class Open(ImageOperation):
             docs= "Applies open to a binary image a set number of times. Erode applies an erosion followed by a dilation, removing noise and thin connections from the foreground while keeping the overall size roughly the same.",
             alerts=None, 
 
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageBinary, 
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageBinary, 
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1), 
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
-            input_parameter_metadata={"Iterations": ParameterMetadata(dtype=DataPolicy.ValueInt, 
+            input_parameter_metadata={"Iterations": ParameterMetadata(data_policy=DataPolicy.ValueInt, 
                                                                  user_input=True,
                                                                  ui_element="integer",
                                                                  ui_element_options={"slider": True, "min": 0, "max": 10, "step": 1, "default": 10})},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageBinary,
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageBinary,
                                                             image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                             image_map=Shape(c=0, z=1, y=2, x=3))},
 

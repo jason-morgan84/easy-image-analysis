@@ -65,11 +65,11 @@ def test_inputs_incorrect_arguements(function_name, error_message):
 # code_outout_missing_arguement_parameter_value.py - code produces a parameter output with a missing arguement (value)
 # code_outout_incorrect_arguements_image_shape.py - code produces an image output with incorrectly defined shape
 @pytest.mark.parametrize("function_name, error_message", [
-    # Supply dtype as not member of DataTypes.image_types
+    # Supply data_policy as not member of DataTypes.image_types
     ("code_invalid","error executing operation"),
     ("code_output_missing","metadata present with no data"),
-    ("code_output_image_data_wrong_type","does not pass dtype validation"),
-    ("code_output_parameter_data_wrong_type","does not pass dtype validation"),
+    ("code_output_image_data_wrong_type","does not pass data_policy validation"),
+    ("code_output_parameter_data_wrong_type","does not pass data_policy validation"),
     ("code_output_image_metadata_with_no_data","metadata present with no data"),
     ("code_output_parameter_metadata_with_no_data","metadata present with no data")])
 def test_incorrect_code(function_name, error_message):
@@ -90,7 +90,7 @@ def test_incorrect_code(function_name, error_message):
 # - outputs parameter only
 # - outputs image and parameter
 @pytest.mark.parametrize("function_name", [
-    # Supply dtype as not member of DataTypes.image_types
+    # Supply data_policy as not member of DataTypes.image_types
     ("code_correct_image_only"),
     ("code_correct_parameter_only"),
     ("code_correct_image_parameter")])
@@ -106,7 +106,7 @@ def test_correct_code(function_name):
 
 # Importing ImageOperations with user input with correct code
 @pytest.mark.parametrize("function_name", [
-    # Supply dtype as not member of DataTypes.image_types
+    # Supply data_policy as not member of DataTypes.image_types
     ("code_correct_user_input"),
     ("code_correct_user_input_array")])
 def test_correct_code_user_input(function_name):
@@ -120,13 +120,9 @@ def test_correct_code_user_input(function_name):
     assert function_name in directory.image_operation_list.keys()
 
 
-
-        # does it work when user_input == True and value.dtype.is_array == True?
-        # does it work when user_input == True and value.dtype.is_array == False?
-
 # Import an ImageOperation with unacceptable import
 @pytest.mark.parametrize("function_name, error_message", [
-    # Supply dtype as not member of DataTypes.image_types
+    # Supply data_policy as not member of DataTypes.image_types
     ("code_import_invalid","non-permitted module imports found")])
 def test_import_invalid(function_name, error_message):
     directory = ImageOperationDirectory(testing = True)
@@ -141,7 +137,7 @@ def test_import_invalid(function_name, error_message):
 
 # Import an ImageOperation with acceptable import
 @pytest.mark.parametrize("function_name", [
-    # Supply dtype as not member of DataTypes.image_types
+    # Supply data_policy as not member of DataTypes.image_types
     ("code_import_valid")])
 def test_import_valid(function_name):
     directory = ImageOperationDirectory(testing = True)

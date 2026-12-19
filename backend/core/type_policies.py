@@ -3,94 +3,100 @@ import math
 from core.constants import DataPolicy
 
 
+
+
 class BasePolicy:
     """ Create new DataTypes based on this framework.
-    Each new DataType must have data_type and numpy set.
+    Each new DataType must have policy_reference and type set.
     min_value, max_value and is_array can be set based on requirements.
     
     For conversions between classes, permitted_conversions or warned_conversions must be set, then override the default '_convert' function.
     Attempts to convert between classes where type conversions have not been explicitly coded will result in an error message."""
 
-    data_type = None                # reference to this data type in DataType enum in constant.py
-    numpy = None                    # default numpy equivalent data_type   
+    formats = ["value", "array", "table", "image"]
+
+    policy_reference = None         # reference to this data type in DataType enum in constant.py
+    dtype = None                    # default numpy equivalent data_type
+    dcontainer = None   
     description = None              # text description of class and what its for
     min_value = None                # minimum allowed value, if defined
     max_value = None                # maximum allowed value, if defined
-    is_image = False                # does this type define an image? An image is assumed to be mutli-dimensional, is_array does not need to be set to True
-    is_array = False                # does this represent a multi-dimensional value?
+    format = None
     permitted_conversions = []      # list of other DataType classes this can be converted to automatically
     warned_conversions = []         # list of other DataType classes this can be converted to, with a prompt to user
-    id = ""                       # id for UI
+    default_lut_id = None           # the name of a default LUT for displaying this policy
+    id = ""                         # id for UI
+
 
     @classmethod
     def validate(cls, val):
-        # if type has is_image or is_array flags (multi-dimensional variable)
-        if cls.is_image is True or cls.is_array is True:
+        # if format is an array
+        if cls.dcontainer:
             # if input value is not a np array, raise TypeError
-            if not isinstance(val, np.ndarray):
-                raise TypeError(f"expected np.array for {cls.data_type}, got {type(val)}")
+            if not isinstance(val, cls.dcontainer):
+                raise TypeError(f"expected {cls.dcontainer} for {cls.policy_reference}, got {type(val)}")
             # if input array elements are not of expected type, raise TypeError
-            if val.dtype != cls.numpy:
-                raise TypeError(f"expected np.array of {cls.numpy} for {cls.data_type}, got {val.dtype}")
+            if cls.dtype:
+                if val.dtype != cls.dtype:
+                    raise TypeError(f"expected {cls.dcontainer} of {cls.dtype} for {cls.policy_reference}, got {val.dtype}")
             # if a max_value is set, raise ValueError if this is exceeded
             if cls.max_value is not None and val.max() > cls.max_value:
-                raise ValueError(f"array exceeds maximum value: {cls.data_type} has max_value of {cls.max_value}, not {val.max()}") 
+                raise ValueError(f"array exceeds maximum value: {cls.policy_reference} has max_value of {cls.max_value}, not {val.max()}") 
             # if a min_value is set, raise ValueError if this is exceeded
             if cls.min_value is not None and val.min() < cls.min_value:
-                raise ValueError(f"array below minimum value: {cls.data_type} has min_value of {cls.min_value}, not {val.min()}") 
-        # if type has is scalar variable (is_image and is_array are False)
-        elif cls.is_image is False and cls.is_array is False:
+                raise ValueError(f"array below minimum value: {cls.policy_reference} has min_value of {cls.min_value}, not {val.min()}") 
+        # if format is a value:
+        elif cls.dtype:
             # if value is not of expected type, raise TypeError
-            if not isinstance(val, cls.numpy):
-                raise TypeError(f"expected data type of {cls.numpy} for {cls.data_type}, got {type(val)}")
+            if not isinstance(val, cls.dtype):
+                raise TypeError(f"expected data type of {cls.dtype} for {cls.policy_reference}, got {type(val)}")
             # if a max_value is set, raise ValueError if this is exceeded
             if cls.max_value is not None and val > cls.max_value:
-                raise ValueError(f"value exceeds maximum value: {cls.data_type} has max_value of {cls.max_value}, not {val}") 
+                raise ValueError(f"value exceeds maximum value: {cls.policy_reference} has max_value of {cls.max_value}, not {val}") 
             # if a min_value is set, raise ValueError if this is exceeded
             if cls.min_value is not None and val < cls.min_value:
-                raise ValueError(f"value below minimum value: {cls.data_type} has min_value of {cls.min_value}, not {val}") 
+                raise ValueError(f"value below minimum value: {cls.policy_reference} has min_value of {cls.min_value}, not {val}") 
     @classmethod
-    def to(cls, value, dtype):
-
-        # if to is called with no dtype, return input value
-        if dtype == None:
+    def to(cls, value, data_policy):
+        # if to is called with no data_policy, return input value
+        if data_policy == None:
             return value.copy()
                
         # check value meets definition of self.data_type
         try: 
             cls.validate(value)
         except Exception as e:
-            raise ValueError(f"data for conversion from {cls.data_type} to {dtype} does not meet constraints: {e}")
+            raise ValueError(f"data for conversion from {cls.policy_reference} to {data_policy} does not meet constraints: {e}")
 
-        # check dtype is permitted type to convert self.data_type to
+        # check data_policy is permitted type to convert self.data_type to
         cls.permitted_conversions = [] if cls.permitted_conversions == None else cls.permitted_conversions
         cls.warned_conversions = [] if cls.warned_conversions == None else cls.warned_conversions
-        if dtype in cls.permitted_conversions or dtype in cls.warned_conversions or dtype == cls.data_type:
-            # if acceptable dtype, carry out conversion
+        if data_policy in cls.permitted_conversions or data_policy in cls.warned_conversions or data_policy == cls.policy_reference:
+            # if acceptable data_policy, carry out conversion
             try:
-                output = cls._convert(value, dtype)
+                output = cls._convert(value, data_policy)
             except Exception as e:
-                raise ValueError(f"error in conversion from {cls.data_type} to {dtype}: {e}")
+                raise ValueError(f"error in conversion from {cls.policy_reference} to {data_policy}: {e}")
         else:
-            raise ValueError(f"conversion from {cls.data_type} to {dtype} not permitted")
+            raise ValueError(f"conversion from {cls.policy_reference} to {data_policy} not permitted")
 
-        # validate conversion is correct format for dtype
+        # validate conversion is correct format for data_policy
         try:
-            dtype.validate(output)
+            data_policy.validate(output)
         except Exception as e:
-            raise ValueError(f"converted data does not validate as {dtype}: {e}")
+            raise ValueError(f"converted data does not validate as {data_policy}: {e}")
         return output
     
     @classmethod
-    def _convert(cls, value, dtype):
-        raise NotImplementedError(f"type conversions not yet implemented for data type {cls.data_type} to {dtype}")
+    def _convert(cls, value, data_policy):
+        raise NotImplementedError(f"type conversions not yet implemented for data type {cls.policy_reference} to {data_policy}")
 
 class ImageInt(BasePolicy):
-    data_type = DataPolicy.ImageInt
+    policy_reference = DataPolicy.ImageInt
     description = "Describes multi-dimensional arrays for images as integers in the range 0 - 255 (inclusive)"
-    numpy = np.uint8
-    is_array = False
-    is_image = True
+    dtype = np.uint8
+    dcontainer = np.ndarray
+    format = "image"
     min_value = 0
     max_value = 255
     permitted_conversions = [DataPolicy.ImageFloat]
@@ -98,137 +104,164 @@ class ImageInt(BasePolicy):
     id = "8-bit image (integer)"
 
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ImageFloat:
-            return dtype.numpy(value/255).copy()
-        elif dtype == DataPolicy.ImageBinary:
-            return dtype.numpy(np.round((value/255))).copy()
-        elif dtype == DataPolicy.ImageInt and dtype == cls.data_type:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ImageFloat:
+            return data_policy.dtype(value/255).copy()
+        elif data_policy == DataPolicy.ImageBinary:
+            return data_policy.dtype(np.round((value/255))).copy()
+        elif data_policy == DataPolicy.ImageInt and data_policy == cls.policy_reference:
             return value.copy()
         else:
-            raise TypeError(f"ImageInt cannot be converted to type {dtype}")
+            raise TypeError(f"ImageInt cannot be converted to type {data_policy}")
 
 class ImageFloat(BasePolicy):
-    data_type = DataPolicy.ImageFloat
+    policy_reference = DataPolicy.ImageFloat
     description = "Data type to hold multi-dimensional arrays for images as floats in the range 0 - 1 (inclusive)"
-    numpy = np.float64
-    is_array = False
-    is_image = True
+    dtype = np.float64
+    dcontainer = np.ndarray
+    format = "image"
     min_value = 0.0
     max_value = 1.0
     permitted_conversions = [DataPolicy.ImageInt]
     colour = "#0055d4"
     id = "8-bit image (float)"
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ImageInt:
-            return dtype.numpy(np.round(value * 255)).copy()
-        elif dtype == DataPolicy.ImageBinary:
-            return dtype.numpy(np.round(value)).copy()
-        elif dtype == DataPolicy.ImageFloat:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ImageInt:
+            return data_policy.dtype(np.round(value * 255)).copy()
+        elif data_policy == DataPolicy.ImageBinary:
+            return data_policy.dtype(np.round(value)).copy()
+        elif data_policy == DataPolicy.ImageFloat:
             return value.copy()
         else:
-            raise TypeError(f"ImageFloat cannot be converted to type {dtype}")
+            raise TypeError(f"ImageFloat cannot be converted to type {data_policy}")
 
 class ImageBinary(BasePolicy):
-    data_type = DataPolicy.ImageBinary
+    policy_reference = DataPolicy.ImageBinary
     description = "Data type to hold multi-dimensional arrays for images as either 1 or 0"
-    numpy = np.uint8
-    is_array = False
-    is_image = True
+    dtype = np.uint8
+    dcontainer = np.ndarray
+    format = "image"
     min_value = 0
     max_value = 1
     warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat]
+    permitted_conversions = [DataPolicy.ImageSegmented]
     colour = "#6f8a91"
     id = "binary image"
+    default_lut_id = "Binary"
 
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ImageFloat:
-            return dtype.numpy(value*255).copy()
-        elif dtype == DataPolicy.ImageInt:
-            return dtype.numpy(value*255).copy()
-        elif dtype == DataPolicy.ImageBinary:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ImageFloat:
+            return data_policy.dtype(value*255).copy()
+        elif data_policy == DataPolicy.ImageInt:
+            return data_policy.dtype(value*255).copy()
+        elif data_policy == DataPolicy.ImageBinary:
             return value.copy()
         else:
-            raise TypeError(f"ImageBinary cannot be converted to type {dtype}")
+            raise TypeError(f"ImageBinary cannot be converted to type {data_policy}")
+
+class ImageSegmented(BasePolicy):
+    policy_reference = DataPolicy.ImageSegmented
+    description = "Data type to hold multi-dimensional arrays for segmented images as integer values"
+    dtype = np.uint8
+    dcontainer = np.ndarray
+    format = "image"
+    min_value = 0
+    max_value = 255
+    warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat]
+    colour = "#6f8a91"
+    id = "segmented image image"
+    default_lut_id = "Segmented"
+
+    @classmethod
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ImageFloat:
+            return data_policy.dtype(value*255).copy()
+        elif data_policy == DataPolicy.ImageInt:
+            return data_policy.dtype(value*255).copy()
+        elif data_policy == DataPolicy.ImageSegmented:
+            return value.copy()
+        else:
+            raise TypeError(f"ImageSegmented cannot be converted to type {data_policy}")
         
 class ValueInt(BasePolicy):
-    data_type = DataPolicy.ValueInt
+    policy_reference = DataPolicy.ValueInt
     description = "Data type to hold single variables as integers"
-    numpy = np.int64
-    is_image = False
+    format = "value"
+    dtype = np.int64
     permitted_conversions = [DataPolicy.ValueFloat]
     colour = "#8800aa"
     id = "integer value"
 
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ValueFloat:
-            return dtype.numpy(value).copy()
-        elif dtype == DataPolicy.ValueInt:
-            return dtype.numpy(value).copy()
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ValueFloat:
+            return data_policy.dtype(value).copy()
+        elif data_policy == DataPolicy.ValueInt:
+            return data_policy.dtype(value).copy()
         else:
-            raise TypeError(f"ValueInt cannot be converted to type {dtype}")
+            raise TypeError(f"ValueInt cannot be converted to type {data_policy}")
 
 class ValueFloat(BasePolicy):
-    data_type = DataPolicy.ValueFloat
+    policy_reference = DataPolicy.ValueFloat
     description = "Data type to hold single variables as floats"
-    numpy = np.float64
-    is_image = False
+    dtype = np.float64
+    format = "value"
     permitted_conversions = [DataPolicy.ValueInt]
     colour = "#8800aa"
     id = "float value"
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ValueInt:
-            return dtype.numpy(np.round(value)).copy()
-        elif dtype == DataPolicy.ValueFloat:
-            return dtype.numpy(value).copy()
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ValueInt:
+            return data_policy.dtype(np.round(value)).copy()
+        elif data_policy == DataPolicy.ValueFloat:
+            return data_policy.dtype(value).copy()
         else:
-            raise TypeError(f"ValueFloat cannot be converted to type {dtype}")
+            raise TypeError(f"ValueFloat cannot be converted to type {data_policy}")
 
 class ArrayInt(BasePolicy):
-    data_type = DataPolicy.ArrayInt
+    policy_reference = DataPolicy.ArrayInt
     description = "Data type to hold variables lists as ints"
-    numpy = np.int64
-    is_array = True
-    is_image = False
+    dtype = np.int64
+    dcontainer = np.ndarray
+    format = "array"
     permitted_conversions = [DataPolicy.ArrayFloat]
     colour = "#44aa00"
     id = "integer array"
 
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ArrayFloat:
-            return dtype.numpy(value).copy()
-        elif dtype == DataPolicy.ArrayInt:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ArrayFloat:
+            return data_policy.dtype(value).copy()
+        elif data_policy == DataPolicy.ArrayInt:
             return value.copy()
         else:
-            raise TypeError(f"ArrayInt cannot be converted to type {dtype}")
+            raise TypeError(f"ArrayInt cannot be converted to type {data_policy}")
 
 class ArrayFloat(BasePolicy):
-    data_type = DataPolicy.ArrayFloat
+    policy_reference = DataPolicy.ArrayFloat
     description = "Data type to hold variables lists as floats"
-    numpy = np.float64
-    is_array = True
-    is_image = False
+    dtype = np.float64
+    dcontainer = np.ndarray
+    format = "array"
     permitted_conversions = [DataPolicy.ArrayInt]
     colour = "#44aa00"
     id = "float array"
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ArrayInt:
-            return dtype.numpy(np.round(value)).copy()
-        elif dtype == DataPolicy.ArrayFloat:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ArrayInt:
+            return data_policy.dtype(np.round(value)).copy()
+        elif data_policy == DataPolicy.ArrayFloat:
             return value.copy()
         else:
-            raise TypeError(f"ArrayFloat cannot be converted to type {dtype}")
+            raise TypeError(f"ArrayFloat cannot be converted to type {data_policy}")
 
 class ValueString(BasePolicy):
-    data_type = DataPolicy.ValueString
+    policy_reference = DataPolicy.ValueString
     description = "Data type to hold variables lists as floats"
-    numpy = str
+    dtype = str
+    format = "value"
     colour = "#d4aa00"
     id = "string"
 

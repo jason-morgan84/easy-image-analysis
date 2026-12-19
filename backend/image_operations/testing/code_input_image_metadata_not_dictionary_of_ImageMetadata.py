@@ -16,7 +16,7 @@ class CodeInputImageMetadataNotDictionaryImageMetadata(ImageOperation):
             alerts=None,
             input_image_metadata={"input": "metadata"},
             input_parameter = None,
-            output_image_metadata = { "output": ImageMetadata(dtype=DataPolicy.ImageInt,
+            output_image_metadata = { "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                               image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                               image_map=Shape(c=0, z=1, y=2, x=3))},
             output_parameter = None

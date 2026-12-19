@@ -10,7 +10,7 @@ Includes functions for checking data and metadata at various points in the workf
 """
 
 # checks metadata dictionaries are dictionaries and values are of ImageMetadata or ParameterMetadata types
-def check_metadata_dictionary(metadata, dtype, identifier):
+def check_metadata_dictionary(metadata, metadata_type, identifier):
     if metadata is not None:
         # check dictionary is a dictionary
         if not isinstance(metadata, dict):
@@ -18,13 +18,13 @@ def check_metadata_dictionary(metadata, dtype, identifier):
         
         for value in metadata.values():
             # check values are of correct type
-            if not isinstance(value, dtype):
-                raise TypeError(f"for metadata dictionary '{identifier}', expected values of type {dtype}, got {type(value)}")
+            if not isinstance(value, metadata_type):
+                raise TypeError(f"for metadata dictionary '{identifier}', expected values of type {metadata_type}, got {type(value)}")
 
 
-# checks data dictionaries are dictionaries, have associated metadata and match a meta data key
-def check_data_dictionary(data, metadata, dtype, identifier):
-    check_metadata_dictionary(metadata, dtype, identifier)
+# checks data dictionaries are dictionaries, have associated metadata and match a metadata key
+def check_data_dictionary(data, metadata, metadata_type, identifier):
+    check_metadata_dictionary(metadata, metadata_type, identifier)
     # if data exists, check its a dictionary
     if data is not None and not isinstance(data, dict):
         raise TypeError(f"expected data '{identifier}' to be dictionary, not {type(data)}") 
@@ -40,42 +40,42 @@ def check_data_dictionary(data, metadata, dtype, identifier):
         if key not in metadata.keys():
             raise ValueError(f"key present in data dictionary '{identifier}' but not in metadata: '{key}'")
 
-def check_data_dictionary_value(data, metadata, dtype, identifier):
+def check_data_dictionary_value(data, metadata, metadata_type, identifier):
     # check data dictionary is in correct format
-    check_data_dictionary(data, metadata, dtype, identifier)
+    check_data_dictionary(data, metadata, metadata_type, identifier)
 
     # check that a metadata key exists for all data
     for key in data.keys():
         if key not in metadata.keys():
             raise ValueError(f"data present with no metadata: '{identifier}.{key}'")
 
-    if dtype == ImageMetadata:
+    if metadata_type == ImageMetadata:
         for key, value in metadata.items():
             try:
                 check_data_type(data=data[key], metadata=value, identifier=key)
             except Exception as e:
-                raise TypeError(f"data dictionary value for '{identifier}' does not pass dtype validation:{e}")
+                raise TypeError(f"data dictionary value for '{identifier}' does not pass data_policy validation:{e}")
             try:
                 check_image_shape(data=data[key], metadata=value, identifier=key)
             except Exception as e:
                 raise ValueError(f"image shape for '{identifier}' does not match metadata: {e}")
 
-    elif dtype == ParameterMetadata:
+    elif metadata_type == ParameterMetadata:
         for key, value in metadata.items():
             try:
                 check_data_type(data=data[key], metadata=value, identifier=key)
             except Exception as e:
-                raise TypeError(f"data dictionary value for '{identifier}' does not pass dtype validation:{e}")
+                raise TypeError(f"data dictionary value for '{identifier}' does not pass data_policy validation:{e}")
     else:
-        raise NotImplementedError(f"data checking not implemented for data type {dtype}")
+        raise NotImplementedError(f"data checking not implemented for metadata type {metadata_type}")
 
 
 def check_data_type(data, metadata, identifier):
-    # go through each value in metadata, check that the respective data is of the correct dtype
+    # go through each value in metadata, check that the respective data is of the correct data_policy
     try:
-        metadata.dtype.validate(data)
+        metadata.data_policy.validate(data)
     except Exception as e:
-        raise TypeError(f"unexpected dtype for '{identifier}': {e}")
+        raise TypeError(f"unexpected data_policy for '{identifier}': {e}")
        
 
 def check_image_shape(data, metadata, identifier):
@@ -86,39 +86,39 @@ def check_image_shape(data, metadata, identifier):
                 raise ValueError(f"for '{identifier}', expected {dimension}={metadata.image_shape_constraints[dimension]}, got {dimension}={data.shape[metadata.image_map[dimension]]}")
 
 
-def sample_data(dtype, shape = None, zero = False):
-    if dtype not in DataPolicy:
-        raise TypeError(f"sample_data dtype must be member of DataType (see constants.py)")
-    value_dtype = getattr(dtype, "data_type", None)
-    if value_dtype == None or value_dtype not in DataPolicy.policies():
-        raise TypeError (f"Expected Image data type (see constants.py) got {dtype}")
+def sample_data(data_policy, shape = None, zero = False):
+    if data_policy not in DataPolicy:
+        raise TypeError(f"sample_data data_policy must be member of DataPolicy (see constants.py)")
+    #dtype_policy = getattr(dtype, "policy_reference", None)
+    #if dtype_policy == None or dtype_policy not in DataPolicy.policies():
+    #    raise TypeError (f"Expected Image data type (see constants.py) got {dtype}")
     # used for generating sample data sets of given type
 
         
-    if dtype.is_array is True or dtype.is_image is True:
+    if data_policy.dcontainer:
         if shape == None:
-            raise TypeError (f"{"array" if dtype.is_array else "image"} data type ({dtype}) supplied without shape")
+            raise TypeError (f"{data_policy.format} data type ({data_policy}) supplied without shape")
         if type(shape) not in [list,tuple]:
             raise TypeError (f"Expected shape as list or tuple, got {type(shape)}")
         if not isinstance(shape[0],(int,np.integer)):
             raise TypeError (f"Shape should be array of integers, not {type(shape[0])}")
         if zero:
-            output = dtype.numpy(np.zeros(shape))
+            output = data_policy.dtype(np.zeros(shape))
             return output
         else:
-            max = 255 if dtype.max_value == None else dtype.max_value
-            min = 0 if dtype.min_value == None else dtype.min_value
+            max = 255 if data_policy.max_value == None else data_policy.max_value
+            min = 0 if data_policy.min_value == None else data_policy.min_value
             range = max - min
             random_array = np.random.random(size = shape) # gives random array between 0 and 1 of desired shape
             random_array = (random_array * range) + min # gets array between min and max values
-            output = dtype.numpy(random_array)
+            output = data_policy.dtype(random_array)
             return output
     else:
         if zero:
-            return dtype.numpy(0)
+            return data_policy.dtype(0)
         else:
-            max = 255 if dtype.max_value == None else dtype.max_value
-            min = 0 if dtype.min_value == None else dtype.min_value
+            max = 255 if data_policy.max_value == None else data_policy.max_value
+            min = 0 if data_policy.min_value == None else data_policy.min_value
             range = max - min
-            output = dtype.numpy(np.random.random() * range + min)
+            output = data_policy.dtype(np.random.random() * range + min)
             return output

@@ -3,6 +3,7 @@ from core.image_operation import ImageOperation
 from core.interface_classes import Node, Connection, Port
 from core.error_handling import ConnectionError, log, warn, GraphError, ShapeError
 from core.shape import Shape, transpose
+from core.metadata import ImageMetadata
 from core.constants import DataPolicy
 import core.io_image_operations
 import numpy as np
@@ -37,7 +38,7 @@ class WorkFlow:
     def add_node(self, image_operation_id, id = None):
         # checks image_opeartion_id passed in is a key in image_operation_list
         if image_operation_id not in self.image_operation_directory.image_operation_list.keys():
-            log(self.workflow_logger,TypeError,f"image_operation {image_operation_id} does not exist","WorkFlow","add_node")
+            log(self.workflow_logger,TypeError,f"image_operation '{image_operation_id}' does not exist","WorkFlow","add_node")
         else:
             image_operation = self.image_operation_directory.image_operation_list[image_operation_id]
             # check image_operation is of ImageOperation class
@@ -95,7 +96,7 @@ class WorkFlow:
                     log(self.workflow_logger,TypeError,f"{self.nodes[node_id].input_ports.keys()}for edit_node, values key not valid port_id: '{key}'","WorkFlow","edit_node",f"{node_id}.{key}")
                 else:
                     try:
-                        self.nodes[node_id].input_ports[key].metadata.dtype.numpy(value)
+                        self.nodes[node_id].input_ports[key].metadata.data_policy.dtype(value)
                     except Exception as E:
                         update = False
                         log(self.workflow_logger,TypeError,f"for edit_node, value not of compatible type: '{key}: {value}'","WorkFlow","edit_node",f"{node_id}.{key}")
@@ -105,7 +106,7 @@ class WorkFlow:
             # update node values based on values
             for key, value in values.items():
                 try:
-                    self.nodes[node_id].input_ports[key].data = self.nodes[node_id].input_ports[key].metadata.dtype.numpy(value)
+                    self.nodes[node_id].input_ports[key].data = self.nodes[node_id].input_ports[key].metadata.data_policy.dtype(value)
                 except Exception as e:
                     log(self.workflow_logger,TypeError,f"edited node parameter failed validation: '{e}'","WorkFlow","edit_node",node_id)
 
@@ -209,7 +210,7 @@ class WorkFlow:
                 log(self.workflow_logger, ConnectionError, f"connection not created (failed at structure checks): {e}","WorkFlow","add_connection",".".join((source_port.port_id,target_port.port_id)))
                 return
 
-            # type checks - does source metadata give a dtype compatible with target metadata?
+            # type checks - does source metadata give a data_policy compatible with target metadata?
             try:
                 conversion = self.type_check(source_port, target_port)
             except Exception as e:
@@ -305,7 +306,7 @@ class WorkFlow:
         # else:
         #   - return target_port.metadata.image_map
 
-        if source_port.metadata.dtype.is_image is True:
+        if isinstance(source_port.metadata, ImageMetadata):
             for dimension in Shape.dimensions:
                 if target_port.metadata.image_shape_constraints[dimension] != -1 and \
                     source_port.metadata.image_shape_constraints[dimension] != -1 and \
@@ -321,7 +322,7 @@ class WorkFlow:
         # checks whether actual image output from source_port matches target_port image metadata
         if source_port.data is None:
             raise ValueError(f"cannot check input image data shape, no image data")
-        if source_port.metadata.dtype.is_image is True:
+        if isinstance(source_port.metadata, ImageMetadata):
             for dimension in Shape.dimensions:
                 source_image_dimension_size = source_port.data.shape[source_port.metadata.image_map[dimension]]
                 if target_port.metadata.image_shape_constraints[dimension] != -1 and \
@@ -329,21 +330,21 @@ class WorkFlow:
                     raise ShapeError(f"target port '{target_port.port_id}' requires {dimension}={target_port.metadata.image_shape_constraints[dimension]}, for source_port '{source_port.port_id}', {dimension}={source_image_dimension_size}")
 
     def type_check(self, source_port, target_port):
-        # if target_port.metadata.dtype has same dtype as source_port metadata: 
+        # if target_port.metadata.data_policy has same data_policy as source_port metadata: 
         #   - return None
-        # if target_port.metadata.dtype is in either list source_port.dtyle.permitted_conversions or source_port.dtype.warned_conversions:
-        #   - return target_port.metadata.dtype
+        # if target_port.metadata.data_policy is in either list source_port.metadata.data_policy.permitted_conversions or source_port.metadata.data_policy.warned_conversions:
+        #   - return target_port.metadata.data_policy
         #   - if its a warned conversion, sending the warning will be dealt with in main.get_add_connection()
         # else:
         #   - raise ConnectionError
-        if target_port.metadata.dtype == source_port.metadata.dtype:
+        if target_port.metadata.data_policy == source_port.metadata.data_policy:
             return None
         else:
-            allowed_conversions = [*(source_port.metadata.dtype.permitted_conversions or []), *(source_port.metadata.dtype.warned_conversions)]
-            if target_port.metadata.dtype in allowed_conversions:
-                return target_port.metadata.dtype
+            allowed_conversions = [*(source_port.metadata.data_policy.permitted_conversions or []), *(source_port.metadata.data_policy.warned_conversions)]
+            if target_port.metadata.data_policy in allowed_conversions:
+                return target_port.metadata.data_policy
             else:
-                raise ConnectionError(f"invalid port data types (source {source_port.metadata.dtype} not compatible with target {target_port.metadata.dtype}); connection not possible between '{source_port.port_id}' and '{target_port.port_id}'")
+                raise ConnectionError(f"invalid port data types (source {source_port.metadata.data_policy} not compatible with target {target_port.metadata.data_policy}); connection not possible between '{source_port.port_id}' and '{target_port.port_id}'")
     """
     Graph functions:
         - get_next_nodes gets the IDs of node(s) immediately following a Port, Node or Connection
@@ -601,8 +602,8 @@ class WorkFlow:
                         # convert data if conversion required
                         if connection.convert is not None:
                             try:
-                                incoming_data = connection.source_port.metadata.dtype.to(value=incoming_data,
-                                                                            dtype=connection.convert)
+                                incoming_data = connection.source_port.metadata.data_policy.to(value=incoming_data,
+                                                                            data_policy=connection.convert)
                             except Exception as e:
                                 raise GraphError(f"error converting data for port '{input_port.port_id}': {e}")
                             

@@ -38,15 +38,15 @@ def test_full_workflow():
     #   V
     # save_image
 
-    workflow.add_node(directory["load_image"])                  # node0: node.load_image.0
-    workflow.add_node(directory["select_channel"])              # node1: node.select_channel.1
-    workflow.add_node(directory["z_project"])                   # node2: node.z_project.2
-    workflow.add_node(directory["gaussian_filter"])             # node3: node.gaussian_filter.3
-    workflow.add_node(directory["calculate_auto_threshold"])    # node4: node.calculate_auto_threshold.4
-    workflow.add_node(directory["select_slice"])                # node5: node.select_slice.5
-    workflow.add_node(directory["gaussian_filter"])             # node6: node.gaussian_filter.6
-    workflow.add_node(directory["apply_threshold_value"])       # node7: node.apply_threshold_value.7
-    workflow.add_node(directory["save_image"])                  # node8: node.save_image.8
+    workflow.add_node("load_image")                  # node0: node.load_image.0
+    workflow.add_node("select_channel")              # node1: node.select_channel.1
+    workflow.add_node("z_project")                   # node2: node.z_project.2
+    workflow.add_node("gaussian_filter")             # node3: node.gaussian_filter.3
+    workflow.add_node("calculate_auto_threshold")    # node4: node.calculate_auto_threshold.4
+    workflow.add_node("select_slice")                # node5: node.select_slice.5
+    workflow.add_node("gaussian_filter")             # node6: node.gaussian_filter.6
+    workflow.add_node("apply_threshold_value")       # node7: node.apply_threshold_value.7
+    workflow.add_node("save_image")                  # node8: node.save_image.8
 
     workflow.add_connection(source_port = workflow.nodes["node.load_image.0"].output_ports["image.output"],
                             target_port = workflow.nodes["node.select_channel.1"].input_ports["image.input"])

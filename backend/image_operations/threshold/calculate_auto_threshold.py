@@ -25,14 +25,14 @@ class CalculateAutoThreshold(ImageOperation):
             docs= "Calculates a threshold value from a single image (c=1, z=1) based on one of a number of auto thresholding methods.",
             alerts=None, 
 
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt, 
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt, 
                                                   image_shape_constraints=Shape(c=1, z=1, y=-1, x=-1), 
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
-            input_parameter_metadata={"method": ParameterMetadata(dtype=DataPolicy.ValueString, 
+            input_parameter_metadata={"method": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                  user_input=True,
                                                                  ui_element="dropdown",
                                                                  ui_element_options={"values":["Li", "Isodata", "Max Entropy", "Mean", "Minimum", "Triangle", "Otsu", "Yen"], "default": "Otsu"})},
-            output_parameter_metadata={ "threshold": ParameterMetadata(dtype=DataPolicy.ValueInt)},
+            output_parameter_metadata={ "threshold": ParameterMetadata(data_policy=DataPolicy.ValueInt)},
 
             )
         

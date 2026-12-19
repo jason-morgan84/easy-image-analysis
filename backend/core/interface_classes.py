@@ -127,12 +127,12 @@ class Port:
     @data.setter
     def data(self, value):
         if value is not None:
-            # check value passes validation for dtype defined in metadata
+            # check value passes validation for data_policy defined in metadata
             try: 
-                self.metadata.dtype.validate(value)
+                self.metadata.data_policy.validate(value)
             except Exception as e:
-                raise TypeError(f"port '{self.node_id}.{self._port_id}' set to value that does not pass validation as {self.metadata.dtype.data_type}: {e}")
-            if self.metadata.dtype.is_image is True:
+                raise TypeError(f"port '{self.node_id}.{self._port_id}' set to value that does not pass validation as {self.metadata.data_policy.policy_reference}: {e}")
+            if isinstance(self.metadata, ImageMetadata):
                 # check image matches shape constraints for metadata
                 try: 
                     check_image_shape(data=value, metadata=self.metadata, identifier=".".join([self.node_id,self.port_id]))
@@ -194,7 +194,7 @@ class Node:
                                                  port_name=str(key),
                                                  node_id = self.node_id)
                 if value.user_input:
-                    self.input_ports[port_id].data = value.dtype.numpy(value.ui_element_options["default"])
+                    self.input_ports[port_id].data = value.data_policy.dtype(value.ui_element_options["default"])
 
         return self.input_ports
     # on Node instantiation, initialises the Node output Ports by creating a Port for each input_image and input_parameter in
@@ -203,7 +203,7 @@ class Node:
         if self.image_operation.output_image_metadata is not None:
             for key, value in self.image_operation.output_image_metadata.items():
                 port_id = "image." + str(key)
-                output_metadata = ImageMetadata(dtype = value.dtype,
+                output_metadata = ImageMetadata(data_policy = value.data_policy,
                                                 image_shape_constraints=value.image_shape_constraints,
                                                 image_map=value.image_map)
                 self.output_ports[port_id] = Port(is_input = False,
@@ -214,7 +214,7 @@ class Node:
         if self.image_operation.output_parameter_metadata is not None:
             for key, value in self.image_operation.output_parameter_metadata.items():
                 port_id = "parameter." + str(key)
-                output_metadata = ParameterMetadata(dtype=value.dtype)
+                output_metadata = ParameterMetadata(data_policy=value.data_policy)
                 self.output_ports[port_id] = Port(is_input = False,
                                                   metadata=output_metadata,
                                                   port_id = port_id,

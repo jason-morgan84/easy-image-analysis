@@ -28,14 +28,14 @@ class ZProject(ImageOperation):
            
             
            
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt, 
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt, 
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1), 
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
-            input_parameter_metadata={"method": ParameterMetadata(dtype=DataPolicy.ValueString, 
+            input_parameter_metadata={"method": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                  user_input=True,
                                                                  ui_element="dropdown",
                                                                  ui_element_options={"values":["Sum intensity", "Mean intensity", "Min intensity", "Max intensity" ], "default": "Max intensity"})},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageInt,
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                      image_shape_constraints=Shape(c=-1, z=1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))},
 

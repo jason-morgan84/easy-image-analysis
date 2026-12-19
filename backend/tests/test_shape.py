@@ -103,7 +103,7 @@ def test_transpose_non_numpy_value():
 
 # send in new_shape not as Shape class 
 def test_transpose_non_shape_new_shape():
-    value = sample_data(dtype=DataPolicy.ImageInt,shape=(1,2,3,4))
+    value = sample_data(data_policy=DataPolicy.ImageInt,shape=(1,2,3,4))
     wrong_shape = [0,1,2,3]
     right_shape = Shape(c=0, z=1, y=2, x=3)
 
@@ -112,7 +112,7 @@ def test_transpose_non_shape_new_shape():
 
 # send in new_shape with inproper value (less than 0, greater than Shape.max_image_dimensions)
 def test_transpose_new_shape_incorrect_dimensions():
-    value = sample_data(dtype=DataPolicy.ImageInt,shape=(1,2,3,4))
+    value = sample_data(data_policy=DataPolicy.ImageInt,shape=(1,2,3,4))
     wrong_shape = Shape(c=5, z=1, y=2, x=3)
     right_shape = Shape(c=0, z=1, y=2, x=3)
 
@@ -127,7 +127,7 @@ def test_transpose_new_shape_incorrect_dimensions():
 # send in current_shape not as Shape class 
 def test_transpose_non_shape_current_shape():
 
-    value = sample_data(dtype=DataPolicy.ImageInt,shape=(1,2,3,4))
+    value = sample_data(data_policy=DataPolicy.ImageInt,shape=(1,2,3,4))
     wrong_shape = [0,1,2,3]
     right_shape = Shape(c=0, z=1, y=2, x=3)
 
@@ -137,7 +137,7 @@ def test_transpose_non_shape_current_shape():
 # send in new_shape with inproper value (less than 0, greater than Shape.max_image_dimensions)
 def test_transpose_current_shape_incorrect_dimensions():
 
-    value = sample_data(dtype=DataPolicy.ImageInt,shape=(1,2,3,4))
+    value = sample_data(data_policy=DataPolicy.ImageInt,shape=(1,2,3,4))
     wrong_shape = Shape(c=5, z=1, y=2, x=3)
     right_shape = Shape(c=0, z=1, y=2, x=3)
 
@@ -152,7 +152,7 @@ def test_transpose_current_shape_incorrect_dimensions():
 # Send in valid new_shape and value| output with expected shape |
 def test_transpose():
 
-    value = sample_data(dtype=DataPolicy.ImageInt,shape=(1,2,3,4))
+    value = sample_data(data_policy=DataPolicy.ImageInt,shape=(1,2,3,4))
     new_shape = Shape(c=3, z=2, y=1, x=0)
     current_shape = Shape(c=0, z=1, y=2, x=3)
 

@@ -51,7 +51,7 @@ class ImageOperation:
     def input_image_metadata(self, metadata):
         if metadata is not None:
             check_metadata_dictionary(metadata=metadata, 
-                           dtype=ImageMetadata,
+                           metadata_type=ImageMetadata,
                            identifier="input_image_metadata")
         self._input_image_metadata = metadata
 
@@ -64,7 +64,7 @@ class ImageOperation:
     def output_image_metadata(self, metadata):
         if metadata is not None:
             check_metadata_dictionary(metadata=metadata, 
-                           dtype=ImageMetadata,
+                           metadata_type=ImageMetadata,
                            identifier="output_image_metadata")
         self._output_image_metadata = metadata if metadata else None
 
@@ -77,7 +77,7 @@ class ImageOperation:
     def input_parameter_metadata(self, metadata):
         if metadata is not None:
             check_metadata_dictionary(metadata=metadata, 
-                           dtype=ParameterMetadata,
+                           metadata_type=ParameterMetadata,
                            identifier="input_parameter_metadata")
         self._input_parameter_metadata = metadata if metadata else None
     # if output_parameter_metadata exists, check its a dictionary of class ParameterMetadata
@@ -89,7 +89,7 @@ class ImageOperation:
     def output_parameter_metadata(self, metadata):
         if metadata is not None:
             check_metadata_dictionary(metadata=metadata, 
-                           dtype=ParameterMetadata,
+                           metadata_type=ParameterMetadata,
                            identifier="output_parameter_metadata")
         self._output_parameter_metadata = metadata if metadata else None
 
@@ -103,7 +103,7 @@ class ImageOperation:
         if input is not None:
             check_data_dictionary(data=input,
                                     metadata=self.input_image_metadata,
-                                    dtype=ImageMetadata,
+                                    metadata_type=ImageMetadata,
                                     identifier="input_image")
         self._input_image = input if input else None
 
@@ -115,7 +115,7 @@ class ImageOperation:
         if output is not None:
             check_data_dictionary(data=output,
                                     metadata=self.output_image_metadata,
-                                    dtype=ImageMetadata,
+                                    metadata_type=ImageMetadata,
                                     identifier="output_image")
         self._output_image = output if output else None
 
@@ -129,7 +129,7 @@ class ImageOperation:
         if input is not None:
             check_data_dictionary(data=input,
                                     metadata=self.input_parameter_metadata,
-                                    dtype=ParameterMetadata,
+                                    metadata_type=ParameterMetadata,
                                     identifier="input_parameter")
         self._input_parameter = input if input else None
 
@@ -142,7 +142,7 @@ class ImageOperation:
         if output is not None:
             check_data_dictionary(data=output,
                                     metadata=self.output_parameter_metadata,
-                                    dtype=ParameterMetadata,
+                                    metadata_type=ParameterMetadata,
                                     identifier="output_parameter")
         self._output_parameter = output if output else None
 
@@ -164,14 +164,14 @@ class ImageOperation:
         if self.input_image_metadata or self.input_image:
             check_data_dictionary_value(data=self.input_image,
                     metadata=self.input_image_metadata,
-                    dtype=ImageMetadata,
+                    metadata_type=ImageMetadata,
                     identifier="input_image")
 
         # if input_parameter exists, check its format
         if self.input_parameter_metadata or self.input_parameter:
             check_data_dictionary_value(data=self.input_parameter,
                        metadata=self.input_parameter_metadata,
-                       dtype=ParameterMetadata,
+                       metadata_type=ParameterMetadata,
                        identifier="input_parameter")
 
         # check that at least one output is defined:
@@ -197,14 +197,14 @@ class ImageOperation:
         if self.output_image is not None or self.output_image_metadata is not None:
             check_data_dictionary_value(data=self.output_image,
                                         metadata=self.output_image_metadata,
-                                        dtype=ImageMetadata,
+                                        metadata_type=ImageMetadata,
                                         identifier="output_image")
 
         # check output parameter metadata and data
         if self.output_parameter is not None or self.output_parameter_metadata is not None:
             check_data_dictionary_value(data=self.output_parameter,
                                         metadata=self.output_parameter_metadata,
-                                        dtype=ParameterMetadata,
+                                        metadata_type=ParameterMetadata,
                                         identifier="output_parameter")
            
         # check inputs have not changed

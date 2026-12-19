@@ -33,16 +33,16 @@ class FrontendTypeDescription:
         self.compatibleWith=compatibleWith
 
 class FrontendPortDescription:
-    def __init__ (self, name, id, dtype, user_input_method = "", user_input_options = {}, is_input=True):
+    def __init__ (self, name, id, data_policy, user_input_method = "", user_input_options = {}, is_input=True):
         self.name=name
         self.id=id
-        self.dtype=dtype
+        self.data_policy=data_policy
         self.is_input=is_input
         self.user_input_method = user_input_method
         self.user_input_options = user_input_options
     
     def __str__(self):
-        return(f"     {self.name} - id: {self.id}; dtype: {self.dtype}; is_input: {self.is_input}; user_input_method: {self.user_input_method}; user_input_options: {self.user_input_options}")
+        return(f"     {self.name} - id: {self.id}; data_policy: {self.data_policy}; is_input: {self.is_input}; user_input_method: {self.user_input_method}; user_input_options: {self.user_input_options}")
 
 def create_frontend_node_description(image_operation):
     """ 
@@ -73,27 +73,27 @@ def create_frontend_node_description(image_operation):
             #new_parameter = 
             parameters.append(FrontendPortDescription(id=port.port_id, 
                                                       name=port.port_name, 
-                                                      dtype=port.metadata.dtype.target_class.__name__, 
+                                                      data_policy=port.metadata.data_policy.target_class.__name__, 
                                                       is_input=True,
                                                       user_input_method = port.metadata.ui_element,
                                                       user_input_options = port.metadata.ui_element_options if port.metadata.ui_element_options != None else {"options" : "default"}))
         else:
             ports.append(FrontendPortDescription(id=port.port_id, 
                                                  name=port.port_name, 
-                                                 dtype=port.metadata.dtype.target_class.__name__, 
+                                                 data_policy=port.metadata.data_policy.target_class.__name__, 
                                                  is_input=True)
         )
     for port in test_node.output_ports.values():
         if port.metadata.user_input:
             parameters.append(FrontendPortDescription(id=port.port_id, 
                                                       name=port.port_name, 
-                                                      dtype=port.metadata.dtype.target_class.__name__, 
+                                                      data_policy=port.metadata.data_policy.target_class.__name__, 
                                                       is_input=False)
         )
         else:
             ports.append(FrontendPortDescription(id=port.port_id, 
                                                  name=port.port_name, 
-                                                 dtype=port.metadata.dtype.target_class.__name__, 
+                                                 data_policy=port.metadata.data_policy.target_class.__name__, 
                                                  is_input=False)
         )
     frontend_node_description.ports = ports
@@ -149,7 +149,7 @@ def import_luts(logger = [], path = lut_folder_location):
 
     return lut_list
 
-def create_image(input_image, luts = None, z=0, centre_y=0, centre_x=0, zoom=1.0,canvas_x=512,canvas_y=512):
+def create_image(input_image, luts_input = None, z=0, centre_y=0, centre_x=0, zoom=1.0,canvas_x=512,canvas_y=512):
     # inputs:
     #   input_image: np.ndarray of np.uint in format CZYX
     #   luts: dictionary of form {channel: lut_name} where channel is an integer representing an input_image channel number and lut_name is a key from lut_lists
@@ -171,32 +171,50 @@ def create_image(input_image, luts = None, z=0, centre_y=0, centre_x=0, zoom=1.0
                   "y": image_size_y,
                   "x": image_size_x}
 
-    # set default luts if luts not defined
-    if not luts:
-        luts = {}
-        loaded_luts = import_luts()
-        default_luts = {0:loaded_luts["Magenta hot"],
-                        1:loaded_luts["Cyan hot"],
-                        2:loaded_luts["Yellow"],
-                        3:loaded_luts["Greys"],
-                        4:loaded_luts["Magenta hot"],
-                        5:loaded_luts["Cyan hot"]}
+    # Define lut dictionary for each channel
+    luts = {}
+    # load LUTs
+    loaded_luts = import_luts()
+
+    # set default LUTs
+    default_luts = {0:loaded_luts["Magenta hot"],
+                    1:loaded_luts["Cyan hot"],
+                    2:loaded_luts["Yellow"],
+                    3:loaded_luts["Greys"],
+                    4:loaded_luts["Magenta hot"],
+                    5:loaded_luts["Cyan hot"]}
+
+    # if no luts_input, set LUTs as default LUTs
+    if not luts_input:
         for c in range(image_size_c):
             luts[c] = default_luts[c]
 
-    # check luts is a dictionary with integer keys, referencing channels, and np.arrays of shape (3,256) as values
-    if not isinstance(luts, dict):
-        raise TypeError(f"expected luts as dictionary, not {type(input_image)}")
+    # if luts_input is a dictionary, check keys integer channel values within acceptable range, check values are all loaded_luts keys, then set luts dictionary to
+    # each channel value
+    elif isinstance(luts_input,dict):
+        for key, value in luts_input.items():
+            if not isinstance(key, int):
+                raise TypeError(f"expected luts_input keys as integers, not '{type(key)}'")
+            if key < 0 or key > image_size_c:
+                raise ValueError(f"luts_input dictionary contains out of range key: {key}") 
+            if not isinstance(value, str):
+                raise TypeError(f"expected luts_input values as strings, not '{type(value)}'")
+            if value not in loaded_luts.keys():
+                raise ValueError(f"expected luts_input values as LUT id, not '{value}'") 
+        for c in range(image_size_c):
+            luts[c] = luts_input[c]
 
-    for key, value in luts.items():
-        if not isinstance(key, int):
-            raise TypeError(f"expected luts keys as integers, not {type(key)}")
-        if key < 0 or key > image_size_c:
-            raise ValueError(f"luts dictionary contains out of range key: {key}") 
-        if not isinstance(value, np.ndarray):
-            raise TypeError(f"expected luts values as np.ndarray, not {type(value)}")
-        if value.shape != (256,3):
-            raise ValueError(f"expected luts values as np.ndarray of shape (256,3), not {value.shape}")
+    # if luts_input is a string, check its in loaded_luts keys and set all channel luts to that LUT
+    elif isinstance(luts_input, str):
+        if luts_input in loaded_luts.keys():
+            for c in range(image_size_c):
+                luts[c] = loaded_luts[luts_input]
+        else:
+            raise ValueError(f"expected luts_input as LUT id, not '{luts_input}'") 
+        
+    # if its not a string or a dictionary, return a type error
+    else:
+        raise TypeError(f"expected luts_input as dictionary or string, not {type(input_image)}") 
 
     # check centre_y and centre_x integers within expected range
     # Limit values to within range of 0 - dimension_max

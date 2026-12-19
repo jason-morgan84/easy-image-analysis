@@ -18,15 +18,15 @@ class LoadImage(ImageOperation):
             docs="Loads an image given a path (as string) and shape as array of integers defining array dimensions of c, z, y and x in order",
             alerts=None,
             input_image_metadata={},
-            input_parameter_metadata={"path": ParameterMetadata(dtype=DataPolicy.ValueString, 
+            input_parameter_metadata={"path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                 user_input=True, ui_element="file_open",
                                                                 ui_element_options={"extensions":[".tif",".tiff"],
                                                                                     "default": str(os.path.join(backend_path,"images","test_image_8bit.tif" ))}), 
-                                      "shape": ParameterMetadata(dtype=DataPolicy.ValueString, 
+                                      "shape": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                  user_input=True,
                                                                  ui_element = "text",
                                                                  ui_element_options={"default":"ZCYX"}),},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageInt,
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                      image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))}, 
             )
@@ -44,20 +44,18 @@ class LoadImage(ImageOperation):
         except Exception as e:
             raise ImportError(f"failed to import image from tiff file: {e}")
 
-        # convert image file to correct dtype
+        # convert image file to correct data_policy
         try:
             # imread imports as 8 bit 0-255 data, so validate as ImageInt type first
             DataPolicy.ImageInt.validate(imported_image)
 
-            # then convert to output metadata dtype
-            imported_image = DataPolicy.ImageInt._convert(dtype=self.output_image_metadata["output"].dtype, value=imported_image)
+            # then convert to output metadata data_policy
+            imported_image = DataPolicy.ImageInt._convert(data_policy=self.output_image_metadata["output"].data_policy, value=imported_image)
             
-            #self.output_image_metadata["output"].dtype.validate(imported_image)
-            #imported_image = self.output_image_metadata["output"].dtype.numpy(imported_image)
-            
+           
             
         except Exception as e:
-            raise ImportError(f"failed to convert imported image into defined dtype: {e}")
+            raise ImportError(f"failed to convert imported image into defined data_policy: {e}")
 
         """loaded image could have 2, 3 or 4 dimensions. This is defined by shape, which is a string made up of the included dimensions in order.
         For use in WorkFlow, the image must be converted to 4 dimensions, with currently missing dimensions of size 1"""
@@ -118,15 +116,15 @@ class LoadImageBinary(LoadImage):
         self.docs="Loads a binary image given a path (as string) and shape as array of integers defining array dimensions of c, z, y and x in order"
         self.alerts=None
         self.input_image_metadata={}
-        input_parameter_metadata={"path": ParameterMetadata(dtype=DataPolicy.ValueString, 
+        input_parameter_metadata={"path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                             user_input=True, ui_element="file_open",
                                                             ui_element_options={"extensions":[".tif",".tiff"],
                                                                                 "default": str(os.path.join(project_root_dir,"backend","tests","test_images","test_image_binary.tif" ))}), 
-                                    "shape": ParameterMetadata(dtype=DataPolicy.ValueString, 
+                                    "shape": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                 user_input=True,
                                                                 ui_element = "text",
                                                                 ui_element_options={"default":"ZCYX"}),},
-        self.output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageBinary,
+        self.output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageBinary,
                                                      image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))}
             
@@ -139,10 +137,10 @@ class SaveImage(ImageOperation):
                 version="1.0.0",
                 docs="Saves an image given to a path",
                 alerts=None,
-                input_image_metadata={"input": ImageMetadata(dtype=DataPolicy.ImageInt,
+                input_image_metadata={"input": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                         image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                         image_map=Shape(c=0, z=1, y=2, x=3))}, 
-                input_parameter_metadata={"path": ParameterMetadata(dtype=DataPolicy.ValueString, 
+                input_parameter_metadata={"path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                     user_input=True, 
                                                                     ui_element="load",
                                                                     ui_element_options={"extensions":[".tif",".tiff"],

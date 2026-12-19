@@ -32,11 +32,11 @@ def test_correct_output():
 
     for port in output.ports:
         if port.name == "output":
-            assert port.dtype == "ImageInt"
+            assert port.data_policy == "ImageInt"
             assert port.id == "image.output"
             assert port.is_input == False
         if port.name == "intput":
-            assert port.dtype == "ImageInt"
+            assert port.data_policy == "ImageInt"
             assert port.id == "image.intput"
             assert port.is_input == True
 
@@ -44,7 +44,7 @@ def test_correct_output():
     assert "sigma" in [parameter.name for parameter in output.parameters]
     for parameter in output.parameters:
         if port.name == "sigma":
-            assert port.dtype == "ValueInt"
+            assert port.metadata.data_policy == "ValueInt"
             assert port.id == "parameter.sigma"
             assert port.is_input == True
             assert port.user_input_method == "integer"

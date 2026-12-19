@@ -12,11 +12,11 @@ class MissingVersion(ImageOperation):
             version="1.0",
             docs="Missing version number",
             alerts=None,
-            input_image = { "input":  ImageMetadata(dtype = DataPolicy.ImageInt,
+            input_image = { "input":  ImageMetadata(data_policy = DataPolicy.ImageInt,
                                                     image_shape_constraints = Shape(c=-1, z=-1, y=-1, x=-1),
                                                     image_map = Shape(c=0, z=1, y=2, x=3))},
             input_parameter = None,
-            output_image = { "output": ImageMetadata(dtype = DataPolicy.ImageInt,
+            output_image = { "output": ImageMetadata(data_policy = DataPolicy.ImageInt,
                                                      image_shape_constraints = Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map = Shape(c=0, z=1, y=2, x=3))}, 
             output_parameter = None

@@ -14,10 +14,10 @@ class CodeFailsRandomTesting(ImageOperation):
             version="1.0.1",
             docs="Functional code but produces invalid value",
             alerts=None,
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt,
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageFloat,
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageFloat,
                                                      image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))}, 
             )

@@ -7,7 +7,7 @@ from core.constants import DataPolicy
 from core.data_checks import sample_data
 from core.shape import Shape
 
-sample_metadata = ParameterMetadata(dtype=DataPolicy.ValueInt)
+sample_metadata = ParameterMetadata(data_policy=DataPolicy.ValueInt)
 # Input not Port class
 def test_incorrect_input():
     with pytest.raises(ConnectionError, match = "port class expected as source for connection"):

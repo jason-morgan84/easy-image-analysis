@@ -33,13 +33,13 @@ def test_initiation_not_image_operation():
                          node_id = "id")
 
 
-test_image_metadata = ImageMetadata(dtype = DataPolicy.ImageInt,
+test_image_metadata = ImageMetadata(data_policy = DataPolicy.ImageInt,
                                     image_shape_constraints= Shape(c=-1, z=-1, y=-1, x=-1),
                                     image_map = Shape(c=0, z=1, y=2, x=3))
-test_image = sample_data(dtype = DataPolicy.ImageInt, shape = (1,2,3,4))
-test_parameter_metadata = ParameterMetadata(dtype = DataPolicy.ValueInt)
-test_user_input_parameter_metadata = ParameterMetadata(dtype = DataPolicy.ValueInt, user_input=True,ui_element="integer",ui_element_options={"default":2})
-test_parameter = sample_data(dtype=DataPolicy.ValueInt)
+test_image = sample_data(data_policy = DataPolicy.ImageInt, shape = (1,2,3,4))
+test_parameter_metadata = ParameterMetadata(data_policy = DataPolicy.ValueInt)
+test_user_input_parameter_metadata = ParameterMetadata(data_policy = DataPolicy.ValueInt, user_input=True,ui_element="integer",ui_element_options={"default":2})
+test_parameter = sample_data(data_policy=DataPolicy.ValueInt)
 test_operation_1 = ImageOperation(name="Test Operation 1",
                                   id="test_operation_1",
                                   category = "None",
@@ -66,8 +66,8 @@ test_operation_2 = ImageOperation(name = "Test Operation 1",
                                 input_image_metadata = {"image 1": test_image_metadata, "image 2": test_image_metadata, "image 3": test_image_metadata},
                                 input_parameter_metadata = {"parameter 1": test_parameter_metadata, "parameter 2": test_user_input_parameter_metadata},
                                 output_image_metadata = {"output 1": test_image_metadata},
-                                output_parameter_metadata= {"out_param_1": ParameterMetadata(dtype=DataPolicy.ValueFloat),
-                                                            "out_param_2": ParameterMetadata(dtype=DataPolicy.ValueInt)}
+                                output_parameter_metadata= {"out_param_1": ParameterMetadata(data_policy=DataPolicy.ValueFloat),
+                                                            "out_param_2": ParameterMetadata(data_policy=DataPolicy.ValueInt)}
 )
 def function2(self):
     self.output_image = {'output 1': self.input_image['image 1']}
@@ -92,7 +92,7 @@ def test_initiation_number_inputs():
     assert "image.output 1" in test_node2.output_ports.keys()
     assert "parameter.out_param_1" in test_node2.output_ports.keys()
     assert "parameter.out_param_1" in test_node2.output_ports.keys()
-    assert test_node2.input_ports["parameter.parameter 2"].data == test_node2.input_ports["parameter.parameter 2"].metadata.dtype.numpy(
+    assert test_node2.input_ports["parameter.parameter 2"].data == test_node2.input_ports["parameter.parameter 2"].metadata.data_policy.dtype(
         test_node2.input_ports["parameter.parameter 2"].metadata.ui_element_options["default"])
 
 """pre tests"""
@@ -238,7 +238,7 @@ def test_data_flow_image_pass_through():
     #assert isinstance(pass_through_node.output_ports["image.output 1"].output_data, Image)
     print("\n\n\n\n",type(pass_through_node.output_ports["image.output 1"].data))
     # assert that output port output data is the expected data type
-    assert pass_through_node.output_ports["image.output 1"].data.dtype == pass_through_node.output_ports["image.output 1"].metadata.dtype.numpy
+    assert pass_through_node.output_ports["image.output 1"].data.dtype == pass_through_node.output_ports["image.output 1"].metadata.data_policy.dtype
 
     # assert that output port output pixel_array is expected shape
     assert pass_through_node.output_ports["image.output 1"].data.shape == pass_through_node.input_ports["image.image 1"].data.shape
@@ -257,7 +257,7 @@ test_parameter_pass_through = ImageOperation(name = "test_parameter_pass_through
                                     alerts = None,
                                     input_image_metadata = {"image 1": test_image_metadata},
                                     input_parameter_metadata = {"parameter 1": test_parameter_metadata},
-                                    output_parameter_metadata = {"out_param_1": ParameterMetadata(dtype=DataPolicy.ValueInt)}
+                                    output_parameter_metadata = {"out_param_1": ParameterMetadata(data_policy=DataPolicy.ValueInt)}
 )
 def parameter_pass_through(self):
 

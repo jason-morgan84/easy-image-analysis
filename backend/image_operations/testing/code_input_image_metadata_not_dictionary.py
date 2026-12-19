@@ -14,11 +14,11 @@ class CodeInputImageMetadataNotDictionary(ImageOperation):
             version="1.0.0",
             docs="Code where input_image_metadata is not a dictionary",
             alerts=None,
-            input_image_metadata=ImageMetadata(dtype=DataPolicy.ImageInt,
+            input_image_metadata=ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                           image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                           image_map=Shape(c=0, z=1, y=2, x=3)),
             input_parameter = None,
-            output_image_metadata = { "output": ImageMetadata(dtype=DataPolicy.ImageInt,
+            output_image_metadata = { "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                               image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                               image_map=Shape(c=0, z=1, y=2, x=3))},
             output_parameter = None

@@ -403,7 +403,7 @@ def test_get_image(test_workflow):
     assert "node.select_channel.3" in test_workflow.nodes.keys()
     assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
     test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
-    test_port.data = sample_data(dtype=test_port.metadata.dtype,
+    test_port.data = sample_data(data_policy=test_port.metadata.data_policy,
                                  shape=[1,1,512,512],
                                  zero=False)
 
@@ -444,7 +444,7 @@ def test_get_image_lockmap(test_workflow, test_lockmap):
     assert "node.select_channel.3" in test_workflow.nodes.keys()
     assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
     test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
-    test_data = sample_data(dtype=test_port.metadata.dtype,
+    test_data = sample_data(data_policy=test_port.metadata.data_policy,
                                  shape=[1,1,512,512],
                                  zero=False)
     test_lockmap["left_canvas"] = {"data": test_data,
@@ -522,7 +522,7 @@ def test_get_image_incorrect_value(test_workflow):
     assert "node.select_channel.3" in test_workflow.nodes.keys()
     assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
     test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
-    test_port.data = sample_data(dtype=test_port.metadata.dtype,
+    test_port.data = sample_data(data_policy=test_port.metadata.data_policy,
                                  shape=[1,1,512,512],
                                  zero=False)
 
@@ -544,7 +544,7 @@ def test_get_image_incorrect_type(test_workflow):
     assert "node.select_channel.3" in test_workflow.nodes.keys()
     assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
     test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
-    test_port.data = sample_data(dtype=test_port.metadata.dtype,
+    test_port.data = sample_data(data_policy=test_port.metadata.data_policy,
                                  shape=[1,1,512,512],
                                  zero=False)
 
@@ -563,7 +563,7 @@ def test_get_lock_image_lock(test_workflow, test_lockmap):
     assert "node.select_channel.1" in test_workflow.nodes.keys()
     assert "image.output" in test_workflow.nodes["node.select_channel.1"].output_ports.keys()
     test_port = test_workflow.nodes["node.select_channel.1"].output_ports["image.output"]
-    test_port.data = sample_data(dtype=test_port.metadata.dtype,
+    test_port.data = sample_data(data_policy=test_port.metadata.data_policy,
                                  shape=[1,1,512,512],
                                  zero=False)
 
@@ -603,7 +603,7 @@ def test_get_lock_image_unlock(test_workflow, test_lockmap):
     assert "node.select_channel.1" in test_workflow.nodes.keys()
     assert "image.output" in test_workflow.nodes["node.select_channel.1"].output_ports.keys()
     test_port = test_workflow.nodes["node.select_channel.1"].output_ports["image.output"]
-    test_port.data = sample_data(dtype=test_port.metadata.dtype,
+    test_port.data = sample_data(data_policy=test_port.metadata.data_policy,
                                 shape=[1,1,512,512],
                                 zero=False)
     """lock canvas"""

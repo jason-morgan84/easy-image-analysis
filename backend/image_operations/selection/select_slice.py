@@ -28,14 +28,14 @@ class SelectSlice(ImageOperation):
            
             
            
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt, 
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt, 
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1), 
                                                   image_map=Shape(c=1, z=0, y=2, x=3))},
-            input_parameter_metadata={"slice": ParameterMetadata(dtype=DataPolicy.ValueInt, 
+            input_parameter_metadata={"slice": ParameterMetadata(data_policy=DataPolicy.ValueInt, 
                                                                  user_input=True,
                                                                  ui_element="integer", 
                                                                  ui_element_options={"type": "slider", "min": 0, "max": 10, "step": 1, "slider": False, "default": 0})},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageInt,
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                      image_shape_constraints=Shape(c=-1, z=1, y=-1, x=-1),
                                                      image_map=Shape(c=1, z=0, y=2, x=3))},
 
