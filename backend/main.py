@@ -357,13 +357,19 @@ async def get_lock_image(request: Request,
 
 # uses FastAPI StreamingResponse to send error data collected from workflow.update_graph run in background to the UI
 @app.get("/errors")
-async def stream_errors():
+async def stream_errors(request: Request):
     async def event_generator():
         while True:
-            # pauses here while waiting for changes to error_queue
-            errors = await error_queue.get()
-            # SSE format requires "data: <payload>\n\n"
-            yield f"data: {json.dumps(errors)}\n\n"
+            if await request.is_disconnected():
+                break
+            try:
+                # Wait briefly so the loop periodically checks for disconnects
+                errors = await asyncio.wait_for(error_queue.get(), timeout=0.5)
+                if errors is None:  # to break the loop in testing
+                    break
+                yield f"data: {json.dumps(errors)}\n\n"
+            except asyncio.TimeoutError:
+                continue
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 

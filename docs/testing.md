@@ -402,6 +402,8 @@ Details of complete Backend and frontend unit testing.
 |get_lock_image|pass invalid port|return status failed|
 |get_lock_image|pass no node|return status failed|
 |get_lock_image|pass no port|return status failed|
+|update_graph|run normally with a graph that will generate errors| check errors are pushed to error_queue|
+|stream_errors|run update_graph with a graph that will generate errors| errors are received with correct format/payload|
 *Note that remove returns completed if the item is not present in the workflow dictionaries after function run - for invalid node or connection keys, it will always return completed
 **For now, behaviour here is to return a blank image for incorrect port/node (to return a blank image on window instantiation) but an error in other cases. This may change.
 

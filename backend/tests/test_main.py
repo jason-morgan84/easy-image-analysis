@@ -1,4 +1,4 @@
-from main import app, get_workflow, get_locked_canvas_map
+from main import app, get_workflow, get_locked_canvas_map, update_graph
 from core.frontend_operations import FrontendNodeDescription
 from fastapi.testclient import TestClient
 import pytest
@@ -10,7 +10,12 @@ import numpy as np
 import base64
 import io
 import copy
+import json
 from PIL import Image
+import main
+import asyncio
+from httpx import AsyncClient, ASGITransport
+
 
 client = TestClient(app)
 
@@ -684,3 +689,72 @@ def test_get_lock_image_no_port(test_workflow, test_lockmap):
     assert data["status"] == "failed"
 
     assert "left_canvas" not in test_lockmap.keys()
+
+# check update_graph generates errors
+def test_update_graph(test_workflow):
+
+    log_length = len(test_workflow.workflow_logger)
+    assert(log_length == 0)
+    update_graph(test_workflow)
+
+    assert(len(test_workflow.workflow_logger)==1)
+    assert("cannot update graph" in test_workflow.workflow_logger[0].message)
+
+# test generated errors are passed to error_queue
+@pytest.mark.asyncio
+async def test_update_graph_pushes_to_queue(test_workflow, monkeypatch):
+    # set up variables for main_loop and error_queue
+    loop = asyncio.get_running_loop()
+    test_queue = asyncio.Queue()
+
+    # set variables to main_loop and error_queue
+    monkeypatch.setattr(main, "main_loop", loop)
+    monkeypatch.setattr(main, "error_queue", test_queue)
+
+    # run update_graph
+    main.update_graph(test_workflow)
+
+    # pause
+    await asyncio.sleep(0.01)
+
+    # check the error is in the queue
+    assert not test_queue.empty()
+    queued_errors = await test_queue.get()
+    assert len(queued_errors) == 1
+    assert "Cannot update graph" in queued_errors[0]
+
+@pytest.mark.asyncio
+async def test_stream_errors(test_workflow, monkeypatch):
+    # set up variables for main_loop and error_queue
+    loop = asyncio.get_running_loop()
+    test_queue = asyncio.Queue()
+
+    # set variables to main_loop and error_queue
+    monkeypatch.setattr(main, "main_loop", loop)
+    monkeypatch.setattr(main, "error_queue", test_queue)
+
+    # run update_graph
+    main.update_graph(test_workflow)
+    # pause
+    await asyncio.sleep(0.01)
+
+    # sends in none to break the while loop
+    await test_queue.put(None)
+
+    # Connect to the FastAPI app asynchronously
+    transport = ASGITransport(app=main.app)
+
+    async with AsyncClient(transport=transport, base_url="http://test") as test_client:
+        # Open the streaming connection and get response
+        async with test_client.stream("GET", "/errors") as response:
+            assert response.status_code == 200
+            
+            lines = [line async for line in response.aiter_lines() if line]
+
+    # check formatting (starts with data: [...]") and payload
+    assert len(lines) == 1
+    assert lines[0].startswith("data: ")
+    
+    payload = json.loads(lines[0].removeprefix("data: "))
+    assert len(payload) == 1
+    assert "Cannot update graph" in payload[0]
