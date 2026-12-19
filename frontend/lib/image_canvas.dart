@@ -69,14 +69,14 @@ class ImageData {
         else
         {
           List<String> errorDetails = List<String>.from(responseDecode['error']);
-          errorController.popDialog("Error", "Image data can't be loaded.", errorDetails);
+          errorController.popDialogue("Error", "Image data can't be loaded.", errorDetails);
           canvasController.isMock = true;
           return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
         }
       }
       else 
       {
-        errorController.popDialog("Error", "Connection failed on generate image data.",[]);
+        errorController.popDialogue("Error", "Connection failed on generate image data.",[]);
         canvasController.isMock = true;
         return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
       }

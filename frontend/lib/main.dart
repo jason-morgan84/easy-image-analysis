@@ -135,7 +135,7 @@ class _MyHomePageState extends State<MyHomePage> {
     super.initState();
     _errorService.listenForErrors((errors) {
       if (!mounted) return;
-      errorController.popDialog("Update Error", "Error updating graph.", errors, requireDetails: true);
+      errorController.popDialogue("Update Error", "Error updating graph.", errors, requireDetails: true);
       
       /*ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
