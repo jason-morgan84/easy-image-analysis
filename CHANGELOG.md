@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+## [2.2.0] - 2026-12-19
+
 ### Added
 - 1.0x zoom and zoom to fit buttons on ImageCanvas
 - Zoom in by double clicking and zoom out by right clicking on ImageCanvas
@@ -24,7 +26,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changed workflow add_node to receive the string ID of an ImageOperation, not an item of ImageOperation class
 - updated errorDialogController to check for muted error messages before displaying, and with optional boolean "requires details" flag (default false)
 - updated errorDialogController to take error details as a list rather than a string
-
 
 ### ImageOperations
 - Subtract background
