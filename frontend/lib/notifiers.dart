@@ -72,7 +72,7 @@ class ImageStateController extends ChangeNotifier
       {
         isLocked = !isLocked;
         List<String> errorDetails = List<String>.from(responseDecode['error']);
-        errorController.popDialog("Error", "API failed locking canvas.", errorDetails);
+        errorController.popDialogue("Error", "API failed locking canvas.", errorDetails);
         notifyListeners();
       }
       else 
@@ -83,7 +83,7 @@ class ImageStateController extends ChangeNotifier
     else
     {
       isLocked = !isLocked;
-      errorController.popDialog("Error", "Connection failed locking canvas",[]);
+      errorController.popDialogue("Error", "Connection failed locking canvas",[]);
       notifyListeners();
     }
 
@@ -95,7 +95,7 @@ ImageStateController leftCanvas = ImageStateController(canvasID: "left_canvas");
 ImageStateController rightCanvas = ImageStateController(canvasID: "right_canvas");
 
 
-class ErrorDialogController extends ChangeNotifier
+class ErrorDialogueController extends ChangeNotifier
 {
   bool visible = false;
   String? title;
@@ -103,7 +103,7 @@ class ErrorDialogController extends ChangeNotifier
   List<String> details = [];
   List<String> mutedMessages = ["Cannot update graph without defined start nodes"];
 
-  void popDialog(String sentTitle, String sentMessage, List<String> sentDetails, {requireDetails = false})
+  void popDialogue(String sentTitle, String sentMessage, List<String> sentDetails, {requireDetails = false})
   {
     // if the message would be a muted error message, then return
     if (mutedMessages.any(sentMessage.contains)) return;
@@ -125,11 +125,11 @@ class ErrorDialogController extends ChangeNotifier
     notifyListeners();
   }
 
-  void killDialog()
+  void killDialogue()
   {
     visible = false;
     notifyListeners();
   }
 }
 
-ErrorDialogController errorController = ErrorDialogController();
+ErrorDialogueController errorController = ErrorDialogueController();

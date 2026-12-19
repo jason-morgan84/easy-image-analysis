@@ -409,8 +409,8 @@ Details of complete Backend and frontend unit testing.
 
 # 2. Frontend
 
-## 2.1.1 graph_canvas.dart
-### 2.1.1.1 CustomNodeEditorController
+## 2.1 graph_canvas.dart
+### 2.1.1 CustomNodeEditorController
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 |add_nodes |add node with "completed" response|node added to graph|
@@ -451,7 +451,7 @@ Details of complete Backend and frontend unit testing.
 |WorkflowCanvas | NodeCanvas and NodePalette render as expected|
 |WorkflowCanvas | Using context menu to send a node output to a ImageStateController notifier works as expected|
 
-## 2.1.2 image_canvas.dart
+## 2.2 image_canvas.dart
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 |getImageData|Call getImageData with succesful response from API| returns expected data|
@@ -460,14 +460,32 @@ Details of complete Backend and frontend unit testing.
 |onLockImage|Call onLockImage with succesful response from API| returns expected data|
 |onLockImage|Call onLockImage with failed response from API| reverts isLocked and pops errorController|
 |onLockImage|Call onLockImage with failed connection| reverts isLocked and pops errorController|
-### 2.1.2.1 ImageCanvas Widget
+
+### 2.2.1 ImageCanvas Widget
 |Component  | Test  |
 |:--        |:--    |
 |ImageCanvas|Widget is not shown until image data returned|
 |ImageCanvas|Widget is shown once image data returned|
 |ImageCanvas|Widget reacts as expected to changing Z-slice through slider|
 
-## 2.2 Smoke test
+## 2.3 notifiers.dart
+|Component  | Test  | Expected Outcome  | 
+|:--        |:--    |:--                |
+|errorController|send in valid, non-muted error| notifies listeners on a valid error|
+|errorController|send in valid, muted error|doesn't show dialog or notify listeners when main message is muted|
+|errorController|send in valid error with a muted detail| notifies listeners but doesn't included muted detail
+|errorController|send in valid error with all details muted and requireDetails=True|does not show dialog or notify listeners|
+|errorController|call killDialog when visible == true| sets visible to false and notifies listeners|
+
+## 2.4 errorDialogue
+|Component  | Test  | Expected Outcome  | 
+|:--        |:--    |:--                |
+|errorDialogue|errorController has no details|show expected text with no details|
+|errorDialogue|errorController has details|show expected text with details<br>details expands correctly when clicked|
+|errorDialogue|click ok|errorController.visible becomes false|
+
+
+## 2.5 Smoke test
 This tests a series of actions while API and frontend are connected. After each action, checks for AlertDialogs titled error signifying problems:
 * Drags Load Image node to canvas
 * Drags Select Channel node to canvas
