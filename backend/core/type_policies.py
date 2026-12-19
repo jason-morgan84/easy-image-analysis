@@ -57,39 +57,39 @@ class BasePolicy:
             if cls.min_value is not None and val < cls.min_value:
                 raise ValueError(f"value below minimum value: {cls.policy_reference} has min_value of {cls.min_value}, not {val}") 
     @classmethod
-    def to(cls, value, dtype):
-        # if to is called with no dtype, return input value
-        if dtype == None:
+    def to(cls, value, data_policy):
+        # if to is called with no data_policy, return input value
+        if data_policy == None:
             return value.copy()
                
         # check value meets definition of self.data_type
         try: 
             cls.validate(value)
         except Exception as e:
-            raise ValueError(f"data for conversion from {cls.policy_reference} to {dtype} does not meet constraints: {e}")
+            raise ValueError(f"data for conversion from {cls.policy_reference} to {data_policy} does not meet constraints: {e}")
 
-        # check dtype is permitted type to convert self.data_type to
+        # check data_policy is permitted type to convert self.data_type to
         cls.permitted_conversions = [] if cls.permitted_conversions == None else cls.permitted_conversions
         cls.warned_conversions = [] if cls.warned_conversions == None else cls.warned_conversions
-        if dtype in cls.permitted_conversions or dtype in cls.warned_conversions or dtype == cls.policy_reference:
-            # if acceptable dtype, carry out conversion
+        if data_policy in cls.permitted_conversions or data_policy in cls.warned_conversions or data_policy == cls.policy_reference:
+            # if acceptable data_policy, carry out conversion
             try:
-                output = cls._convert(value, dtype)
+                output = cls._convert(value, data_policy)
             except Exception as e:
-                raise ValueError(f"error in conversion from {cls.policy_reference} to {dtype}: {e}")
+                raise ValueError(f"error in conversion from {cls.policy_reference} to {data_policy}: {e}")
         else:
-            raise ValueError(f"conversion from {cls.policy_reference} to {dtype} not permitted")
+            raise ValueError(f"conversion from {cls.policy_reference} to {data_policy} not permitted")
 
-        # validate conversion is correct format for dtype
+        # validate conversion is correct format for data_policy
         try:
-            dtype.validate(output)
+            data_policy.validate(output)
         except Exception as e:
-            raise ValueError(f"converted data does not validate as {dtype}: {e}")
+            raise ValueError(f"converted data does not validate as {data_policy}: {e}")
         return output
     
     @classmethod
-    def _convert(cls, value, dtype):
-        raise NotImplementedError(f"type conversions not yet implemented for data type {cls.policy_reference} to {dtype}")
+    def _convert(cls, value, data_policy):
+        raise NotImplementedError(f"type conversions not yet implemented for data type {cls.policy_reference} to {data_policy}")
 
 class ImageInt(BasePolicy):
     policy_reference = DataPolicy.ImageInt
@@ -104,15 +104,15 @@ class ImageInt(BasePolicy):
     id = "8-bit image (integer)"
 
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ImageFloat:
-            return dtype.dtype(value/255).copy()
-        elif dtype == DataPolicy.ImageBinary:
-            return dtype.dtype(np.round((value/255))).copy()
-        elif dtype == DataPolicy.ImageInt and dtype == cls.policy_reference:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ImageFloat:
+            return data_policy.dtype(value/255).copy()
+        elif data_policy == DataPolicy.ImageBinary:
+            return data_policy.dtype(np.round((value/255))).copy()
+        elif data_policy == DataPolicy.ImageInt and data_policy == cls.policy_reference:
             return value.copy()
         else:
-            raise TypeError(f"ImageInt cannot be converted to type {dtype}")
+            raise TypeError(f"ImageInt cannot be converted to type {data_policy}")
 
 class ImageFloat(BasePolicy):
     policy_reference = DataPolicy.ImageFloat
@@ -126,15 +126,15 @@ class ImageFloat(BasePolicy):
     colour = "#0055d4"
     id = "8-bit image (float)"
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ImageInt:
-            return dtype.dtype(np.round(value * 255)).copy()
-        elif dtype == DataPolicy.ImageBinary:
-            return dtype.dtype(np.round(value)).copy()
-        elif dtype == DataPolicy.ImageFloat:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ImageInt:
+            return data_policy.dtype(np.round(value * 255)).copy()
+        elif data_policy == DataPolicy.ImageBinary:
+            return data_policy.dtype(np.round(value)).copy()
+        elif data_policy == DataPolicy.ImageFloat:
             return value.copy()
         else:
-            raise TypeError(f"ImageFloat cannot be converted to type {dtype}")
+            raise TypeError(f"ImageFloat cannot be converted to type {data_policy}")
 
 class ImageBinary(BasePolicy):
     policy_reference = DataPolicy.ImageBinary
@@ -151,15 +151,15 @@ class ImageBinary(BasePolicy):
     default_lut_id = "Binary"
 
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ImageFloat:
-            return dtype.dtype(value*255).copy()
-        elif dtype == DataPolicy.ImageInt:
-            return dtype.dtype(value*255).copy()
-        elif dtype == DataPolicy.ImageBinary:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ImageFloat:
+            return data_policy.dtype(value*255).copy()
+        elif data_policy == DataPolicy.ImageInt:
+            return data_policy.dtype(value*255).copy()
+        elif data_policy == DataPolicy.ImageBinary:
             return value.copy()
         else:
-            raise TypeError(f"ImageBinary cannot be converted to type {dtype}")
+            raise TypeError(f"ImageBinary cannot be converted to type {data_policy}")
 
 class ImageSegmented(BasePolicy):
     policy_reference = DataPolicy.ImageSegmented
@@ -175,15 +175,15 @@ class ImageSegmented(BasePolicy):
     default_lut_id = "Segmented"
 
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ImageFloat:
-            return dtype.type(value*255).copy()
-        elif dtype == DataPolicy.ImageInt:
-            return dtype.type(value*255).copy()
-        elif dtype == DataPolicy.ImageSegmented:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ImageFloat:
+            return data_policy.dtype(value*255).copy()
+        elif data_policy == DataPolicy.ImageInt:
+            return data_policy.dtype(value*255).copy()
+        elif data_policy == DataPolicy.ImageSegmented:
             return value.copy()
         else:
-            raise TypeError(f"ImageSegmented cannot be converted to type {dtype}")
+            raise TypeError(f"ImageSegmented cannot be converted to type {data_policy}")
         
 class ValueInt(BasePolicy):
     policy_reference = DataPolicy.ValueInt
@@ -195,13 +195,13 @@ class ValueInt(BasePolicy):
     id = "integer value"
 
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ValueFloat:
-            return dtype.dtype(value).copy()
-        elif dtype == DataPolicy.ValueInt:
-            return dtype.dtype(value).copy()
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ValueFloat:
+            return data_policy.dtype(value).copy()
+        elif data_policy == DataPolicy.ValueInt:
+            return data_policy.dtype(value).copy()
         else:
-            raise TypeError(f"ValueInt cannot be converted to type {dtype}")
+            raise TypeError(f"ValueInt cannot be converted to type {data_policy}")
 
 class ValueFloat(BasePolicy):
     policy_reference = DataPolicy.ValueFloat
@@ -212,13 +212,13 @@ class ValueFloat(BasePolicy):
     colour = "#8800aa"
     id = "float value"
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ValueInt:
-            return dtype.dtype(np.round(value)).copy()
-        elif dtype == DataPolicy.ValueFloat:
-            return dtype.dtype(value).copy()
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ValueInt:
+            return data_policy.dtype(np.round(value)).copy()
+        elif data_policy == DataPolicy.ValueFloat:
+            return data_policy.dtype(value).copy()
         else:
-            raise TypeError(f"ValueFloat cannot be converted to type {dtype}")
+            raise TypeError(f"ValueFloat cannot be converted to type {data_policy}")
 
 class ArrayInt(BasePolicy):
     policy_reference = DataPolicy.ArrayInt
@@ -231,13 +231,13 @@ class ArrayInt(BasePolicy):
     id = "integer array"
 
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ArrayFloat:
-            return dtype.dtype(value).copy()
-        elif dtype == DataPolicy.ArrayInt:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ArrayFloat:
+            return data_policy.dtype(value).copy()
+        elif data_policy == DataPolicy.ArrayInt:
             return value.copy()
         else:
-            raise TypeError(f"ArrayInt cannot be converted to type {dtype}")
+            raise TypeError(f"ArrayInt cannot be converted to type {data_policy}")
 
 class ArrayFloat(BasePolicy):
     policy_reference = DataPolicy.ArrayFloat
@@ -249,13 +249,13 @@ class ArrayFloat(BasePolicy):
     colour = "#44aa00"
     id = "float array"
     @classmethod
-    def _convert(cls, value, dtype):
-        if dtype == DataPolicy.ArrayInt:
-            return dtype.dtype(np.round(value)).copy()
-        elif dtype == DataPolicy.ArrayFloat:
+    def _convert(cls, value, data_policy):
+        if data_policy == DataPolicy.ArrayInt:
+            return data_policy.dtype(np.round(value)).copy()
+        elif data_policy == DataPolicy.ArrayFloat:
             return value.copy()
         else:
-            raise TypeError(f"ArrayFloat cannot be converted to type {dtype}")
+            raise TypeError(f"ArrayFloat cannot be converted to type {data_policy}")
 
 class ValueString(BasePolicy):
     policy_reference = DataPolicy.ValueString

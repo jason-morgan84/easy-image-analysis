@@ -25,14 +25,14 @@ class BackgroundSubtract(ImageOperation):
             docs= "Applies an auto threshold method to an entire image (including all present channels and z-slices) based on one of a number of auto thresholding methods.",
             alerts= "Background subtract can be slow for large images or images with multiple slices or channels, particular when the radius is high.", 
 
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt, 
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt, 
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1), 
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
-            input_parameter_metadata={"radius": ParameterMetadata(dtype=DataPolicy.ValueInt, 
+            input_parameter_metadata={"radius": ParameterMetadata(data_policy=DataPolicy.ValueInt, 
                                                                  user_input=True,
                                                                  ui_element="integer",
                                                                  ui_element_options={"slider": True, "min": 0, "max": 10, "step": 1, "default": 3})},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageInt,
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                             image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                             image_map=Shape(c=0, z=1, y=2, x=3))},
 

@@ -23,14 +23,14 @@ class SobelFilter(ImageOperation):
             docs= "Carries out edge detection by convolving the image with two 3x3 sobel kernels, one to find horizontal edges and the other to find vertical edges.",
             alerts=None, 
 
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt, 
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt, 
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1), 
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
-            input_parameter_metadata={"Options": ParameterMetadata(dtype=DataPolicy.ValueString, 
+            input_parameter_metadata={"Options": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                  user_input=True,
                                                                  ui_element="dropdown",
                                                                  ui_element_options={"values":["All edges", "Horizontal edges", "Vertical edges"], "default": "All edges"})},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageInt,
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                             image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                             image_map=Shape(c=0, z=1, y=2, x=3))},
 

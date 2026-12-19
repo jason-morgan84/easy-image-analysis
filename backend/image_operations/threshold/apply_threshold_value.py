@@ -25,11 +25,11 @@ class ApplyThresholdValue(ImageOperation):
             docs= "Applys a given threshold value to all channels and stacks in image, results in a binary output.",
             alerts=None, 
 
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt, 
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt, 
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1), 
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
-            input_parameter_metadata={"threshold": ParameterMetadata(dtype=DataPolicy.ValueInt)},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageBinary,
+            input_parameter_metadata={"threshold": ParameterMetadata(data_policy=DataPolicy.ValueInt)},
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageBinary,
                                                      image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))},
 

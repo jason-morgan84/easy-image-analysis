@@ -14,13 +14,13 @@ class CodeOutputMissing(ImageOperation):
             version="1.0.1",
             docs = "Doesn't provide an output",
             alerts=None,
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt,
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageInt,
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                      image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))}, 
-            output_parameter_metadata={"output2":ParameterMetadata(dtype=DataPolicy.ValueInt)}
+            output_parameter_metadata={"output2":ParameterMetadata(data_policy=DataPolicy.ValueInt)}
             )
     def execute(self):
         self.output_parameter = {}

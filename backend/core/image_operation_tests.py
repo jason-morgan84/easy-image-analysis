@@ -49,7 +49,7 @@ import_function_errors = [TestItem("Compatible function found","compatible modul
         TestItem("Output image dictionary* has output image metadata dictionary", "data present with no metadata: 'output_image'","N\\A",  "code_output_image_no_metadata"),
         TestItem("Output image metadata dictionary* has output image dictionary", "metadata present with no data: 'output_image'","N\\A",  "code_output_image_metadata_with_no_data"),
         TestItem("Each output image* has a key-matched metadata description","key present in data dictionary 'output_image'","N\\A",  "code_output_image_data_with_no_metadata_key"),
-        TestItem("Output images* have expected data type", "data dictionary value for 'output_image' does not pass dtype validation","N\\A",  "code_output_image_data_wrong_type"),
+        TestItem("Output images* have expected data type", "data dictionary value for 'output_image' does not pass data_policy validation","N\\A",  "code_output_image_data_wrong_type"),
         TestItem("Output images* have expected shape", "image shape for 'output_image' does not match metadata","N\\A",  "code_output_image_data_wrong_shape"),
         TestItem("Metadata for output parameters* is a dictionary", "expected metadata 'output_parameter_metadata' to be dictionary","N\\A",  "code_output_parameter_metadata_not_dictionary"),
         TestItem("Metadata for output parameters* is a dictionary of ParameterMetadata", "for metadata dictionary 'output_parameter_metadata', expected values of type", "N\\A", "code_output_parameter_metadata_not_dictionary_parametermetadata"),
@@ -57,7 +57,7 @@ import_function_errors = [TestItem("Compatible function found","compatible modul
         TestItem("Output parameter dictionary* has output parameter metadata dictionary", "data present with no metadata: 'output_parameter'","N\\A",  "code_output_parameter_no_metadata"),
         TestItem("Output parameter metadata dictionary* has output parameter dictionary", "metadata present with no data: 'output_parameter'","N\\A",  "code_output_parameter_metadata_with_no_data"),
         TestItem("Each output parameter* has a key-matched metadata description","key present in data dictionary 'output_parameter'","N\\A",  "code_output_parameter_data_with_no_metadata_key"),
-        TestItem("Output parameters* have expected data type", "data dictionary value for 'output_parameter' does not pass dtype validation","N\\A", "code_output_parameter_data_wrong_type"),
+        TestItem("Output parameters* have expected data type", "data dictionary value for 'output_parameter' does not pass data_policy validation","N\\A", "code_output_parameter_data_wrong_type"),
         TestItem("Function executes", "error executing operation","N\\A",  "code_invalid"),
         TestItem("Function does not alter input values", "operation altered input values", "N\\A",  "code_alters_input"),
         TestItem("Function failed testing with randomised data","failed module testing", "N\\A"),
@@ -136,7 +136,7 @@ def test_image_operation(image_operation_name, image_operation_folder, sample_im
                     lines.append(f"\nOutput image '{key}' saved to {os.path.join(test_image_output_location, imported_function.id + "_" + key + "_output.tif")}")
             if imported_function.output_parameter:
                 for key, value in imported_function.output_parameter.items():
-                    if imported_function.output_parameter_metadata[key].dtype.is_array is False:
+                    if not imported_function.output_parameter_metadata[key].data_policy.dcontainer:
                         lines.append(f"\nOutput parameter '{key}': {value}")
                     else:
                         lines.append(f"\nOutput parameter '{key}':")
@@ -154,13 +154,13 @@ def test_sample_data(imported_function):
         input_image = {}
         # first modifies sample image data to function requirements
         for key, value in imported_function.input_image_metadata.items():
-            # load input image(s) that matches image_type (binarised or non-binarised) and adjust to image dtype
-            if value.dtype == DataPolicy.ImageBinary:
+            # load input image(s) that matches image_type (binarised or non-binarised) and adjust to image data_policy
+            if value.data_policy == DataPolicy.ImageBinary:
                 image = LoadImageBinary().load_image(os.path.join(test_image_location, "test_image_binary.tif"), shape = "ZCYX")
             else:
                 image = LoadImage().load_image(path = os.path.join(test_image_location, "test_image_8bit.tif"), shape = "ZCYX")
-                if value.dtype == DataPolicy.ImageFloat:
-                    image = DataPolicy.ImageInt.to(dtype=DataPolicy.ImageFloat, value=image)
+                if value.data_policy == DataPolicy.ImageFloat:
+                    image = DataPolicy.ImageInt.to(data_policy=DataPolicy.ImageFloat, value=image)
 
             # adjust to shape
             shape = {}
@@ -184,7 +184,7 @@ def test_sample_data(imported_function):
         try:
             check_data_dictionary_value(data = input_image,
                                         metadata=imported_function.input_image_metadata,
-                                        dtype=ImageMetadata,
+                                        metadata_type=ImageMetadata,
                                         identifier = "input_image")
         except Exception as e:
             raise RuntimeError(f"error creating test image data for function: {e}")
@@ -201,7 +201,7 @@ def test_sample_data(imported_function):
         if output_image:
             try:
                 for key, value in output_image.items():
-                    image_to_save = imported_function.output_image_metadata[key].dtype._convert(value = value, dtype=DataPolicy.ImageInt)
+                    image_to_save = imported_function.output_image_metadata[key].data_policy._convert(value = value, data_policy=DataPolicy.ImageInt)
                     SaveImage().save_image(image = image_to_save, 
                                         path = os.path.join(test_image_output_location, imported_function.id +"_"+ key + "_output.tif"))
                     print(os.path.join(test_image_output_location, imported_function.id +"_"+ key + "_output.tif"))

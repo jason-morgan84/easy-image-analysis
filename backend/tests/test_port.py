@@ -56,38 +56,38 @@ def test_port_without_metadata():
               metadata=None)
 
 """data setter"""
-# For scalar data, pass in data that is not of type metadata.dtype.numpy | TypeError: data passed to port with unexpected dtype; for port {self.port_id} expected {self.metadata.dtype.numpy}
+# For scalar data, pass in data that is not of type metadata.data_policy.dtype | TypeError: data passed to port with unexpected data_policy; for port {self.port_id} expected {self.metadata.data_policy.dtype}
 def test_unexpected_scalar_data():
 
     test_port = Port (port_id = "test",
                       port_name="test",
                       node_id = "test",
                       is_input=True,
-                      metadata = ParameterMetadata(dtype = DataPolicy.ValueInt))
+                      metadata = ParameterMetadata(data_policy = DataPolicy.ValueInt))
     with pytest.raises(TypeError, match = "port 'test.test' set to value that does not pass validation as DataPolicy.ValueInt"):
         test_port.data = 25
 
-# For image or array data, pass in data that is not of type np.ndarray | TypeError: data passed to port with unexpected dtype; for port {self.port_id} expected np.ndarray
+# For image or array data, pass in data that is not of type np.ndarray | TypeError: data passed to port with unexpected data_policy; for port {self.port_id} expected np.ndarray
 def test_unexpected_array_not_array():
 
     test_port = Port (port_id = "test",
                       port_name="test",
                       node_id = "test",
                       is_input=True,
-                      metadata = ImageMetadata(dtype = DataPolicy.ImageInt,
+                      metadata = ImageMetadata(data_policy = DataPolicy.ImageInt,
                                                 image_map = Shape(c = 0, z = 1, y = 2, x = 3),
                                                 image_shape_constraints = Shape(c = -1, z = -1, y = -1, x = -1)))
     with pytest.raises(TypeError, match = "port 'test.test' set to value that does not pass validation as DataPolicy.ImageInt"):
         test_port.data = 25
 
-# For image or array data, pass in data that is not a ndarray of type metadata.dtype | TypeError: data passed to port with unexpected dtype; for port {self.port_id} expected {self.metadata.dtype.numpy}
+# For image or array data, pass in data that is not a ndarray of type metadata.data_policy | TypeError: data passed to port with unexpected data_policy; for port {self.port_id} expected {self.metadata.data_policy.numpy}
 def test_unexpected_array_incorrect_dtype():
 
     test_port = Port (port_id = "test",
                       port_name="test",
                       node_id = "test",
                       is_input=False,
-                      metadata = ImageMetadata(dtype = DataPolicy.ImageInt,
+                      metadata = ImageMetadata(data_policy = DataPolicy.ImageInt,
                                                 image_map = Shape(c = 0, z = 1, y = 2, x = 3),
                                                 image_shape_constraints = Shape(c = -1, z = -1, y = -1, x = -1)))
     with pytest.raises(TypeError, match = "port 'test.test' set to value that does not pass validation as DataPolicy.ImageInt"):
@@ -101,14 +101,14 @@ def test_incorrect_shape_arguement():
                           port_name="test",
                         node_id = "test",
                         is_input=False,
-                        metadata = ImageMetadata(dtype = DataPolicy.ImageInt,
+                        metadata = ImageMetadata(data_policy = DataPolicy.ImageInt,
                                                     image_map = Shape(c = 0, z = 1, y = 2, x = 3, t = 5),
                                                     image_shape_constraints = Shape(c = -1, z = -1, y = -1, x = -1)))  
     """commented out: this is the error that would be raised by Port class, but it gets caught earlier by Shape class - keeping in case Shape class changes potentially break this"""
     #with pytest.raises(AttributeError, match = "dimension present in Shape.dimensions that is not a Shape arguement"):
     #    test_port = Port (port_id = "test",
     #                    node_id = "test",
-    #                    metadata = ImageMetadata(dtype = DataType.ImageInt,
+    #                    metadata = ImageMetadata(data_policy = DataType.ImageInt,
     #                                                image_map = Shape(t = 0, z = 1, y = 2, x = 3),
     #                                                image_shape_constraints = Shape(c = -1, z = -1, y = -1, x = -1)))
     
@@ -122,35 +122,35 @@ def test_image_incorrect_shape():
                       port_name="test",
                       node_id = "test",
                       is_input=True,
-                      metadata = ImageMetadata(dtype = DataPolicy.ImageInt,
+                      metadata = ImageMetadata(data_policy = DataPolicy.ImageInt,
                                                 image_map = Shape(c = 0, z = 1, y = 2, x = 3),
                                                 image_shape_constraints = Shape(c = 1, z = -1, y = -1, x = -1)))
     with pytest.raises(ValueError, match = "port 'test.test' set to image that does not match metadata shape constraints"):
         test_port.data = sample_data(DataPolicy.ImageInt, shape = (2,3,1,4))
 
-# Pass in data where metadata.dtype does not define dtype from DataTypes** | TypeError: port MetaData defines unexpected dtype
+# Pass in data where metadata.data_policy does not define data_policy from DataTypes** | TypeError: port MetaData defines unexpected data_policy
 # (this error should also be impossible to generate given current structure of Metadata classes, wil give an error from ImageMetadata or ParameterMetadata instead)
 def test_incorrect_metadata_dtype():
-    with pytest.raises(TypeError, match = "expected ImageMetadata dtype from DataType.types"):
+    with pytest.raises(TypeError, match = "expected ImageMetadata data_policy from DataPolicy.types"):
         test_port = Port (port_id = "test",
                           port_name="test",
                         node_id = "test",
                         is_input=True,
-                        metadata = ImageMetadata(dtype = int,
+                        metadata = ImageMetadata(data_policy = int,
                                                     image_map = Shape(c = 0, z = 1, y = 2, x = 3),
                                                     image_shape_constraints = Shape(c = 1, z = -1, y = -1, x = -1)))
         
-    with pytest.raises(TypeError, match = "expected ParameterMetadata dtype from DataType.types"):
+    with pytest.raises(TypeError, match = "expected ParameterMetadata data_policy from DataPolicy.types"):
         test_port = Port (port_id = "test",
                           port_name="test",
                         node_id = "test",
                         is_input=True,
-                        metadata = ParameterMetadata(dtype = int))
-    """commented out: this error will only appear if something changes in ImageMetadata class that stops it picking up an incorrect dtype on instantiation, which should never happen"""
-    #with pytest.raises(TypeError, match = "port MetaData defines unexpected dtype"):
+                        metadata = ParameterMetadata(data_policy = int))
+    """commented out: this error will only appear if something changes in ImageMetadata class that stops it picking up an incorrect data_policy on instantiation, which should never happen"""
+    #with pytest.raises(TypeError, match = "port MetaData defines unexpected data_policy"):
     #    test_port = Port (port_id = "test",
     #                    node_id = "test",
-    #                    metadata = ImageMetadata(dtype = int,
+    #                    metadata = ImageMetadata(data_policy = int,
     #                                                image_map = Shape(c = 0, z = 1, y = 2, x = 3),
     #                                                image_shape_constraints = Shape(c = 1, z = -1, y = -1, x = -1)))
 

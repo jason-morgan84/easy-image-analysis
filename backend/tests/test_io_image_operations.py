@@ -37,10 +37,10 @@ def test_load_image_16bit_tif_path():
     testload = LoadImage()
     testload.input_parameter = {"path": os.path.join(test_image_location, "test_image_16bit.tif"),
                                 "shape": "CZYX"}
-    with pytest.raises(ImportError,match="failed to convert imported image into defined dtype"):
+    with pytest.raises(ImportError,match="failed to convert imported image into defined data_policy"):
         testload.execute()
 
-    with pytest.raises(RuntimeError,match="failed to convert imported image into defined dtype"):
+    with pytest.raises(RuntimeError,match="failed to convert imported image into defined data_policy"):
         testload.run_code()
 
 
@@ -189,7 +189,7 @@ def test_save_image_wrong_type():
     testsave.input_parameter = {"path": os.path.join(test_image_location,"folder","test_image_8bit.tif")}
     testsave.input_image = {"input": np.float64(testload.output_image["output"].copy())}
 
-    with pytest.raises(TypeError,match="does not pass dtype validation"):
+    with pytest.raises(TypeError,match="does not pass data_policy validation"):
         testsave.run_code()
 
 # try to save valid image to valid path

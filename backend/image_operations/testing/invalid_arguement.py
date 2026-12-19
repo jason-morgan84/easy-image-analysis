@@ -11,12 +11,12 @@ class InvalidArguement(ImageOperation):
             name="Invalid Arguement",
             category="Testing",
             version="1.0.0",
-            docs="Contains an invalid arguement in input_image (dtype = int))",
+            docs="Contains an invalid arguement in input_image (data_policy = int))",
             alerts=None,
-            input_image_metadata={ "input":  ImageMetadata(dtype = int, # this is in the wrong format
+            input_image_metadata={ "input":  ImageMetadata(data_policy = int, # this is in the wrong format
                                                    shape = Shape(-1,-1,-1,-1),
                                                    image_map = Shape(0,1,2,3))},
-            output_image_metadata={ "output": ImageMetadata(dtype = DataPolicy.ImageInt,
+            output_image_metadata={ "output": ImageMetadata(data_policy = DataPolicy.ImageInt,
                                                      image_shape_constraints = Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map = Shape(c=0, z=1, y=2, x=3))}, 
             )

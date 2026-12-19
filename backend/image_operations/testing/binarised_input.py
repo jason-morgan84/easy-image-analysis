@@ -14,15 +14,15 @@ class SameImage(ImageOperation):
             version="1.0.0",
             docs="For Workflow testing, requires Binary input",
             alerts=None,
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageBinary,
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageBinary,
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageInt,
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                      image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))}, 
             )
     def execute(self):
         input_image_array = self.input_image["input"]
-        output = DataPolicy.ImageBinary._convert(value=input_image_array,dtype=DataPolicy.ImageInt)
+        output = DataPolicy.ImageBinary._convert(value=input_image_array,data_policy=DataPolicy.ImageInt)
         self.output_image={"output":output}
 

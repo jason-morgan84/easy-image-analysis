@@ -6,59 +6,59 @@ from core.data_checks import sample_data
 
 """test validate class"""
 # test image or array formatted class without np.array
-@pytest.mark.parametrize("dtype, invalid_input, message", [
+@pytest.mark.parametrize("data_policy, invalid_input, message", [
     (ImageInt, 2, "expected <class 'numpy.ndarray'> for DataPolicy.ImageInt"), # not an array
     (ArrayFloat, "1", "expected <class 'numpy.ndarray'> for DataPolicy.ArrayFloat"), # not an array
     (ImageFloat, [1,2],"expected <class 'numpy.ndarray'> for DataPolicy.ImageFloat, got <class 'list'>"), # unexpected list
     (ArrayFloat, {"test": np.array([1,2,3])},"expected <class 'numpy.ndarray'> for DataPolicy.ArrayFloat, got <class 'dict'>"), #unexpected dict
 ])
-def test_array_validation(dtype, invalid_input, message):
+def test_array_validation(data_policy, invalid_input, message):
     with pytest.raises(TypeError, match = message):
-        dtype.validate(invalid_input)
+        data_policy.validate(invalid_input)
 
 # test scalar class with list/tuple/np.array
-@pytest.mark.parametrize("dtype, invalid_input, message", [
+@pytest.mark.parametrize("data_policy, invalid_input, message", [
     (ValueInt, [1,2], "expected data type of <class 'numpy.int64'> for DataPolicy.ValueInt, got <class 'list'>"), # unexpected array
     (ValueInt, np.array([1,2,3]), "expected data type of <class 'numpy.int64'> for DataPolicy.ValueInt, got <class 'numpy.ndarray'>"), # unexpected np array
     (ValueFloat, (1,2),"expected data type of <class 'numpy.float64'> for DataPolicy.ValueFloat, got <class 'tuple'>"), # unexpected tuple
 ])
-def test_scalar_validation(dtype, invalid_input, message):
+def test_scalar_validation(data_policy, invalid_input, message):
     with pytest.raises(TypeError, match = message):
-        dtype.validate(invalid_input)
+        data_policy.validate(invalid_input)
 
 # test class with incorrect data type
-@pytest.mark.parametrize("dtype, invalid_input, message", [
+@pytest.mark.parametrize("data_policy, invalid_input, message", [
     (ValueInt, "2.0", "expected data type of <class 'numpy.int64'> for DataPolicy.ValueInt, got <class 'str'>"), # not an array
     (ImageBinary, np.array([1,2,3],np.float64), "expected <class 'numpy.ndarray'> of <class 'numpy.uint8'> for DataPolicy.ImageBinary, got float64"), # not an array
     (ArrayInt, np.array([1.0,1.1,1.2],np.float64),"expected <class 'numpy.ndarray'> of <class 'numpy.int64'> for DataPolicy.ArrayInt, got float64"), # unexpected list
     (ArrayFloat, np.array([1,2,3], np.uint8),"expected <class 'numpy.ndarray'> of <class 'numpy.float64'> for DataPolicy.ArrayFloat, got uint8"), #unexpected dict
 ])
-def test_incorrect_data_type(dtype, invalid_input, message):
+def test_incorrect_data_type(data_policy, invalid_input, message):
     with pytest.raises(TypeError, match = message):
-        dtype.validate(invalid_input)
+        data_policy.validate(invalid_input)
 
 # test class with max_value and input over max_value
-@pytest.mark.parametrize("dtype, invalid_input, message", [
+@pytest.mark.parametrize("data_policy, invalid_input, message", [
     # test removed, can't have data over 255 for uint8
     # (ImageInt, np.array([0,1,5,290], np.uint8), "expected data type of <class 'numpy.uint8'> for DataPolicy.ValueInt, got <class 'str'>"), 
     (ImageFloat, np.array([0.5, 0.2, 1.5],np.float64),"array exceeds maximum value: DataPolicy.ImageFloat has max_value of 1.0, not 1.5"), # unexpected list
 ])
-def test_data_over_max_value(dtype, invalid_input, message):
+def test_data_over_max_value(data_policy, invalid_input, message):
     with pytest.raises(ValueError, match = message):
-        dtype.validate(invalid_input)
+        data_policy.validate(invalid_input)
 
 # test class with min_value and input below min_value
-@pytest.mark.parametrize("dtype, invalid_input, message", [
+@pytest.mark.parametrize("data_policy, invalid_input, message", [
     # test removed, can't have data under 0 for uint8
     # (ImageInt, np.array([0,1,5,-5], np.uint8), "expected data type of <class 'numpy.uint8'> for DataType.ValueInt, got <class 'str'>"), 
     (ImageFloat, np.array([0.5, 0.2, -4.0],np.float64),"array below minimum value: DataPolicy.ImageFloat has min_value of 0.0, not -4.0"), # unexpected list
 ])
-def test_data_under_min_value(dtype, invalid_input, message):
+def test_data_under_min_value(data_policy, invalid_input, message):
     with pytest.raises(ValueError, match = message):
-        dtype.validate(invalid_input)
+        data_policy.validate(invalid_input)
 
 """test to"""
-# call to function with incorrect input (input data not supplied dtype)
+# call to function with incorrect input (input data not supplied data_policy)
 @pytest.mark.parametrize("dtype_call, invalid_input, dtype_to, message", [
     (ValueInt, sample_data(DataPolicy.ValueFloat), DataPolicy.ValueFloat,"data for conversion from DataPolicy.ValueInt to DataPolicy.ValueFloat does not meet constraints"), 
     (ImageBinary, sample_data(DataPolicy.ImageInt,[1,2,3,4]), DataPolicy.ImageInt, "data for conversion from DataPolicy.ImageBinary to DataPolicy.ImageInt does not meet constraints"),
@@ -202,12 +202,12 @@ def test_convert_value_float(input, dtype_to):
 def test_for_value_drift_image_types(DataType, Input, OutputType):
     a = Input
     for i in range (5):
-        b = DataType.to(value=a, dtype=OutputType)
-        a = OutputType.to(value=b, dtype=DataType)
+        b = DataType.to(value=a, data_policy=OutputType)
+        a = OutputType.to(value=b, data_policy=DataType)
     c = Input
     for i in range (15):
-        d = DataType.to(value=c, dtype=OutputType)
-        c = OutputType.to(value=d, dtype=DataType)
+        d = DataType.to(value=c, data_policy=OutputType)
+        c = OutputType.to(value=d, data_policy=DataType)
 
     assert(a[0]== c[0])
     assert(a[1]== c[1])
@@ -220,13 +220,13 @@ def test_for_value_drift_image_types(DataType, Input, OutputType):
 def test_for_value_drift_value_types(DataType, Input, OutputType):
     a = DataType.dtype(Input)
     for i in range (5):
-        b = DataType.to(value=a, dtype=OutputType)
-        a = OutputType.to(value=b, dtype=DataType)
+        b = DataType.to(value=a, data_policy=OutputType)
+        a = OutputType.to(value=b, data_policy=DataType)
 
     c = DataType.dtype(Input)
     for i in range (15):
-        d = DataType.to(value=c, dtype=OutputType)
-        c = OutputType.to(value=d, dtype=DataType)
+        d = DataType.to(value=c, data_policy=OutputType)
+        c = OutputType.to(value=d, data_policy=DataType)
 
     assert(a == c)
     assert(b == d)
@@ -239,13 +239,13 @@ def test_for_value_drift_value_types(DataType, Input, OutputType):
 def test_for_value_drift_array_types(DataType, Input, OutputType):
     a = DataType.dtype(Input)
     for i in range (5):
-        b = DataType.to(value=a, dtype=OutputType)
-        a = OutputType.to(value=b, dtype=DataType)
+        b = DataType.to(value=a, data_policy=OutputType)
+        a = OutputType.to(value=b, data_policy=DataType)
 
     c = DataType.dtype(Input)
     for i in range (15):
-        d = DataType.to(value=c, dtype=OutputType)
-        c = OutputType.to(value=d, dtype=DataType)
+        d = DataType.to(value=c, data_policy=OutputType)
+        c = OutputType.to(value=d, data_policy=DataType)
 
     assert(a[0] == c[0])
     assert(b[0] == d[0])

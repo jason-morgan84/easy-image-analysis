@@ -8,13 +8,13 @@ from core.data_checks import sample_data
 import types
 
 
-test_image_metadata_imageint = ImageMetadata(dtype=DataPolicy.ImageInt,
+test_image_metadata_imageint = ImageMetadata(data_policy=DataPolicy.ImageInt,
                                     image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                     image_map=Shape(c=0, z=1, y=2, x=3)
                                     )
 
-test_parameter_metadata_valueint = ParameterMetadata(dtype=DataPolicy.ValueInt)
-test_parameter_metadata_arrayint = ParameterMetadata(dtype=DataPolicy.ArrayInt)
+test_parameter_metadata_valueint = ParameterMetadata(data_policy=DataPolicy.ValueInt)
+test_parameter_metadata_arrayint = ParameterMetadata(data_policy=DataPolicy.ArrayInt)
 
 test_image_data_imageint = sample_data(DataPolicy.ImageInt,(1,2,3,4))
 test_image_data_imagefloat = sample_data(DataPolicy.ImageFloat,(1,2,3,4))
@@ -232,7 +232,7 @@ def test_run_code_input_image_data_wrong_type():
     setattr(test_image_operation, "execute", types.MethodType(function_for_testing, test_image_operation))
 
     setattr(test_image_operation,"input_image",{"input1":test_image_data_imagefloat})
-    with pytest.raises(TypeError, match="data dictionary value for 'input_image' does not pass dtype validation"):
+    with pytest.raises(TypeError, match="data dictionary value for 'input_image' does not pass data_policy validation"):
         test_image_operation.run_code()
 
 #run_code where input_image shape deosn't match input_image_metadata
@@ -244,7 +244,7 @@ def test_run_code_input_image_data_wrong_shape():
         version = None,
         docs = None,
         alerts = None,
-        input_image_metadata={"input1":ImageMetadata(dtype=DataPolicy.ImageInt,
+        input_image_metadata={"input1":ImageMetadata(data_policy=DataPolicy.ImageInt,
                                     image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                     image_map=Shape(c=0, z=1, y=2, x=3)
                                     )},
@@ -275,7 +275,7 @@ def test_run_code_input_parameter_data_wrong_type():
         )
 
     setattr(test_image_operation, "execute", types.MethodType(function_for_testing, test_image_operation))
-    with pytest.raises(TypeError, match="data dictionary value for 'input_parameter' does not pass dtype validation"):
+    with pytest.raises(TypeError, match="data dictionary value for 'input_parameter' does not pass data_policy validation"):
         test_image_operation.run_code()
 
 #run_code with output but no output metadata
@@ -401,7 +401,7 @@ def test_run_code_changes_input_parameter_array():
         input_image = {"input1":test_image_data_imageint},
         output_image_metadata={"output1":test_image_metadata_imageint},
         input_parameter_metadata={"input2":test_parameter_metadata_arrayint},
-        input_parameter={"input2":sample_data(dtype = DataPolicy.ArrayInt, shape=(1,2))}
+        input_parameter={"input2":sample_data(data_policy = DataPolicy.ArrayInt, shape=(1,2))}
         )
     setattr(test_image_operation, "execute", types.MethodType(function_no_change_to_output, test_image_operation))
 
@@ -411,7 +411,7 @@ def test_run_code_changes_input_parameter_array():
 #Code provided returns an image with type that doesn't match metadata
 def test_run_code_image_output_wrong_type():
     def function_no_change_to_output(self):
-        self.output_image = {"output1": sample_data(dtype=DataPolicy.ImageFloat, shape=(1,2,3,4))}
+        self.output_image = {"output1": sample_data(data_policy=DataPolicy.ImageFloat, shape=(1,2,3,4))}
 
     test_image_operation = ImageOperation(name="Test",
         id="test",
@@ -426,13 +426,13 @@ def test_run_code_image_output_wrong_type():
 
     setattr(test_image_operation, "execute", types.MethodType(function_no_change_to_output, test_image_operation))
 
-    with pytest.raises(TypeError,match="data dictionary value for 'output_image' does not pass dtype validation"):
+    with pytest.raises(TypeError,match="data dictionary value for 'output_image' does not pass data_policy validation"):
         test_image_operation.run_code()
 
 #Code provided returns an image with shape that doesn't match metadata
 def test_run_code_output_wrong_shape():
     def function_no_change_to_output(self):
-        self.output_image = {"output1": sample_data(dtype=DataPolicy.ImageInt, shape=(1,2,3,4))}
+        self.output_image = {"output1": sample_data(data_policy=DataPolicy.ImageInt, shape=(1,2,3,4))}
 
     test_image_operation = ImageOperation(name="Test",
         id="test",
@@ -442,7 +442,7 @@ def test_run_code_output_wrong_shape():
         alerts = None,
         input_image_metadata={"input1":test_image_metadata_imageint},
         input_image = {"input1":test_image_data_imageint},
-        output_image_metadata={"output1":ImageMetadata(dtype = DataPolicy.ImageInt,
+        output_image_metadata={"output1":ImageMetadata(data_policy = DataPolicy.ImageInt,
                                                        image_shape_constraints=Shape(c=5, z=-1, y=-1, x=-1),
                                                        image_map=Shape(c=0, z=1, y=2, x=-3))},
         )
@@ -455,8 +455,8 @@ def test_run_code_output_wrong_shape():
 #Code provided returns an parameter with array type that doesn't match metadata
 def test_run_code_parameter_output_wrong_type():
     def function_no_change_to_output(self):
-        self.output_image = {"output1": sample_data(dtype=DataPolicy.ImageInt, shape=(1,2,3,4))}
-        self.output_parameter = {"output2": sample_data(dtype=DataPolicy.ValueFloat)}
+        self.output_image = {"output1": sample_data(data_policy=DataPolicy.ImageInt, shape=(1,2,3,4))}
+        self.output_parameter = {"output2": sample_data(data_policy=DataPolicy.ValueFloat)}
 
     test_image_operation = ImageOperation(name="Test",
         id="test",
@@ -472,7 +472,7 @@ def test_run_code_parameter_output_wrong_type():
 
     setattr(test_image_operation, "execute", types.MethodType(function_no_change_to_output, test_image_operation))
 
-    with pytest.raises(TypeError,match="data dictionary value for 'output_parameter' does not pass dtype validation"):
+    with pytest.raises(TypeError,match="data dictionary value for 'output_parameter' does not pass data_policy validation"):
         test_image_operation.run_code()
 
 
@@ -484,9 +484,9 @@ def test_run_code_broken_code():
             version=None,
             docs=None,
             alerts=None,
-            #input_image={"input":ImageParcel(dtype=DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape=Shape(-1,-1,-1,-1),image_map=Shape(0,0,0,0))},
+            #input_image={"input":ImageParcel(data_policy=DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape=Shape(-1,-1,-1,-1),image_map=Shape(0,0,0,0))},
             input_parameter=None,
-            #output_image={"output":ImageParcel(dtype=DataType.ImageInt,pixel_array=None,shape=Shape(-1,-1,-1,-1),image_map=None)},
+            #output_image={"output":ImageParcel(data_policy=DataType.ImageInt,pixel_array=None,shape=Shape(-1,-1,-1,-1),image_map=None)},
             output_parameter=None)
 
     def test_function(self):
@@ -506,9 +506,9 @@ def test_run_code_no_output():
             version=None,
             docs=None,
             alerts=None,
-            #input_image={"input":ImageParcel(dtype=DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape=Shape(-1,-1,-1,-1),image_map=Shape(0,0,0,0))},
+            #input_image={"input":ImageParcel(data_policy=DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape=Shape(-1,-1,-1,-1),image_map=Shape(0,0,0,0))},
             input_parameter=None,
-            #output_image={"output":ImageParcel(dtype=DataType.ImageInt,pixel_array=None,shape=Shape(-1,-1,-1,-1),image_map=None)},
+            #output_image={"output":ImageParcel(data_policy=DataType.ImageInt,pixel_array=None,shape=Shape(-1,-1,-1,-1),image_map=None)},
             output_parameter=None)
 
     def test_function(self):
@@ -529,9 +529,9 @@ def test_run_code_alters_input():
             version = None,
             docs = None,
             alerts = None,
-            #input_image = {"input":ImageParcel(dtype = DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape = Shape(-1,-1,-1,-1),image_map = Shape(0,0,0,0))},
+            #input_image = {"input":ImageParcel(data_policy = DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape = Shape(-1,-1,-1,-1),image_map = Shape(0,0,0,0))},
             input_parameter = None,
-            #output_image = {"output":ImageParcel(dtype = DataType.ImageInt,pixel_array=None,shape = Shape(-1,-1,-1,-1),image_map = None)},
+            #output_image = {"output":ImageParcel(data_policy = DataType.ImageInt,pixel_array=None,shape = Shape(-1,-1,-1,-1),image_map = None)},
             output_parameter = None)
 
     
@@ -556,9 +556,9 @@ def test_run_code_output_image_no_map():
             version = None,
             docs = None,
             alerts = None,
-            #input_image = {"input":ImageParcel(dtype = DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape = Shape(-1,-1,-1,-1),image_map = Shape(0,0,0,0))},
+            #input_image = {"input":ImageParcel(data_policy = DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape = Shape(-1,-1,-1,-1),image_map = Shape(0,0,0,0))},
             input_parameter = None,
-            #output_image = {"output":ImageParcel(dtype = DataType.ImageInt,pixel_array=None,shape = Shape(-1,-1,-1,-1),image_map = None)},
+            #output_image = {"output":ImageParcel(data_policy = DataType.ImageInt,pixel_array=None,shape = Shape(-1,-1,-1,-1),image_map = None)},
             output_parameter = None)
     
     def test_function(self):
@@ -580,9 +580,9 @@ def test_run_code_output_image_no_matching_shape():
             version = None,
             docs = None,
             alerts = None,
-            #input_image = {"input":ImageParcel(dtype = DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape = Shape(-1,-1,-1,-1),image_map = Shape(0,0,0,0))},
+            #input_image = {"input":ImageParcel(data_policy = DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape = Shape(-1,-1,-1,-1),image_map = Shape(0,0,0,0))},
             input_parameter = None,
-            #output_image = {"output":ImageParcel(dtype = DataType.ImageInt,pixel_array=None,shape = Shape(-1,-1,-1,-1),image_map = None)},
+            #output_image = {"output":ImageParcel(data_policy = DataType.ImageInt,pixel_array=None,shape = Shape(-1,-1,-1,-1),image_map = None)},
             output_parameter = None)
 
     def test_function(self):
@@ -606,10 +606,10 @@ def test_run_code_parameter_array_no_matching_shape():
             version = None,
             docs = None,
             alerts = None,
-            #input_image = {"input":ImageParcel(dtype = DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape = Shape(-1,-1,-1,-1),image_map = Shape(0,0,0,0))},
+            #input_image = {"input":ImageParcel(data_policy = DataType.ImageInt,pixel_array=np.array([1,2,3],np.uint8),shape = Shape(-1,-1,-1,-1),image_map = Shape(0,0,0,0))},
             input_parameter = None,)
-            #output_image = {"output":ImageParcel(dtype = DataType.ImageInt,pixel_array=None,shape = Shape(-1,-1,-1,-1),image_map = None)},
-            #output_parameter = {"output_parameter":ParameterParcel(dtype = DataType.ArrayInt,value = None,shape=None)},)
+            #output_image = {"output":ImageParcel(data_policy = DataType.ImageInt,pixel_array=None,shape = Shape(-1,-1,-1,-1),image_map = None)},
+            #output_parameter = {"output_parameter":ParameterParcel(data_policy = DataType.ArrayInt,value = None,shape=None)},)
 
     def test_function(self):
         self.output_image['output'].pixel_array = np.array([1,2,7],np.uint8)

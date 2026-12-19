@@ -38,14 +38,14 @@ class GuassianFilter(ImageOperation):
             #This means input_image_metadata with key "input" describes the format of an image that will be provided in input_data dictionary and key "input"
             
             #Metadata dictionary values must be either ImageMetadata class (for image inputs/outputs) or ParameterMetadata class (for non-image inputs/outputs)  
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt, # dtype describes the format the image should be in, and must be a member of constants.DatapPolicy
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt, # data_policy describes the format the image should be in, and must be a member of constants.DatapPolicy
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1), # this describes constraints on the size of the input image. For example, if it must be single channel c should equal 1. -1 represents no constraints.
                                                   image_map=Shape(c=0, z=1, y=2, x=3))}, # this describes the dimension of the pixel array that corresponds to each image dimension
-            input_parameter_metadata={"sigma": ParameterMetadata(dtype=DataPolicy.ValueInt, # dtype describes the format the parameter should be in
+            input_parameter_metadata={"sigma": ParameterMetadata(data_policy=DataPolicy.ValueInt, # data_policy describes the format the parameter should be in
                                                                  user_input=True, # if a parameter comes from the UI, this should be True. If its passed from another ImageOperation, it should be False
                                                                  ui_element="integer", # if the parameter comes from user input, this defines what sort of UI element should be used
                                                                  ui_element_options={"type": "slider", "min": 0, "max": 10, "step": 1, "slider": True, "default": 3})}, # any UI element options, such as options for a drop-down box, min/max values for a slider etc
-            output_image_metadata={ "output": ImageMetadata(dtype=DataPolicy.ImageInt,
+            output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                      image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))},
             # actual inputs and outputs will be provided as a dictionary, but this doesn't need to be set in advance
@@ -57,11 +57,11 @@ class GuassianFilter(ImageOperation):
     # the execute function defines the code that will be run when the ImageOperation is executed
     def execute(self):
         """ get inputs from input dictionaries:"""
-        # input images will always be provided as an np.ndarray of a data type defined by the metadata dtype
+        # input images will always be provided as an np.ndarray of a data type defined by the metadata data_policy
         # in this case, input_image["input"] is an ImageInt, which defines its numpy type as np.uint8
         input_image = self.input_image["input"]
 
-        # input parameters can be prvoded as an array, a np.ndarray, or a scalar value, with numpy type defined by the metadata dtype
+        # input parameters can be prvoded as an array, a np.ndarray, or a scalar value, with numpy type defined by the metadata data_policy
         sigma = self.input_parameter["sigma"]
 
         """ apply function to image """

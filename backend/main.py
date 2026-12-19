@@ -198,8 +198,8 @@ async def get_add_connection(request: Request,
         output = {"status": "completed", "downstream_nodes": wf.get_downstream_nodes(source_node)}
 
         # check if a data conversion warning is required
-        if wf.connections[new_connection_id].target_port.metadata.dtype in wf.connections[new_connection_id].source_port.metadata.dtype.warned_conversions:
-            output["warning"] = f"{wf.connections[new_connection_id].source_port.metadata.dtype.id.capitalize()} has been converted to {wf.connections[new_connection_id].target_port.metadata.dtype.id}. This conversion is permitted but may affect the properties of the data."
+        if wf.connections[new_connection_id].target_port.metadata.data_policy in wf.connections[new_connection_id].source_port.metadata.data_policy.warned_conversions:
+            output["warning"] = f"{wf.connections[new_connection_id].source_port.metadata.data_policy.id.capitalize()} has been converted to {wf.connections[new_connection_id].target_port.metadata.data_policy.id}. This conversion is permitted but may affect the properties of the data."
         
         return output
     else:
@@ -228,7 +228,7 @@ async def get_set_params(request: Request,
     validated = True
     for key, value in values.items():
         try:
-            if wf.nodes[node_id].input_ports[key].data != wf.nodes[node_id].input_ports[key].metadata.dtype.dtype(value): 
+            if wf.nodes[node_id].input_ports[key].data != wf.nodes[node_id].input_ports[key].metadata.data_policy.dtype(value): 
                 validated = False
         except Exception as e:
             validated = False
@@ -270,7 +270,7 @@ async def get_image(request: Request,
         image_metadata = map[canvas_id]["metadata"]
         image_data = map[canvas_id]["data"]
         try:
-            image = image_metadata.dtype.to(value=image_data, dtype=DataPolicy.ImageInt)
+            image = image_metadata.data_policy.to(value=image_data, data_policy=DataPolicy.ImageInt)
         except Exception as e:
             log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
 
@@ -283,7 +283,7 @@ async def get_image(request: Request,
 
         # convert whatever data type data is held in to ImageInt for create_image
         try:
-            image = image_metadata.dtype.to(value=image_data, dtype=DataPolicy.ImageInt)
+            image = image_metadata.data_policy.to(value=image_data, data_policy=DataPolicy.ImageInt)
         except Exception as e:
             log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
     
@@ -291,7 +291,7 @@ async def get_image(request: Request,
         return_image, image_size = create_image(input_image=image,
                                                 z = z,
                                                 #c = c,
-                                                luts_input=image_metadata.dtype.default_lut_id,
+                                                luts_input=image_metadata.data_policy.default_lut_id,
                                                 centre_x=centre_x,
                                                 centre_y=centre_y,
                                                 zoom=zoom,

@@ -13,12 +13,12 @@ class CodeOutputParameterDataWrongType(ImageOperation):
             id="code_output_parameter_data_wrong_type",
             category="",
             version="1.0.1",
-            docs="Has an output parameter with wrong dtype",
+            docs="Has an output parameter with wrong data_policy",
             alerts=None,
-            input_image_metadata={ "input":  ImageMetadata(dtype=DataPolicy.ImageInt,
+            input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                   image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
-            output_parameter_metadata={ "output": ParameterMetadata(dtype=DataPolicy.ValueInt)}
+            output_parameter_metadata={ "output": ParameterMetadata(data_policy=DataPolicy.ValueInt)}
             )
     def execute(self):
         self.output_parameter = {"output": 2.5}

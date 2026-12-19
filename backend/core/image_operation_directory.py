@@ -192,7 +192,7 @@ class ImageOperationDirectory():
         # if dictionaries exist, their format will have been checked by ImageOperation clas      
 
     def test_function(self, function, input_image_dictionary = None):
-        """tests functions by providing sample inputs (given requested input dtype, shape etc). Actual outputs are checked in ImageOperation.run_code and any
+        """tests functions by providing sample inputs (given requested input data_policy, shape etc). Actual outputs are checked in ImageOperation.run_code and any
         errors will be chained here, then to input_list function where they're logged."""
         # default values for each image dimension if function is indifferent to shape in that dimension
         default_c = 3
@@ -206,8 +206,8 @@ class ImageOperationDirectory():
         #loops through input images
         if not input_image_dictionary:
             for key, value in function.input_image_metadata.items():
-                # gets dtype of input image
-                image_dtype = value.dtype
+                # gets data_policy of input image
+                image_data_policy = value.data_policy
 
 
                 # calculates dimensions of shape for pixel_array based on input_image shape and image_map arguements
@@ -216,8 +216,8 @@ class ImageOperationDirectory():
                 image_shape[value.image_map.y] = default_y if value.image_shape_constraints.y == -1 else value.image_shape_constraints.y
                 image_shape[value.image_map.x] = default_x if value.image_shape_constraints.x == -1 else value.image_shape_constraintse.x
 
-                # uses type.sample_data to set pixel_array as an array of the correct shape and dtype of 0s
-                input_images[key] = sample_data(dtype=image_dtype,
+                # uses type.sample_data to set pixel_array as an array of the correct shape and data_policy of 0s
+                input_images[key] = sample_data(data_policy=image_data_policy,
                                                 shape = image_shape,
                                                 zero = True)
         else:
@@ -231,29 +231,25 @@ class ImageOperationDirectory():
         # loop through input_parameter_metadata
         # for each parameter, check if its a user input
         # if its a user input, get respective default value
-        # if its not, generate a random value that matches dtype
+        # if its not, generate a random value that matches data_policy
         # set value
 
-        # unit tests:
-        # does it work when user_input == False?
-        # does it work when user_input == True and value.dtype.is_array == True?
-        # does it work when user_input == True and value.dtype.is_array == False?
         if function.input_parameter_metadata is not None:
             input_parameter = {}
             for key, value in function.input_parameter_metadata.items():
                 if value.user_input:
-                    if value.dtype.format == "array":
-                        input_parameter[key] = np.array(value.ui_element_options["default"], value.dtype.dtype)
+                    if value.data_policy.format == "array":
+                        input_parameter[key] = np.array(value.ui_element_options["default"], value.data_policy.dtype)
                     else:
-                        input_parameter[key] = value.dtype.dtype(value.ui_element_options["default"])
+                        input_parameter[key] = value.data_policy.dtype(value.ui_element_options["default"])
                 else:
-                    input_parameter[key] = sample_data(dtype=value.dtype)
+                    input_parameter[key] = sample_data(data_policy=value.data_policy)
 
             # check if generated input parameters are valid
             try:
                 check_data_dictionary_value(data = input_parameter, 
                                             metadata=function.input_parameter_metadata,
-                                            dtype=ParameterMetadata,
+                                            metadata_type=ParameterMetadata,
                                             identifier = "input_parameter")
             except Exception as e:
                 raise RuntimeError(f"error in test parameter data for function: {e}")
