@@ -15,12 +15,13 @@ Widget errorDialogue(BuildContext context, ErrorDialogController controller) {
         children: [
           Text(controller.message ?? "Something went wrong"),
           SizedBox(height: 10, width: 500),
-          if(controller.details != "")
+          if(controller.details.isNotEmpty)
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
             title: Text('Show details', style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.primary,),),
             children: [
-              Text(controller.details)
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
+              Text(controller.details.join("\n"))])
             ]
           ),
         ]),),
