@@ -95,9 +95,9 @@ def sample_data(dtype, shape = None, zero = False):
     # used for generating sample data sets of given type
 
         
-    if dtype.format in ["array", "image"]:
+    if dtype.dcontainer:
         if shape == None:
-            raise TypeError (f"{"array" if dtype.format == "array" else "image"} data type ({dtype}) supplied without shape")
+            raise TypeError (f"{dtype.format} data type ({dtype}) supplied without shape")
         if type(shape) not in [list,tuple]:
             raise TypeError (f"Expected shape as list or tuple, got {type(shape)}")
         if not isinstance(shape[0],(int,np.integer)):

@@ -3,6 +3,7 @@ from core.image_operation import ImageOperation
 from core.interface_classes import Node, Connection, Port
 from core.error_handling import ConnectionError, log, warn, GraphError, ShapeError
 from core.shape import Shape, transpose
+from core.metadata import ImageMetadata
 from core.constants import DataPolicy
 import core.io_image_operations
 import numpy as np
@@ -305,7 +306,7 @@ class WorkFlow:
         # else:
         #   - return target_port.metadata.image_map
 
-        if source_port.metadata.dtype.format == "image":
+        if isinstance(source_port.metadata, ImageMetadata):
             for dimension in Shape.dimensions:
                 if target_port.metadata.image_shape_constraints[dimension] != -1 and \
                     source_port.metadata.image_shape_constraints[dimension] != -1 and \
@@ -321,7 +322,7 @@ class WorkFlow:
         # checks whether actual image output from source_port matches target_port image metadata
         if source_port.data is None:
             raise ValueError(f"cannot check input image data shape, no image data")
-        if source_port.metadata.dtype.format == "image":
+        if isinstance(source_port.metadata, ImageMetadata):
             for dimension in Shape.dimensions:
                 source_image_dimension_size = source_port.data.shape[source_port.metadata.image_map[dimension]]
                 if target_port.metadata.image_shape_constraints[dimension] != -1 and \

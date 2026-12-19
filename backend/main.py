@@ -222,18 +222,19 @@ async def get_set_params(request: Request,
     wf.edit_node(node_id, values)
 
     # get any new error messages   
-    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+
 
     # validates that port that should have been changed has a value matching what it should have been changed to
     validated = True
     for key, value in values.items():
         try:
-            if wf.nodes[node_id].input_ports[key].data != wf.nodes[node_id].input_ports[key].metadata.dtype.type(value): 
+            if wf.nodes[node_id].input_ports[key].data != wf.nodes[node_id].input_ports[key].metadata.dtype.dtype(value): 
                 validated = False
         except Exception as e:
             validated = False
             log(logger,GraphError,f"error updating node parameter: {e}","main.py","get_set_params",".".join([node_id]))
 
+    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
     if validated:
         try:
             background_tasks.add_task(update_graph,wf)

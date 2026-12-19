@@ -132,7 +132,7 @@ class Port:
                 self.metadata.dtype.validate(value)
             except Exception as e:
                 raise TypeError(f"port '{self.node_id}.{self._port_id}' set to value that does not pass validation as {self.metadata.dtype.policy_reference}: {e}")
-            if self.metadata.dtype.format == "image":
+            if isinstance(self.metadata, ImageMetadata):
                 # check image matches shape constraints for metadata
                 try: 
                     check_image_shape(data=value, metadata=self.metadata, identifier=".".join([self.node_id,self.port_id]))
