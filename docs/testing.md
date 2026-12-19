@@ -484,8 +484,14 @@ Details of complete Backend and frontend unit testing.
 |errorDialogue|errorController has details|show expected text with details<br>details expands correctly when clicked|
 |errorDialogue|click ok|errorController.visible becomes false|
 
+## 2.5 myHomePage
+|Component  | Test  | Expected Outcome  | 
+|:--        |:--    |:--                |
+|_errorService|push error to ErrorListenerService|check errorDialogue shown|
 
 ## 2.5 Smoke test
+
+**test basic functionality with active API and frontend**
 This tests a series of actions while API and frontend are connected. After each action, checks for AlertDialogs titled error signifying problems:
 * Drags Load Image node to canvas
 * Drags Select Channel node to canvas
@@ -494,3 +500,11 @@ This tests a series of actions while API and frontend are connected. After each 
 * Sets Select Channel to right canvas
 * Changes Parameter for Select Channel
 * Locks left canvas
+
+**test error dialogue is shown on error**
+Tests a series of actions to ensure ErrorDialogue is shown as expected
+* sets errorController.muted_messages to []
+* Drags Select Channel node to canvas
+* checks for ErrorDialogue
+* clicks ok
+* checks for no ErrorDialogue
