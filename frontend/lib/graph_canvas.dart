@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:node_program_editor/node_program_editor.dart';
-import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'notifiers.dart';
 import 'app_http.dart';
@@ -203,7 +202,7 @@ class CustomNodeEditorController extends NodeEditorController
         // if node is associated with a warning, this is returned from the API and displayed to the user
         if(responseDecode["warning"]!=null)
         {
-          errorController.popDialog("Warning", responseDecode["warning"],"");
+          errorController.popDialog("Warning", responseDecode["warning"],[]);
         }
 
       }
@@ -211,13 +210,14 @@ class CustomNodeEditorController extends NodeEditorController
       if (responseDecode["status"] != "completed")
       {
         deleteNode(node.id);
-        errorController.popDialog("Error", "API failed to create node.", "${responseDecode["error"].join("\n")}");
+        List<String> errorDetails = List<String>.from(responseDecode['error']);
+        errorController.popDialog("Error", "API failed to create node.", errorDetails);
       }
     }
     else
     {
       deleteNode(node.id);
-      errorController.popDialog("Error", "Connection failed on adding node.","");
+      errorController.popDialog("Error", "Connection failed on adding node.",[]);
     }
   }
 
@@ -238,13 +238,14 @@ class CustomNodeEditorController extends NodeEditorController
       {
         // if removal wasn't sucessful on backend, undo removal on frontend
         undo();
-        errorController.popDialog("Error", "API failed to remove element.", "${responseDecode["error"].join("\n")}");
+        List<String> errorDetails = List<String>.from(responseDecode['error']);
+        errorController.popDialog("Error", "API failed to remove element.", errorDetails);
       }
     }
     else
     {
       undo();
-      errorController.popDialog("Error", "Connection failed on graph element removal.","");
+      errorController.popDialog("Error", "Connection failed on graph element removal.",[]);
     }
 
   }
@@ -269,17 +270,18 @@ class CustomNodeEditorController extends NodeEditorController
       if (responseDecode["status"] == "failed")
       {
         remove(edges:[connection.id]);
-        errorController.popDialog("Error", "API failed to create connection.", "${responseDecode["error"].join("\n")}");
+        List<String> errorDetails = List<String>.from(responseDecode['error']);
+        errorController.popDialog("Error", "API failed to create connection.", errorDetails);
       }
       else if(responseDecode["warning"]!=null)
       {
-        errorController.popDialog("Warning", responseDecode["warning"],"");
+        errorController.popDialog("Warning", responseDecode["warning"],[]);
       }
     }
     else
     {
       remove(edges:[connection.id]);
-      errorController.popDialog("Error", "Connection failed on adding connection.","");
+      errorController.popDialog("Error", "Connection failed on adding connection.",[]);
     }
   }
   
@@ -298,7 +300,8 @@ class CustomNodeEditorController extends NodeEditorController
     if (responseDecode["status"] == "failed")
     {
       undo();
-      errorController.popDialog("Error", "API failed to update parameter.", "${responseDecode["error"].join("\n")}");
+      List<String> errorDetails = List<String>.from(responseDecode['error']);
+      errorController.popDialog("Error", "API failed to update parameter.", errorDetails);
     }
   else
     {
@@ -316,7 +319,7 @@ class CustomNodeEditorController extends NodeEditorController
   else
   {
     undo();
-    errorController.popDialog("Error", "Connection failed changing parameter.","");
+    errorController.popDialog("Error", "Connection failed changing parameter.",[]);
   }
 
   }
@@ -621,7 +624,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   imageControllerMap[direction]!.updateImageSelection(node.value, portId, imageControllerMap[direction]!.z);
                   if (imageControllerMap[direction]!.isLocked == true)
                   {
-                    errorController.popDialog("Warning", "$direction canvas is currently locked, unlock to see updated image.","");
+                    errorController.popDialog("Warning", "$direction canvas is currently locked, unlock to see updated image.",[]);
                   }
 
                 }

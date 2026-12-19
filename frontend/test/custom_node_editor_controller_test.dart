@@ -833,8 +833,8 @@ void main() {
 
       await pumpEventQueue();
       expect(mockController.graph.edgeCount, 1);
-      final edge_to_remove = mockController.graph.edges.first;
-      mockController.remove(edges: [edge_to_remove.id]);
+      final edgeToRemove = mockController.graph.edges.first;
+      mockController.remove(edges: [edgeToRemove.id]);
       await pumpEventQueue();
       
       // get request to http
@@ -842,7 +842,7 @@ void main() {
 
       // check requests are as expected
       expect(firstPayload["nodes"], []);
-      expect(firstPayload["edges"], [edge_to_remove.id.value]);
+      expect(firstPayload["edges"], [edgeToRemove.id.value]);
 
       // check edgecount reduced to 0
       expect(mockController.graph.edgeCount, 0);

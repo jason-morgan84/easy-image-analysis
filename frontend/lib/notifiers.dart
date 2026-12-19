@@ -71,7 +71,8 @@ class ImageStateController extends ChangeNotifier
       if (responseDecode["status"] == "failed")
       {
         isLocked = !isLocked;
-        errorController.popDialog("Error", "API failed locking canvas.", responseDecode["error"]);
+        List<String> errorDetails = List<String>.from(responseDecode['error']);
+        errorController.popDialog("Error", "API failed locking canvas.", errorDetails);
         notifyListeners();
       }
       else 
