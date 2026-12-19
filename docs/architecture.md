@@ -60,19 +60,19 @@ Over the last 10 years, a lot of my research has been based on image analysis. I
 
 EasyImageAnalysis addresses these challenges with a node-based desktop application that combines a visual workflow editor with dual synchronized image viewers. Users construct pipelines via drag-and-drop nodes and receive immediate visual feedback as operations and parameters change.
 
-## 1.2 Core Design Pillars
+## 1.2 Design Goals
 
 * Reduce unnecessary complication: Routine boilerplate, such as compatible bit-depth conversions and array transposition, is handled automatically behind the scenes. Where this is not possible (for example, where thresholding is required to convert an 8-bit image to binary, or Z-projection is required to flatten a z-stack), the system provides guidance rather than failing silently.
 * Intuitive and immediate: The interface centers on three main views: a node graph workspace and two independent, lockable image canvases for side-by-side comparison. Any parameter or graph change triggers downstream execution and updates active views.
 * Modular and extendable: Image analysis operations are decoupled from the API and UI. New functions are implemented as self-contained Python modules (ImageOperation) dropped into a plugin directory, where they are validated, sandboxed, tested and dynamically rendered in the UI without modifying base application code.
 
-## 1.3 System Scope & Boundaries
+## 1.3 Scope
 
 * Supported image types: Targeted at 2D and 3D multi-channel images, standardised internally as 4D (C, Z, Y, X) tensors (with size 1 for singleton dimensions).
 * Intentional exclusions: Time-lapse microscopy and videos are intentionally excluded, in order to focus on the tools required for image analysis (with the caveat that, to a certain extent, a z-stack and t-stack image are interchangeable). This is explicitly not image processing software, tools such as FIJI are already extremely capable for adjusting individual image properties, cropping, changing image metadata etc.
 * Future plans: Planned long-term extensions include Markdown workflow documentation export, proprietary microscopy format readers (e.g., .czi), documented Python script generation, and a simplified RGB mode for general science education (e.g., Foldscope microscopy).
 
-## 1.4 Technology Stack & Selection Rationale
+## 1.4 Technology
 
 * Backend engine (Python, FastAPI, NumPy, SciPy, scikit-image, Pillow, tifffile): Python has been chosen to make use of it's broad scientific imaging ecosystem, which is the standard starting point for quantitative microscopy. This is exposed by a local REST API (FastAPI) to decouple it from the UI.
 * Desktop frontend (Flutter / Dart with node_program_editor): Flutter was chosen over Python GUI toolkits (such as PyQt) because of its access to powerful, customisable flow-chart canvas tools (node_program_editor) and simple, reactive state management (ChangeNotifier) that can handle rapid UI updates quickly and cleanly.
@@ -114,7 +114,8 @@ Every policy inherits from BasePolicy, which defines:
 * Core attributes:
 	- policy_reference: Corresponding member in the DataPolicy Enum.
 	- format: Broad structural category ("image", "array", "value", or "table").
-	- type: Expected underlying data type (np.uint8, np.float64, np.int64, str, etc.).
+	- dtype: Expected underlying data type (np.uint8, np.float64, np.int64, str, etc.).
+  - dcontainer: Where dtype is contained within another data type (list, np.ndarray, pandas.DataFrame etc)
 	- min_value / max_value: Optional inclusive numerical bounds enforced during validation.
 	- description: Human-readable summary of the policy's purpose.
 * Conversion Rules:
@@ -144,41 +145,64 @@ BasePolicy also exposes three @classmethod utilities:
 | | `ArrayFloat` | `np.float64` | Multi-dimensional float array; auto-converts to `ArrayInt` |
 | **Table** (`"table"`) | `Table` | `pandas.DataFrame` | Multi-dimensional table holding quantified data for output |
 
-**Planned Refactoring Note**
+### 2.2.2 Shape class and dimension transposition
 
-Currently, structural validation logic for format categories ("image", "array", "value", "table") is distributed across BasePolicy, ImageMetadata, ParameterMetadata and data_checks.py. A planned refinement will centralize container/element type rules (primary container type vs. secondary element dtype) directly inside BasePolicy so new formats such as "table" can be added from a single source of truth.
+Shape provides a standardised and validated representation of 4D microscopy dimensions across channels (c), depth (z), height (y), and width (x).
 
-### 3.2.2 Shape class
+**Structure and constraints**
 
-This exists to hold data related to the shape of transmitted images. It will hold integer values for:
-* c (channels)
-* z (depth)
-* y (height)
-* x (width) 
+* Enforced as 4 dimensions: This is defined by attributes *min_image_dimensions* = 4, *max_image_dimensions* = 4 and tuple *dimensions* = ('c', 'z', 'y', 'x'). Where dimensions are not required (such as 2D images or single-channel stacks), they have size 1 so downstream operations always receive predictable 4D arrays. Attributes defining min and max dimensions exist in case of future need.
+* Strict validation: __init__(**kwargs) requires all members of _dimensions_ attribute and rejects missing or unexpected arguments. Property setters require int / np.integer values on every dimension.
+• Pythonic class dunders: Implements __iter__, __getitem__, __setitem__ (accepting either string axis names like 'z' or integer indices 0–3), __copy__ / copy(), and @classmethod helpers to_name(index) and to_index(name).
 
-The class attributes are defined in the class variable dimensions:
+**Dual usage**
 
-* dimensions- the current dimensions and default order (c, z, y, x). This is in the form of a tuple defining the order, used in the __iter__ and __getitem__ dunders below.
+Depending on context, Shape represents either size constraints or how image dimensions map to data array dimensions:
+1. Dimension size constraints (ImageMetadata.image_shape_constraints): Used in metadata to define the required shape of an associated image. For example, Shape(c=1, z=-1, y=-1, x=-1) defines a single channel while accepting any Z/Y/X size (-1 indicates no constraint).
+2. Dimension array mappings (ImageMetadata.image_map): Maps defined image dimensions (c, z, y, x) to NumPy array dimensions 0–3 (e.g., (C, Z, Y, X) vs. (Z, C, Y, X)), allowing Connections to automatically detect and fix mismatches.
 
-__init__ takes kwargs to initialise attributes. These attributes must include all the dimensions listed in dimensions and nothing else.
+**Dimension transposition (transpose)**
 
-It contains other class variables to define limits on image Shape:
+transpose(value, current_shape, new_shape) reorders a 4D np.ndarray (*value*) from its source dimension mapping (*current_shape*) to a target dimension mapping (*new_shape*) using np.transpose. This allows quick, automatic adjustment of images during data transfer between connected operations.
 
-* max_image_dimensions - the max number of dimensions an image should have (4).
-* min_image_dimensions - the minimum number of dimensions an image should have. This is currently set at 4, the same as max, to allow for consistent expectations for image processing. Un-used dimensions should have size 1.
+## 2.2.3 Metadata definitions (metadata.py)
 
-Shape has __iter__ dunder to return values in the order defined above, __getitem__ and __setitem__ dunders to return and set values and __copy__ and copy() functions to allow copying. __getitem__ and __setitem__ accept and return values as either strings (c,z,y,x) or integer indices (0,1,2,3 - as defined by order in dimensions).
+Metadata classes define the structural and UI expectations for every Port on a Node, separating data definitions and requirements from actual values.
 
-Shape also has functions to convert between dimensions in string and integer formats.
+### 2.2.3.1 ImageMetadata
 
-Shape will be used to hold shape related information in a number of classes and contexts:
+Defines expectations for image inputs and outputs on an ImageOperation:
+* allowed_formats: List of the DataPolicy formats permitted in ImageMetadata (["image"])
+* dtype: A DataPolicy member whose format is in allowed_formats (any of ImageInt, ImageFloat, ImageBinary, or ImageSegmented).
+* image_shape_constraints: A copy of a Shape instance specifying the expected image dimension sizes (where -1 indicates any size is permitted, e.g., Shape(c=1, z=-1, y=-1, x=-1) for single-channel operations).
+* image_map: A copy of a Shape instance mapping image dimensions (c, z, y, x) to NumPy array dimensions 0–3, to allow automatic transposition and checking that the pixel array matches image_shape_constraints.
+* user_input: Fixed to False for image. Provides consistency alongside ParameterMetadata.
 
-* Image class – this will reflect which dimension of the multi-dimensional array holds which dimension of the image.
-* ImageOperation class:
-    1.	Constraints on input – does the operation need a specific shape (eg Z = 1 for a flat image) or accept any size for a specific dimension (in which case, -1 is used).
-    2.	Effects on output – what effect an operation will have on the image shape, for example Z-projection will result in a Z of 1, while other dimensions will be left unchanged (-1).
-* Node and Port classes – this will mirror the usage in ImageOperation classes
-* Connection class – this may be required to reshape the image from the shape given by the input port to the shape given by the output port.
+### 2.2.3.2 ParameterMetadata
+
+Defines expectations for non-image inputs and outputs and, where necessary, contains instructions for the Flutter UI to automatically create parameter user inputs without operation-specific UI code:
+* allowed_formats = List of the DataPolicy formats permitted in ParameterMetadata (["value", "array", "table"])
+* data_policy: A DataPolicy member whose format is in allowed_formats (ValueInt, ValueFloat, ValueString, ArrayInt, ArrayFloat, or Table).
+* user_input (bool, default False): When False, the parameter is supplied via a graph connection from an upstream node; when True, the value is configured directly by the user in the node's UI dialog.
+* ui_element: Required string identifier when user_input=True specifying the Flutter input widget (e.g., text box, slider, dropdown, checkbox).
+• ui_element_options (dict): Configuration dictionary for the UI control (e.g., slider min/max bounds or dropdown options). When user_input=True, a "default" key castable to dtype.dtype is enforced at instantiation.
+
+### 2.2.3.1 ImageMetadata
+
+Defines expectations for image inputs and outputs to/from an ImageOperation:
+* allowed_formats: A list defining the DataPolicy formats that are permitted for this class.
+* data_policy: A DataPolicy member (with format as member of allowed_formats).
+* image_shape_constraints: A defensive copy of a Shape instance specifying required dimension sizes (where -1 indicates any size is permitted, e.g., Shape(c=1, z=-1, y=-1, x=-1) for single-channel operations).
+• image_map: A defensive copy of a Shape instance mapping logical axes (c, z, y, x) to physical NumPy array indices 0–3, enabling automatic axis transposition between connected nodes.
+• user_input: Fixed to False to provide a consistent interface alongside ParameterMetadata.
+
+ParameterMetadata
+
+Defines expectations for scalar, array, or tabular parameters—and optionally instructs the Flutter UI how to render an input control without operation-specific frontend code:
+• dtype: A non-image DataPolicy member (ValueInt, ValueFloat, ValueString, ArrayInt, ArrayFloat, or Table).
+• user_input (bool, default False): When False, the parameter is supplied via a graph connection from an upstream node; when True, the value is configured directly by the user in the node's UI dialog.
+• ui_element: Required string identifier when user_input=True specifying the Flutter input widget (e.g., text box, slider, dropdown, checkbox).
+• ui_element_options (dict): Configuration dictionary for the UI control (e.g., slider min/max bounds or dropdown options). When user_input=True, a "default" key with a value castable to dtype.type is enforced at instantiation.
 
 ### 3.2.3 ImageOperation Class
 The ImageOperation class is responsible for carrying out functions that carry out analysis on images. A key aim of this project is expandability and to allow the inclusion of new image analysis functions with no need to edit the base code. To achieve this, each image analysis function will be a separate file written as an instance of the ImageOperation class, containing all the information required to run the function and will be imported using imagelib. 

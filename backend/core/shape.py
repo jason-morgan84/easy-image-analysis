@@ -27,13 +27,6 @@ class Shape:
                else:
                     raise AttributeError(f"Shape class instantiated with unexpected arguement: '{dim}'")
 
-     """old __init__
-     def __init__(self, c, z, y, x):
-            self.c = c
-            self.z = z
-            self.y = y
-            self.x = x
-     """
      def __iter__(self):
         for dimension in self.dimensions:
              yield getattr(self, dimension)
@@ -100,7 +93,6 @@ class Shape:
           if not isinstance(y, int) and not isinstance(y, np.integer):
                raise TypeError (f"for Shape class, expected integer for 'y', got {type(y)}")
           self._y = y
-
 
      @property
      def x(self):

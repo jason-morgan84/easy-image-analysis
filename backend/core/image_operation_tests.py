@@ -9,8 +9,7 @@ from core.data_checks import check_data_dictionary_value, check_metadata_diction
 from core.metadata import ImageMetadata, ParameterMetadata
 from core.io_image_operations import LoadImage, SaveImage, LoadImageBinary
 from core.constants import DataPolicy, project_root_dir, backend_path
-from core.shape import Shape
-from core.workflow import transpose
+from core.shape import Shape, transpose
 from core.error_handling import ExportError
 import os
 import traceback
