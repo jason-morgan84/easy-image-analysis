@@ -214,7 +214,7 @@ class ImageOperationDirectory():
                 image_shape[value.image_map.c] = default_c if value.image_shape_constraints.c == -1 else value.image_shape_constraints.c
                 image_shape[value.image_map.z] = default_z if value.image_shape_constraints.z == -1 else value.image_shape_constraints.z
                 image_shape[value.image_map.y] = default_y if value.image_shape_constraints.y == -1 else value.image_shape_constraints.y
-                image_shape[value.image_map.x] = default_x if value.image_shape_constraints.x == -1 else value.image_shape_constraintse.x
+                image_shape[value.image_map.x] = default_x if value.image_shape_constraints.x == -1 else value.image_shape_constraints.x
 
                 # uses type.sample_data to set pixel_array as an array of the correct shape and data_policy of 0s
                 input_images[key] = sample_data(data_policy=image_data_policy,
