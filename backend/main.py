@@ -65,7 +65,7 @@ locked_canvas_map = {}
 # set up FastAPI
 app = FastAPI()
 # set up SSE error queue
-error_queue = asyncio.Queue()
+update_response_queue = asyncio.Queue()
 main_loop = None
 
 # get_workflow function to return workflow for overriding durign unit testing
@@ -360,18 +360,18 @@ async def get_lock_image(request: Request,
     return {"status": "failed", "error": error_list}
 
 # uses FastAPI StreamingResponse to send error data collected from workflow.update_graph run in background to the UI
-@app.get("/errors")
-async def stream_errors(request: Request):
+@app.get("/update_response")
+async def stream_update_response(request: Request):
     async def event_generator():
         while True:
             if await request.is_disconnected():
                 break
             try:
                 # Wait briefly so the loop periodically checks for disconnects
-                errors = await asyncio.wait_for(error_queue.get(), timeout=0.5)
-                if errors is None:  # to break the loop in testing
+                response = await asyncio.wait_for(update_response_queue.get(), timeout=0.5)
+                if response is None:  # to break the loop in testing
                     break
-                yield f"data: {json.dumps(errors)}\n\n"
+                yield f"data: {json.dumps(response)}\n\n"
             except asyncio.TimeoutError:
                 continue
 
@@ -381,14 +381,16 @@ async def stream_errors(request: Request):
 def update_graph(wf):
     # get log length
     log_length = len(wf.workflow_logger)
-    wf.update_graph()
+    updated_nodes = wf.update_graph()
 
     # get any new error messages
     error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
 
-    if error_list and main_loop is not None:
-        # if error list exists and main SSI loop exists, push error_list to queue
-        main_loop.call_soon_threadsafe(error_queue.put_nowait, error_list)
+    if main_loop is not None:
+        # if error list exists and main SSI loop exists, push error_list to queue if it exists, else push completed and updated nodes
+        main_loop.call_soon_threadsafe(update_response_queue.put_nowait, 
+                                       {"status": "failed", "errors": error_list, "downstream_nodes": updated_nodes} if error_list 
+                                       else {"status": "completed", "downstream_nodes": updated_nodes})
 
 
 if __name__ == "__main__":
