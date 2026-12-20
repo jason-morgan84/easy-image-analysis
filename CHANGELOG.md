@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     * replaced 'numpy' attribute with 'type' attribute - preparation for non-numpy data types (panda tables).
     * replaced data_type with policy_reference.
 - renamed dtype in ParameterMetadata and ImageMetadata as data_policy to remove ambiguity.
+- changed error streaming from main.py on graph_update (main.update_graph()) to response streaming, sending back a dictionary on success or failure holding "status" (failed or compeleted), downstream_nodes (list of node_ids of any nodes who's values have changed) and, if required, errors (list of error messages associated with update). This allows timely updating of image canvases in UI if any of the associated node data is changed during a graph update.
 
 ## [2.2.0] - 2026-12-19
 
