@@ -32,11 +32,11 @@ def test_correct_output():
 
     for port in output.ports:
         if port.name == "output":
-            assert port.data_policy == "ImageInt"
+            assert port.dtype == "ImageInt"
             assert port.id == "image.output"
             assert port.is_input == False
         if port.name == "intput":
-            assert port.data_policy == "ImageInt"
+            assert port.dtype == "ImageInt"
             assert port.id == "image.intput"
             assert port.is_input == True
 

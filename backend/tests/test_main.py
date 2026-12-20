@@ -709,7 +709,7 @@ async def test_update_graph_pushes_to_queue(test_workflow, monkeypatch):
 
     # set variables to main_loop and error_queue
     monkeypatch.setattr(main, "main_loop", loop)
-    monkeypatch.setattr(main, "error_queue", test_queue)
+    monkeypatch.setattr(main, "update_response_queue", test_queue)
 
     # run update_graph
     main.update_graph(test_workflow)
@@ -719,9 +719,13 @@ async def test_update_graph_pushes_to_queue(test_workflow, monkeypatch):
 
     # check the error is in the queue
     assert not test_queue.empty()
-    queued_errors = await test_queue.get()
-    assert len(queued_errors) == 1
-    assert "Cannot update graph" in queued_errors[0]
+    queued_response = await test_queue.get()
+    assert len(queued_response) == 3
+    assert "status" in queued_response.keys()
+    assert "downstream_nodes" in queued_response.keys()
+    assert "errors" in queued_response.keys()
+    assert queued_response["status"] == "failed"
+    assert "Cannot update graph" in " ".join(queued_response["errors"])
 
 @pytest.mark.asyncio
 async def test_stream_errors(test_workflow, monkeypatch):
@@ -731,7 +735,7 @@ async def test_stream_errors(test_workflow, monkeypatch):
 
     # set variables to main_loop and error_queue
     monkeypatch.setattr(main, "main_loop", loop)
-    monkeypatch.setattr(main, "error_queue", test_queue)
+    monkeypatch.setattr(main, "update_response_queue", test_queue)
 
     # run update_graph
     main.update_graph(test_workflow)
@@ -746,7 +750,7 @@ async def test_stream_errors(test_workflow, monkeypatch):
 
     async with AsyncClient(transport=transport, base_url="http://test") as test_client:
         # Open the streaming connection and get response
-        async with test_client.stream("GET", "/errors") as response:
+        async with test_client.stream("GET", "/update_response") as response:
             assert response.status_code == 200
             
             lines = [line async for line in response.aiter_lines() if line]
@@ -756,5 +760,7 @@ async def test_stream_errors(test_workflow, monkeypatch):
     assert lines[0].startswith("data: ")
     
     payload = json.loads(lines[0].removeprefix("data: "))
-    assert len(payload) == 1
-    assert "Cannot update graph" in payload[0]
+    assert len(payload) == 3
+    assert payload["status"] == "failed"
+    assert "Cannot update graph" in " ".join(payload["errors"])
+
