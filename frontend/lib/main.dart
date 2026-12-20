@@ -42,18 +42,18 @@ Future<void> startBackend() async {
   
 }
 
-class ErrorListenerService {
+class UpdateListenerService {
   StreamSubscription<String>? _subscription;
 
-  Future<void> listenForErrors(
-    void Function(List<String> errors) onErrorsReceived,
+  Future<void> listenForUpdates(
+    void Function(Map updates) onUpdatesReceived,
   ) async {
     // Cancel any existing subscription before starting a new one
     await cancel();
 
     final request = http.Request(
       'GET',
-      Uri.parse('${AppHttp.baseUrl}/errors'),
+      Uri.parse('${AppHttp.baseUrl}/update_response'),
     );
 
     try {
@@ -68,8 +68,8 @@ class ErrorListenerService {
             (line) {
               if (line.startsWith('data: ')) {
                 final jsonString = line.substring(6);
-                final List<dynamic> decoded = jsonDecode(jsonString);
-                onErrorsReceived(decoded.cast<String>());
+                final decoded = jsonDecode(jsonString);
+                onUpdatesReceived(decoded);
               }
             },
             onError: (e) {
@@ -128,14 +128,28 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final ErrorListenerService _errorService = ErrorListenerService();
+  final UpdateListenerService _updateService = UpdateListenerService();
   
   @override
   void initState() {
     super.initState();
-    _errorService.listenForErrors((errors) {
+    _updateService.listenForUpdates((updates) {
       if (!mounted) return;
-      errorController.popDialogue("Update Error", "Error updating graph.", errors, requireDetails: true);
+
+            
+        // if update_graph was completed sucesffuly, update canvas' if nodeID is in list of affected downstream nodes
+        if (updates["downstream_nodes"].contains(leftCanvas.nodeID))
+        {
+          leftCanvas.updateImageSelection(leftCanvas.nodeID, leftCanvas.portID, leftCanvas.z);
+        }
+        if (updates["downstream_nodes"].contains(rightCanvas.nodeID))
+        {
+          rightCanvas.updateImageSelection(rightCanvas.nodeID, rightCanvas.portID, rightCanvas.z);
+        }
+        
+
+      // if update_graph was not compelted sucessfully, show error message
+      if (updates["status"] == "failed") { errorController.popDialogue("Update Error", "Error updating graph.", List<String>.from(updates["errors"] ?? []), requireDetails: true); }
       
       /*ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -149,7 +163,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void dispose() {
     // Clean up the stream listener, leaving AppHttp.client intact
-    _errorService.cancel();
+    _updateService.cancel();
     super.dispose();
   }
  
