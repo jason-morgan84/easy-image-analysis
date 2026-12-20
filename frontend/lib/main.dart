@@ -140,11 +140,11 @@ class _MyHomePageState extends State<MyHomePage> {
         // if update_graph was completed sucesffuly, update canvas' if nodeID is in list of affected downstream nodes
         if (updates["downstream_nodes"].contains(leftCanvas.nodeID))
         {
-          leftCanvas.updateImageSelection(leftCanvas.nodeID, leftCanvas.portID, leftCanvas.z);
+          leftCanvas.updateImageSelection(nodeID: leftCanvas.nodeID, portID: leftCanvas.portID, z: leftCanvas.z, overlay: leftCanvas.overlay, overlayNodeID: leftCanvas.overlayNodeID, overlayPortID: leftCanvas.overlayPortID);
         }
         if (updates["downstream_nodes"].contains(rightCanvas.nodeID))
         {
-          rightCanvas.updateImageSelection(rightCanvas.nodeID, rightCanvas.portID, rightCanvas.z);
+          rightCanvas.updateImageSelection(nodeID: rightCanvas.nodeID, portID: rightCanvas.portID, z: rightCanvas.z, overlay: rightCanvas.overlay, overlayNodeID: rightCanvas.overlayNodeID, overlayPortID: rightCanvas.overlayPortID);
         }
         
 

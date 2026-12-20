@@ -249,7 +249,13 @@ class _ImageCanvasState extends State<ImageCanvas> {
                             {
                             _currentSliderValue = value;
                             // updates imageSelection to current port and node and slider value for z.
-                            widget.imageController.updateImageSelection(widget.imageController.nodeID, widget.imageController.portID, value.toInt()-1);
+                            widget.imageController.updateImageSelection(
+                              nodeID: widget.imageController.nodeID, 
+                              portID: widget.imageController.portID,
+                              z: value.toInt()-1,
+                              overlay: widget.imageController.overlay,
+                              overlayNodeID: widget.imageController.nodeID,
+                              overlayPortID: widget.imageController.portID);
                             });
                           }
                           )

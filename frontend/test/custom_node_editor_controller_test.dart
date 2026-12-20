@@ -649,7 +649,7 @@ void main() {
       expect(mockController.graph.nodeCount, 1);
 
       // updates image selection to be created node
-      leftCanvas.updateImageSelection("node.select_channel.0", "channel", 0);
+      leftCanvas.updateImageSelection(nodeID: "node.select_channel.0", portID: "channel", z: 0);
       expect(notifyCount, 1);
 
       // set parameter value to 2
