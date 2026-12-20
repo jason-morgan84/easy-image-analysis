@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 import pytest
 from core.workflow import WorkFlow
 from core.image_operation_directory import ImageOperationDirectory
-from core.type_policies import DataPolicy
+from core.data_policies import DataPolicy
 from core.data_checks import sample_data
 import numpy as np
 import base64

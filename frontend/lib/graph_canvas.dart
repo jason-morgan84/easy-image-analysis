@@ -84,6 +84,7 @@ class NodeDescription{
   String category = "";
   String docs = "";
   String alerts = "";
+  List<String> tags = [];
   late Map<String, PortDescription> ports;
   late Map<String, ParameterDescription> parameters;
   NodeDescription.setup({
@@ -114,20 +115,37 @@ class NodeDescription{
               parameter.name: parameter,
       }
       : {};
-    // defines "primary_output_ui_only" parameter. If the node has a single output port,  
-    //checks if node has multiple output ports - if so, adds parameter "primary_output_ui_only" to 
-    // allow user to define the output they want presented to image views 
-    List<String> outputPort = [];
-    for (var port in ports.values)
+
+    // gets list of all ports that present an output image, output data or output segmented data
+    // TODO: SEND FORMAT TYPE POLICY DATA FROM API INSTEAD OF LISTING TYPES HERE
+    List<PortDescription> outputImagePort = ports.values.where((port) => port.isInput == false && ["ImageInt","ImageFloat","ImageBinary","ImageSegmented"].contains(port.type)).toList();
+    List<PortDescription> outputDataPort = ports.values.where((port) => port.isInput == false && ["ValueInt","ValueFloat","String","ArrayInt", "ArrayFloat"].contains(port.type)).toList();
+    List<PortDescription> outputSegmentedPort = ports.values.where((port) => port.isInput == false && ["ImageSegmented"].contains(port.type)).toList();
+
+    // adds tags to node, defining whether it has an image/data/segmented image output and whether it has multiple image/data/segmented outputs
+    // whether it has image/data/segmented output defines what context menu options will appear (show data, show image, show overlay)
+    // whether it has multiple defines whether a parameter will be shown to choose the default port
+    tags = [
+      if (outputImagePort.isNotEmpty) "imageOutput",
+      if (outputImagePort.length>1) "multipleImageOutput",
+      if (outputDataPort.isNotEmpty) "dataOutput",
+      if (outputDataPort.length>1) "multipleDataOutput",
+      if (outputSegmentedPort.isNotEmpty) "segmentedOutput",
+      if (outputSegmentedPort.length>1) "multipleSegmentedOutput",
+    ];
+
+    // where multiple outputs of the same format are present, add parameter to choose the default
+    if (tags.contains("multipleImageOutput"))
     {
-      if (!port.isInput)
-      {
-        outputPort.add(port.label);
-      }
+      parameters["primary_image_output_ui_only"] = (ParameterDescription.fromDict({'id': "primary_image_output_ui_only", 'name': "Primary Image Output", 'user_input_method': "dropdown", 'user_input_options':{'values': outputImagePort.map((port) => port.label).toList()}, 'ui_only': true}));
     }
-    if (outputPort.length > 1)
+    if (tags.contains("multipleDataOutput"))
     {
-      parameters["primary_output_ui_only"] = (ParameterDescription.fromDict({'id': "primary_output_ui_only", 'name': "Primary Output", 'user_input_method': "dropdown", 'user_input_options':{'values':outputPort}, 'ui_only': true}));
+      parameters["primary_data_output_ui_only"] = (ParameterDescription.fromDict({'id': "primary_data_output_ui_only", 'name': "Primary Data Output", 'user_input_method': "dropdown", 'user_input_options':{'values': outputDataPort.map((port) => port.label).toList()}, 'ui_only': true}));
+    }
+    if (tags.contains("multipleSegmentedOutput"))
+    {
+      parameters["primary_segmented_output_ui_only"] = (ParameterDescription.fromDict({'id': "primary_segmented_output_ui_only", 'name': "Primary Segmented Output", 'user_input_method': "dropdown", 'user_input_options':{'values': outputSegmentedPort.map((port) => port.label).toList()}, 'ui_only': true}));
     }
   }
 }
@@ -545,7 +563,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                       category: nodeDef.category, 
                       variant: NodeVariant.dynamic,
                       copyable: false,
-
+                      tags: nodeDef.tags,
                       style: NodeStyle(headerColor: Color(0xFF888888)),
                       ports: [
                         for (var port in nodeDef.ports.values)
@@ -587,17 +605,16 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   headerBuilder: null,               // custom category header
                   );
                 
-                //Once the canvas is defined, need to add nodeMenuActions for right click context menu for nodes,
+                // Once the canvas is defined, need to add nodeMenuActions for right click context menu for nodes,
                 // to allow option to present image in either left or right canvas.
-                //NOTE: canvas contains nodeMenuActions: Extra actions of the node overlay / context menu.
-                // menus contains NodeMenuAction, a custom action of the node menu.
-                // format for limiting menu item to specific nodes:
-                //isVisible: (node) => node.type == 'load_image',);
-                // when view left and show data both need to be seen, use tags for nodes in nodedefinitions:
-                // image_output: has (at least 1) image output
-                // data_output: has (at least 1) data output
-                // use to add parameters to choose between images/data for output
-                void showNode(NodeId node, String direction)
+                // NOTE: canvas contains nodeMenuActions: Extra actions of the node overlay / context menu.
+                // menus contains NodeMenuAction, a custom action of the node menu. Create nodeMenuActions then add as nodeMenuActions list in canvas
+
+                // nodeMenuActions.isVisible used to target specific menu items to specific node types using tags, for example:
+                //      isVisible: (node) => node.definition.tags.contains("imageOutput")
+                // will make NodeMenuAction only visible if the nodes definition has tag "imageOutput"
+
+                void showNode(NodeId node, bool overlay, String direction)
                 {
                   final Map<String,ImageStateController> imageControllerMap = {'left': leftCanvas, 'right': rightCanvas}; 
                   late String portId;
@@ -621,15 +638,17 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
 
                 }
                 final leftCanvasCommand = NodeMenuAction(icon: Icons.arrow_left, 
-                                                          label: "View Left", 
-                                                          onSelected: (controller, node) => showNode(node.id,"left"),);
-
-//        
+                                                          label: "View Left",
+                                                          isVisible: (node) => node.definition.tags.contains("imageOutput"),
+                                                          onSelected: (controller, node) => showNode(node.id, false, "left"),);       
 
                 final rightCanvasCommand = NodeMenuAction(icon: Icons.arrow_right, 
                                                           label: "View Right", 
-                                                          onSelected: (controller, node) => showNode(node.id,"right"),);
-                final canvas = NodeCanvas(controller: controller, nodeMenuActions: [leftCanvasCommand, rightCanvasCommand],);
+                                                          isVisible: (node) => node.definition.tags.contains("imageOutput"),
+                                                          onSelected: (controller, node) => showNode(node.id, false, "right"),);
+                final canvas = NodeCanvas(
+                  controller: controller, 
+                  nodeMenuActions: [leftCanvasCommand, rightCanvasCommand],);
           
                 final output = Row(spacing: 2, children: [
                   Expanded(child:
