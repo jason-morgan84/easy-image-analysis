@@ -20,6 +20,13 @@ class TypeListItem{
   }
 }
 
+// groupings of types into formats
+final List<String> imageTypes = ["ImageInt","ImageFloat","ImageBinary","ImageSegmented"];
+final List<String> dataTypes = ["ValueInt","ValueFloat","String","ArrayInt", "ArrayFloat"];
+final List<String> segmentedTypes = ["ImageSegmented"];
+
+
+
 // define class to hold port data as part of Node descriptions imported from backend
 class PortDescription{
   late String name;
@@ -117,10 +124,9 @@ class NodeDescription{
       : {};
 
     // gets list of all ports that present an output image, output data or output segmented data
-    // TODO: SEND FORMAT TYPE POLICY DATA FROM API INSTEAD OF LISTING TYPES HERE
-    List<PortDescription> outputImagePort = ports.values.where((port) => port.isInput == false && ["ImageInt","ImageFloat","ImageBinary","ImageSegmented"].contains(port.type)).toList();
-    List<PortDescription> outputDataPort = ports.values.where((port) => port.isInput == false && ["ValueInt","ValueFloat","String","ArrayInt", "ArrayFloat"].contains(port.type)).toList();
-    List<PortDescription> outputSegmentedPort = ports.values.where((port) => port.isInput == false && ["ImageSegmented"].contains(port.type)).toList();
+    List<PortDescription> outputImagePort = ports.values.where((port) => port.isInput == false && imageTypes.contains(port.type)).toList();
+    List<PortDescription> outputDataPort = ports.values.where((port) => port.isInput == false && dataTypes.contains(port.type)).toList();
+    List<PortDescription> outputSegmentedPort = ports.values.where((port) => port.isInput == false && segmentedTypes.contains(port.type)).toList();
 
     // adds tags to node, defining whether it has an image/data/segmented image output and whether it has multiple image/data/segmented outputs
     // whether it has image/data/segmented output defines what context menu options will appear (show data, show image, show overlay)
@@ -560,6 +566,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                       title: nodeDef.name,
                       defaultSize: Size(175,1),
                       minSize: Size(50,1),
+                      showMenu: false,
                       category: nodeDef.category, 
                       variant: NodeVariant.dynamic,
                       copyable: false,
@@ -618,37 +625,91 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                 {
                   final Map<String,ImageStateController> imageControllerMap = {'left': leftCanvas, 'right': rightCanvas}; 
                   late String portId;
-                  // if the node has the parameter "primary_output_ui_only" (defined in NodeDescription class),
-                  // then use the value of that parameter as the primary output port to present to the imageController
-                  if (controller.graph.node(node)!.params.containsKey("primary_output_ui_only"))
+
+                  // if overlay == true, then this is adding an overlay over an existing image, so imageController.portId and nodeId stay the same
+                  // and overlayNode and overlayPort are updated
+                  if (overlay)
                   {
-                    portId = controller.graph.node(node)!.params["primary_output_ui_only"].toString();
+                    // if imageController.overlay == True, then toggle overlay off
+                    if (imageControllerMap[direction]!.overlay) 
+                    {
+                      imageControllerMap[direction]!.overlay = false;
+                      imageControllerMap[direction]!.updateImageSelection(
+                        nodeID: imageControllerMap[direction]!.nodeID, 
+                        portID: imageControllerMap[direction]!.portID, 
+                        z: imageControllerMap[direction]!.z,
+                        overlay: false);
+                    }
+                    else
+                    {
+                      // get portId - if node is tagged as multipleSegmentedOutput, use paramter to get default port ID.
+                      // if node is not tagged as multipleSegmentedOutput, only one output port with type ImageSegmented, so grab that
+                      portId = controller.graph.node(node)!.definition.tags.contains("multipleSegmentedOutput") ? 
+                        controller.graph.node(node)!.params["primary_segmented_output_ui_only"].toString() :
+                        controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput && segmentedTypes.contains(port.type.name)).id;
+
+                      // update imageController with same nodeId and PortID but new OverlayNodeId and OverlayPortId
+                      imageControllerMap[direction]!.updateImageSelection(
+                        nodeID: imageControllerMap[direction]!.nodeID, 
+                        portID: imageControllerMap[direction]!.portID, 
+                        z: imageControllerMap[direction]!.z,
+                        overlay: true,
+                        overlayNodeID: node.value,
+                        overlayPortID: portId);
+                    }
                   }
-                  // if the node doesn't have that parameter, then it only has one output port so use the first port
-                  // where isOutput is true
+                  // if overlay == false, then this is changing the image and imageController.nodeId and portId are updated
                   else
                   {
-                    portId = controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput).id;
+                    // get portId - if node is tagged as multipleImageOutput, use paramter to get default port ID.
+                    // if node is not tagged as multipleImageOutput, only one image output port, so grab that
+                    portId = controller.graph.node(node)!.definition.tags.contains("multipleImageOutput") ? 
+                    controller.graph.node(node)!.params["primary_image_output_ui_only"].toString() :
+                    controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput && imageTypes.contains(port.type.name)).id;
+
+                    // update imageController with new nodeId and PortID and same OverlayNodeId and OverlayPortId
+                    imageControllerMap[direction]!.updateImageSelection(
+                      nodeID:  node.value, 
+                      portID: portId, 
+                      z: imageControllerMap[direction]!.z,
+                      overlay: imageControllerMap[direction]!.overlay,
+                      overlayNodeID: imageControllerMap[direction]!.nodeID,
+                      overlayPortID: imageControllerMap[direction]!.portID );
                   }
-                  imageControllerMap[direction]!.updateImageSelection(node.value, portId, imageControllerMap[direction]!.z);
+
                   if (imageControllerMap[direction]!.isLocked == true)
                   {
                     errorController.popDialogue("Warning", "$direction canvas is currently locked, unlock to see updated image.",[]);
                   }
 
                 }
-                final leftCanvasCommand = NodeMenuAction(icon: Icons.arrow_left, 
+                final leftCanvasImageCommand = NodeMenuAction(icon: Icons.arrow_left, 
                                                           label: "View Left",
                                                           isVisible: (node) => node.definition.tags.contains("imageOutput"),
                                                           onSelected: (controller, node) => showNode(node.id, false, "left"),);       
 
-                final rightCanvasCommand = NodeMenuAction(icon: Icons.arrow_right, 
+                final rightCanvasImageCommand = NodeMenuAction(icon: Icons.arrow_right, 
                                                           label: "View Right", 
                                                           isVisible: (node) => node.definition.tags.contains("imageOutput"),
                                                           onSelected: (controller, node) => showNode(node.id, false, "right"),);
+                
+                final leftCanvasOverlayCommand = NodeMenuAction(icon: Icons.arrow_circle_left_outlined, 
+                                                          label: "Toggle Overlay Left",
+                                                          isVisible: (node) => node.definition.tags.contains("segmentedOutput"),
+                                                          onSelected: (controller, node) => showNode(node.id, true, "left"),); 
+
+                final rightCanvasOverlayCommand = NodeMenuAction(icon: Icons.arrow_circle_right_outlined, 
+                                                          label: "Toggle Overlay Right",
+                                                          isVisible: (node) => node.definition.tags.contains("segmentedOutput"),
+                                                          onSelected: (controller, node) => showNode(node.id, true, "right"),);
+
+                final showDataCommand = NodeMenuAction(icon: Icons.table_rows_outlined, 
+                                                          label: "Show Data",
+                                                          isVisible: (node) => node.definition.tags.contains("dataOutput"),
+                                                          onSelected: (controller, node) => showNode(node.id, true, "right"),); 
                 final canvas = NodeCanvas(
                   controller: controller, 
-                  nodeMenuActions: [leftCanvasCommand, rightCanvasCommand],);
+                  nodeMenuActions: [leftCanvasImageCommand, rightCanvasImageCommand,leftCanvasOverlayCommand,rightCanvasOverlayCommand, showDataCommand],);
           
                 final output = Row(spacing: 2, children: [
                   Expanded(child:
