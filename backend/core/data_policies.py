@@ -1,9 +1,7 @@
 import numpy as np
 import math
+import pandas
 from core.constants import DataPolicy
-
-
-
 
 class BasePolicy:
     """ Create new DataTypes based on this framework.
@@ -26,7 +24,6 @@ class BasePolicy:
     warned_conversions = []         # list of other DataType classes this can be converted to, with a prompt to user
     default_lut_id = None           # the name of a default LUT for displaying this policy
     id = ""                         # id for UI
-
 
     @classmethod
     def validate(cls, val):
@@ -265,3 +262,11 @@ class ValueString(BasePolicy):
     colour = "#d4aa00"
     id = "string"
 
+class Table(BasePolicy):
+    policy_reference = DataPolicy.Table
+    description = "Pandas DataFrame to hold data tables"
+    dcontainer = pandas.DataFrame
+    dtype = None
+    format = "table"
+    colour = "#000000"
+    id = "table"

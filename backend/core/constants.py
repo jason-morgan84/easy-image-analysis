@@ -27,10 +27,11 @@ permitted_imports = {
     "core": None,
     "math": None,
     "numpy": "numpy",
+    "pandas": "pandas",
     "scipy": "scipy",
     "skimage": "skimage",
-    "ndimage": "scipy",   # Covered by scipy, kept if plugins write `from scipy import ndimage`
-    "PIL": "PIL",         # Note: Pillow's import name is `PIL`, not `pillow`!
+    "ndimage": "scipy",   
+    "PIL": "PIL",         
 }
 
 # other imports that need including by collect when compiling a build but that aren't allowed in imports
@@ -49,6 +50,7 @@ class DataPolicy(Enum):
     ValueString = auto()
     ArrayFloat = auto()
     ArrayInt = auto()
+    Table = auto()
 
     @classmethod
     def policies(cls) -> set:
@@ -57,9 +59,9 @@ class DataPolicy(Enum):
     # allows resolving of target class from DataType (e.g, can access DataType.ValueInt.to_numpy() as DataType.ValueInt.target_class.to_numpy()
     @property
     def target_class(self):
-        from core import type_policies 
+        from core import data_policies 
         
-        plcy = getattr(type_policies, self.name, None)
+        plcy = getattr(data_policies, self.name, None)
         
         if plcy is None:
             raise NotImplementedError(f"No class mapped for data type: {self.name}")

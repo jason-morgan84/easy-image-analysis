@@ -1,5 +1,5 @@
 from core.constants import DataPolicy
-from core.type_policies import ImageInt, ImageFloat, ImageBinary, ValueInt, ValueFloat
+from core.data_policies import ImageInt, ImageFloat, ImageBinary, ValueInt, ValueFloat
 import pytest
 import numpy as np
 
