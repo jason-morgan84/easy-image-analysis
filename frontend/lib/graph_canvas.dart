@@ -51,11 +51,11 @@ class ParameterDescription{
     readOnly = (json['ui_only'] as bool?) ?? false;
     if ((json['user_input_method'] as String?) == "integer")
     {
-      type = IntParam(min: options["min"] ?? 0, 
-                                                max: options["max"] ?? 10, 
-                                                step: options["step"] ?? 1, 
-                                                slider: options["slider"] ?? false,
-                                                unit: "");
+      type = IntParam(min: options["slider"] == true ? options["min"] ??  0 : options["min"], 
+                      max: options["slider"] == true ? options["max"] ??  0 : options["max"], 
+                      step: options["step"] ?? 1, 
+                      slider: options["slider"] ?? false,
+                      unit: "");
     }
     else if ((json['user_input_method'] as String?) == "dropdown")
     {
