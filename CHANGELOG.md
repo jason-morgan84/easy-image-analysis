@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+### Added
+- For data types in graph_canvas, added format descriptors:
+    * imageTypes : ["ImageInt","ImageFloat","ImageBinary","ImageSegmented"];
+    * dataTypes : ["ValueInt","ValueFloat","String","ArrayInt", "ArrayFloat"];
+    * segmentedTypes : ["ImageSegmented"];
+- For nodeDescription, added tags based on number of ports of either Imagetypes, dataTypes and segmentedTypes tagging either their presence (imageOutput, dataOutput, segmentedOutput) or presence of multiple output ports of that type (multipleImageOutput, multipleDataOutput, multipleSgementedOutput)
+- Added context menu items to canvas based on tags, adjusting existing "Show Image" items, adding "Toggle Overlay" items and "Show Data" items. Visibility for each node is based on tags.
+- Adjusted ImageStateController class (notifiers.dart) to hold date for overlays (boolean overlay flag, overlayNodeID and overlayPortID)
+
 ### Changed
 - refactored type policies in API in preparation for adding new type policies:
     * Rather than flags for is_array, is_image etc added a format attribute with a string value of "array", "image", "table", "value.
