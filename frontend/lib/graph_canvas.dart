@@ -305,15 +305,7 @@ class CustomNodeEditorController extends NodeEditorController
     }
   else
     {
-      // update image if it currently shows an updated downstream node
-      if (responseDecode["downstream_nodes"].contains(leftCanvas.nodeID) || leftCanvas.nodeID == id.value)
-      {
-        leftCanvas.updateImageSelection(leftCanvas.nodeID, leftCanvas.portID,leftCanvas.z);
-      }
-      if (responseDecode["downstream_nodes"].contains(rightCanvas.nodeID)|| rightCanvas.nodeID == id.value)
-      {
-        rightCanvas.updateImageSelection(rightCanvas.nodeID, rightCanvas.portID, rightCanvas.z);
-      }
+
     }
   }
   else
