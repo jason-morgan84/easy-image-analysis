@@ -16,15 +16,21 @@ class ImageStateController extends ChangeNotifier
   int yCentre = 256;
   bool isLocked = false;
   bool isMock = true; // set when canvas is showign a mock image (no data to show following instantiation or error) - does not allow zooming or panning etc
+  bool overlay = false; // set when canvas has a segmented overlay
+  String overlayNodeID = "";
+  String overlayPortID = "";
   final String? canvasID;
 
   ImageStateController({required this.canvasID});
 
-  void updateImageSelection(String nodeID, String portID, int z)
+  void updateImageSelection({String nodeID = "", String portID = "", int z = 0, bool overlay = false, String overlayNodeID = "", String overlayPortID = ""})
   {
     this.nodeID = nodeID; 
     this.portID = portID; 
     this.z = z;
+    this.overlay = overlay;
+    this.overlayNodeID = overlayNodeID;
+    this.overlayPortID = overlayPortID;
     notifyListeners();
   }
 
