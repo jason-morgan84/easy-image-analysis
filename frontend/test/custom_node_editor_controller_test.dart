@@ -608,6 +608,7 @@ void main() {
       expect(errorController.visible, true);
 
     });
+    /* REMOVED, no longer updats image listener
     test('check onSetParams updates image listener', () async 
     {
       int notifyCount = 0;
@@ -658,7 +659,7 @@ void main() {
 
       expect(notifyCount, 2);
 
-    });
+    });*/
   });
   group('remove',(){
     test('remove single node', () async

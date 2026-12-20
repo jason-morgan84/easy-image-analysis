@@ -104,7 +104,7 @@ void main() {
         })},
       ),
     };
-
+    mockNodeDefs["select_channel"]!.tags = ["imageOutput"];
     // set up canvas and palette with mock nodes
     await tester.pumpWidget(
       MaterialApp(

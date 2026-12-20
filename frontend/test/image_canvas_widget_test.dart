@@ -180,7 +180,7 @@ await tester.pumpWidget(
   );
   await tester.pumpAndSettle();
 
-  leftCanvas.updateImageSelection("test_node", "test_port", 2);  
+  leftCanvas.updateImageSelection(nodeID: "test_node", portID: "test_port", z:2);  
   await tester.pumpAndSettle();
 
   final payload = json.decode(recordedRequests[1].body);
@@ -234,7 +234,8 @@ await tester.pumpWidget(
   await tester.pumpAndSettle();
 
   // set current z value to 0
-  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  leftCanvas.updateImageSelection(nodeID: "test_node", portID: "test_port", z:0);  
+
   await tester.pumpAndSettle();
 
   // check the slider is there
@@ -296,7 +297,7 @@ await tester.pumpWidget(
   await tester.pumpAndSettle();
 
   // set current z value to 0
-  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  leftCanvas.updateImageSelection(nodeID: "test_node", portID: "test_port", z:0);  
   await tester.pumpAndSettle();
 
   expect(leftCanvas.isLocked, false);
@@ -347,7 +348,7 @@ await tester.pumpWidget(
   await tester.pumpAndSettle();
 
   // set current z value to 0
-  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  leftCanvas.updateImageSelection(nodeID: "test_node", portID: "test_port", z:0);  
   await tester.pumpAndSettle();
 
   leftCanvas.zoom = 0.5;
@@ -403,7 +404,7 @@ testWidgets('ImageController updates when zoom 1x button pressed',
   await tester.pumpAndSettle();
 
   // set current z value to 0
-  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  leftCanvas.updateImageSelection(nodeID: "test_node", portID: "test_port", z:0);  
   await tester.pumpAndSettle();
 
   leftCanvas.zoom = 0.5;
@@ -455,7 +456,7 @@ testWidgets('ImageController updates when zoom 1x button pressed',
   await tester.pumpAndSettle();
 
   // set current z value to 0
-  leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  leftCanvas.updateImageSelection(nodeID: "test_node", portID: "test_port", z:0);  
   await tester.pumpAndSettle();
 
   leftCanvas.zoom = 0.5;
@@ -508,7 +509,7 @@ testWidgets('ImageController updates when zoom 1x button pressed',
     await tester.pumpAndSettle();
 
     // set current z value to 0
-    leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  leftCanvas.updateImageSelection(nodeID: "test_node", portID: "test_port", z:0);  
     await tester.pumpAndSettle();
 
     leftCanvas.zoom = 0.5;
@@ -561,7 +562,7 @@ testWidgets('ImageController updates when zoom 1x button pressed',
     await tester.pumpAndSettle();
 
     // set current z value to 0
-    leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  leftCanvas.updateImageSelection(nodeID: "test_node", portID: "test_port", z:0);  
     await tester.pumpAndSettle();
 
     leftCanvas.zoom = 1;
@@ -650,7 +651,7 @@ testWidgets('ImageController updates when zoom 1x button pressed',
     await tester.pumpAndSettle();
 
     // set leftCanvas
-    leftCanvas.updateImageSelection("test_node", "test_port", 0);  
+  leftCanvas.updateImageSelection(nodeID: "test_node", portID: "test_port", z:0);  
     await tester.pumpAndSettle();
 
 
