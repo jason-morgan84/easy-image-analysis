@@ -31,7 +31,7 @@ class Close(ImageOperation):
             input_parameter_metadata={"Iterations": ParameterMetadata(data_policy=DataPolicy.ValueInt, 
                                                                  user_input=True,
                                                                  ui_element="integer",
-                                                                 ui_element_options={"slider": True, "min": 0, "max": 10, "step": 1, "default": 10})},
+                                                                 ui_element_options={"slider": True, "min": 0, "max": 10, "step": 1, "default": 1})},
             output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageBinary,
                                                             image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                             image_map=Shape(c=0, z=1, y=2, x=3))},
