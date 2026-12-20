@@ -47,7 +47,7 @@
   - [7.1 Class design notes](#71-class-design-notes)
   - [7.2 Node design notes](#72-node-design-notes)
 
-# 1 Overview, Scope & Architectural Rationale
+# 1 Overview
 ## 1.1 Problem Statement
 
 Over the last 10 years, a lot of my research has been based on image analysis. In microscopy, generating quantifiable results relies on reproducible, multi-step image analysis pipelines. However, while both image processing tools (such as FIJI) and programming tools (such as Python) are extremely powerful powerful, there are three key barriers to entry for researchers:
@@ -60,7 +60,7 @@ Over the last 10 years, a lot of my research has been based on image analysis. I
 
 EasyImageAnalysis addresses these challenges with a node-based desktop application that combines a visual workflow editor with dual synchronized image viewers. Users construct pipelines via drag-and-drop nodes and receive immediate visual feedback as operations and parameters change.
 
-## 1.2 Design Goals
+## 1.2 Goals
 
 * Reduce unnecessary complication: Routine boilerplate, such as compatible bit-depth conversions and array transposition, is handled automatically behind the scenes. Where this is not possible (for example, where thresholding is required to convert an 8-bit image to binary, or Z-projection is required to flatten a z-stack), the system provides guidance rather than failing silently.
 * Intuitive and immediate: The interface centers on three main views: a node graph workspace and two independent, lockable image canvases for side-by-side comparison. Any parameter or graph change triggers downstream execution and updates active views.
@@ -78,11 +78,11 @@ EasyImageAnalysis addresses these challenges with a node-based desktop applicati
 * Desktop frontend (Flutter / Dart with node_program_editor): Flutter was chosen over Python GUI toolkits (such as PyQt) because of its access to powerful, customisable flow-chart canvas tools (node_program_editor) and simple, reactive state management (ChangeNotifier) that can handle rapid UI updates quickly and cleanly.
 * Standalone distribution: Packaged as a self-contained Windows x64 release combining the compiled Flutter runner with a PyInstaller-bundled FastAPI server and an external image_operations/LUT plugin folder.
 
-# 2. System Architecture & Data Flow
+# 2. Architecture and Data Flow
 
 ![System Class Structure](/docs/class_structure.svg)
 
-## 2.1 Overall Backend Architecture
+## 2.1 Backend Architecture
 
 The image analysis pipeline is modeled as a directed acyclic graph (DAG) managed by the WorkFlow class, where Node instances are linked by Connection edges:
 * ImageOperation (execution): Self-contained Python modules imported at startup into an ImageOperationDirectory. Each operation wraps a specific image analysis function (using NumPy, SciPy, scikit-image, or custom logic) alongside metadata declarations defining expected input/output data, tensor shapes, and UI parameters.
@@ -91,7 +91,7 @@ The image analysis pipeline is modeled as a directed acyclic graph (DAG) managed
 	- data: Cached data (of a type described by a policy defined in the metadata)either transferred by an upstream Connection or generated as UI input. Caching at the port level, rather than in connections or shared operations, reduces data duplication and allows instant inspection of any intermediate step.
 * Connection (validation and adaptation): Links an output Port of a source node to an input Port of a target node. Before data is transferred, Connections validate compatibility against target port metadata and applies automatic axis transposition or permitted type casting.
 
-## 2.2 Frontend–Backend Interaction Lifecycle
+## 2.2 Frontend–Backend Interaction
 
 The Flutter UI communicates with the Python backend over a local REST API (FastAPI), keeping graph state and heavy array computation on the backend while keeping UI interactions responsive:
 1. Dynamic UI generation: On startup, the frontend fetches available ImageOperation and DataPolicy definitions from the API, automatically building the node palette and generating typed parameter input dialogs (text fields, sliders, dropdowns, checkboxes) without hardcoded UI per operation.
@@ -104,7 +104,7 @@ The Flutter UI communicates with the Python backend over a local REST API (FastA
 
 Data flows through WorkFlow as standard NumPy arrays and Python scalars. DataPolicy classes define the structural, numerical, and conversion rules for each data category, ensuring reliable transfer between nodes.
 
-**Enum & Dynamic Class Resolution (DataPolicy)**
+**Enum (DataPolicy)**
 
 All policies are registered in the DataPolicy Enum (constants.py). Using a __getattr__ dunder on the Enum, attribute and method lookups on an enum member (e.g., DataPolicy.ImageInt.type or DataPolicy.ImageInt.validate(...)) resolve to its backing policy class in type_policies.py without circular imports.
 
@@ -145,27 +145,27 @@ BasePolicy also exposes three @classmethod utilities:
 | | `ArrayFloat` | `np.float64` | Multi-dimensional float array; auto-converts to `ArrayInt` |
 | **Table** (`"table"`) | `Table` | `pandas.DataFrame` | Multi-dimensional table holding quantified data for output |
 
-### 2.2.2 Shape class and dimension transposition
+### 2.2.2 Shape Class and Dimension Transposition
 
 Shape provides a standardised and validated representation of 4D microscopy dimensions across channels (c), depth (z), height (y), and width (x).
 
-**Structure and constraints**
+**Structure and Constraints**
 
 * Enforced as 4 dimensions: This is defined by attributes *min_image_dimensions* = 4, *max_image_dimensions* = 4 and tuple *dimensions* = ('c', 'z', 'y', 'x'). Where dimensions are not required (such as 2D images or single-channel stacks), they have size 1 so downstream operations always receive predictable 4D arrays. Attributes defining min and max dimensions exist in case of future need.
 * Strict validation: __init__(**kwargs) requires all members of _dimensions_ attribute and rejects missing or unexpected arguments. Property setters require int / np.integer values on every dimension.
 • Pythonic class dunders: Implements __iter__, __getitem__, __setitem__ (accepting either string axis names like 'z' or integer indices 0–3), __copy__ / copy(), and @classmethod helpers to_name(index) and to_index(name).
 
-**Dual usage**
+**Dual Roles**
 
 Depending on context, Shape represents either size constraints or how image dimensions map to data array dimensions:
 1. Dimension size constraints (ImageMetadata.image_shape_constraints): Used in metadata to define the required shape of an associated image. For example, Shape(c=1, z=-1, y=-1, x=-1) defines a single channel while accepting any Z/Y/X size (-1 indicates no constraint).
 2. Dimension array mappings (ImageMetadata.image_map): Maps defined image dimensions (c, z, y, x) to NumPy array dimensions 0–3 (e.g., (C, Z, Y, X) vs. (Z, C, Y, X)), allowing Connections to automatically detect and fix mismatches.
 
-**Dimension transposition (transpose)**
+**Dimension Transposition (transpose)**
 
 transpose(value, current_shape, new_shape) reorders a 4D np.ndarray (*value*) from its source dimension mapping (*current_shape*) to a target dimension mapping (*new_shape*) using np.transpose. This allows quick, automatic adjustment of images during data transfer between connected operations.
 
-## 2.2.3 Metadata definitions (metadata.py)
+## 2.2.3 Metadata Definitions (metadata.py)
 
 Metadata classes define the structural and UI expectations for every Port on a Node, separating data definitions and requirements from actual values.
 
@@ -185,228 +185,124 @@ Defines expectations for non-image inputs and outputs and, where necessary, cont
 * data_policy: A DataPolicy member whose format is in allowed_formats (ValueInt, ValueFloat, ValueString, ArrayInt, ArrayFloat, or Table).
 * user_input (bool, default False): When False, the parameter is supplied via a graph connection from an upstream node; when True, the value is configured directly by the user in the node's UI dialog.
 * ui_element: Required string identifier when user_input=True specifying the Flutter input widget (e.g., text box, slider, dropdown, checkbox).
-• ui_element_options (dict): Configuration dictionary for the UI control (e.g., slider min/max bounds or dropdown options). When user_input=True, a "default" key castable to dtype.dtype is enforced at instantiation.
+* ui_element_options (dict): Configuration dictionary for the UI control (e.g., slider min/max bounds or dropdown options). When user_input=True, a "default" key castable to dtype.dtype is enforced at instantiation.
 
-### 2.2.3.1 ImageMetadata
+## 2.2.4 Execution & Plugin Classes
 
-Defines expectations for image inputs and outputs to/from an ImageOperation:
-* allowed_formats: A list defining the DataPolicy formats that are permitted for this class.
-* data_policy: A DataPolicy member (with format as member of allowed_formats).
-* image_shape_constraints: A defensive copy of a Shape instance specifying required dimension sizes (where -1 indicates any size is permitted, e.g., Shape(c=1, z=-1, y=-1, x=-1) for single-channel operations).
-• image_map: A defensive copy of a Shape instance mapping logical axes (c, z, y, x) to physical NumPy array indices 0–3, enabling automatic axis transposition between connected nodes.
-• user_input: Fixed to False to provide a consistent interface alongside ParameterMetadata.
+Plugin execution and discovery are separated into two classes:
+1. ImageOperation (runtime execution safety)
+2. ImageOperationDirectory (discovery, sandboxing, and import validation)
 
-ParameterMetadata
+This separation allows trusted, hardcoded I/O operations such as load_image and save_image, which require file-system access and lack either an image input or output (both of which break rules on imported ImageOperations) to coexist with strictly sandboxed user plugins.
 
-Defines expectations for scalar, array, or tabular parameters—and optionally instructs the Flutter UI how to render an input control without operation-specific frontend code:
-• dtype: A non-image DataPolicy member (ValueInt, ValueFloat, ValueString, ArrayInt, ArrayFloat, or Table).
-• user_input (bool, default False): When False, the parameter is supplied via a graph connection from an upstream node; when True, the value is configured directly by the user in the node's UI dialog.
-• ui_element: Required string identifier when user_input=True specifying the Flutter input widget (e.g., text box, slider, dropdown, checkbox).
-• ui_element_options (dict): Configuration dictionary for the UI control (e.g., slider min/max bounds or dropdown options). When user_input=True, a "default" key with a value castable to dtype.type is enforced at instantiation.
+For a complete guide and sample code on writing custom plugins, see image_operation.md.
 
-### 3.2.3 ImageOperation Class
-The ImageOperation class is responsible for carrying out functions that carry out analysis on images. A key aim of this project is expandability and to allow the inclusion of new image analysis functions with no need to edit the base code. To achieve this, each image analysis function will be a separate file written as an instance of the ImageOperation class, containing all the information required to run the function and will be imported using imagelib. 
+### 2.2.4.1 ImageOperation (image_operation.py)
 
-ImageOperations will sit within Nodes, where they will be provided with data through the UI or WorkFlow based on defined DataPolicy's.
+Each ImageOperation holds a single image analysis algorithm, along with its metadata contracts and code to be execute. Because multiple Node instances in a workflow can reference the same ImageOperation, the class resets inputs and outputs on every run:
 
-The ImageOperation class will contain the following variables:
+* Identification and description:
+  - id and name: code-facing and user-facing identifiers
+  - version and category: populated on import based on version in module file and file location
+  - docs & alerts: User-facing documentation and optional usage warnings shown to user when a node is added.
+* Metadata:
+	- input_image_metadata, output_image_metadata: Dictionaries mapping input names to ImageMetadata schemas.
+	- input_parameter_metadata, output_parameter_metadata: Dictionaries mapping input names to ParameterMetadata schemas.
+* Runtime data buffers: input_image, input_parameter, output_image, and output_parameter hold dictionaries keyed identically to their metadata schemas (validated on assignment and cleared between runs via reset_input() / reset_output()).
+* Code execution:
+  - execute: holds code that is run during node activation - this is written as part of each ImageOperation
+  - run_code: Wraps execute() with pre- and post-execution checks:
+    1. Verifies execute() has functional code (check_code()).
+    2. Validates all present input dictionaries against their metadata schemas.
+    3. Clears previous outputs and snapshots input arrays/values (copy.deepcopy).
+    4. Executes execute() and catches and chains any runtime exceptions.
+    5. Validates generated outputs against output metadata and checks that execute() did not change any input data.
 
-* name: name of ImageOperation (user facing)
-* id: id of ImageOperation for use in code (imported based on module name)
-* category: logical category (“Threshold”, “Filter” etc) - defined by folder location of file
-* input and output dictionaries (note: each of these variables will be instantiated as a dictionary, either of a Package class or empty if None is passed):
-    - input_image: input images as dictionary of ImageMetadata class
-    - input_parameter: other inputs as dictionary of ParameterMetadata class         
-    - output_image: Output images as dictionary of ImageMetadata class
-    - output_parameter: other outputs as dictionary of ParameterMetadata class 
-* docs – documentation to explain function, effects, parameters etc
-* alerts – any warnings to user (e.g, “Background subtraction with a large radius is a very slow process”)
-* version – version of software code ImageOperation was written for. This is to future proof code, so changes to base code that affect ImageOperations don’t mean all existing ImageOperations need to be rewritten. 
-* execute – function with compiled code to execute - gathered from input .py files by ImageOperationDirectory
+### 2.2.4.2 ImageOperationDirectory (image_operation_directory.py)
 
-And the following functions:
-* execute - function with code to be executed on inputs to provide outputs - this changes for each ImageOperation
-* run_code - this should not be changed between ImageOperations - it provides the code to carry out pre-execution checks, execute the code, carry out post-execution checks and provide feedback where code has not been sucessfully completed.
+Scans backend/image_operations/ on startup using pkgutil and importlib, carris out checks on any plugins found, then registers them in a dictionary of ImageOperations, alongside trusted hard coded operations.
+* Category and folder discovery: Scans one level of subdirectories under backend/image_operations/. Each subfolder's __init__.py defines its UI category and optional ignore or test flags (isolating test-only ImageOperations from production ImageOperations).
+* Plugin validation (import_file): Before any external .py plugin is imported, it must pass five checks:
+	1. AST import sandboxing (check_imports): Parses the module's Abstract Syntax Tree (ast.parse / ast.walk) and rejects any import or from...import not in the permitted_imports list (constants.py). This blocks file I/O, networking, or subprocess execution.
+	2. Version compatibility (version_image_map): Checks the module-level version = "MAJOR.MINOR.PATCH" string and sends module to the matching major-version loader.
+	3. Input/output contract check (check_inputs_outputs): Checks that every imported plugin defines at least one image input (input_image_metadata) and at least one output (output_image_metadata or output_parameter_metadata). This is to keep ImageOperations focussed on image analysis rather than data analysis.
+	4. Execution test (test_function): Generates synthetic image data (sample_data) matching image_shape_constraints and image_map and parameter data using default values, then runs run_code() end to end to check valid output before registration.
+* Error handling: Any plugin that fails these checks is rejected and recorded via error_handling.log without preventing valid operations from importing or the server from starting.
 
-Various checks are carried out on ImageOperations during their execution and during their import. These are described in more detail in image_operation.md, along with necessary information for writing ImageOperations, description of the testing functions and sample code.
+## 2.2.5 Graph element classes (interface_classes.py)
 
-### 3.4.2 ImageMetadata
-Simple class holding metadata for image inputs and outputs from ImageOperation. Contains:
-* dtype - set at instantiation based on ImageOperation code file. DataPolicy based on DataPolicy enum in constants.py.
-    - Type checks for member of DataPolicy
-* image_shape_constraints - set at instatiation based on shape constraints defined in code file. **NOTE: this is not the shape of the array (which is defined by the array) - it is the <u>constraints</u> on the shape of the image.**. Must be of Shape class. For example, where an image must be single channel, this would be Shape(c=1, z=-1, y=-1, x=-1), where c=1 defines a constraint on the size of that image dimension and z=-1, y=-1 and x=-1 describe no constraints.
-    - Type checks for Shape class
-* image_map - The required mapping of any image dimensions to pixel array dimensions a member of Shape class. Defines how an ImageOperation wants a pixel array delivered (eg, CZYX v ZCYX) and how it outputs it.
-    - Type checks for Shape class
+Three classes are used to position ImageOperations within the WorkFlow graph: Port (buffers data), Node (wraps ImageOperations), and Connection (directed edge with automatic data conversion rules).
 
-### 3.4.3 ParameterMetadata
-Simple class holding metadata for non-image inputs and outputs from ImageOperation. Includes the option to specify UI elements to fetch parameter values from the user. The aim is, where user input is required, to have the necessary information for the frontend to automatically create a dialogue box for the user to enter values, without each ImageOperation requiring its own hardcoded UI elements.
+### 2.2.5.1 Port
 
-Contains:
-* dtype - set at instantiation based on ImageOperation code file.
-    - Type checks for member of DataPolicy.
-* user_input - boolean flag to say if value is expected via WorkFlow (False) or via (UI).
-* ui_element – the desired UI element for input, where relevant (text box, drop down box, check box, slider etc) - setter checks this is present if user_input is True
-* ui_element_options – Dictionary of other options related to that UI element, where relevant (slider min/max, drop down box options etc). An item with key "default" and value compatible with expected parameter data type *required* where user_input flag is True.
+Ports act as the typed data buffer between a Node and its underlying ImageOperation. Ports are created on Node instantiation, and data passes through the graph from *Connections* to *Ports* to *ImageOperations*, back to *Ports* and *Connections*. They hold metadata defining data constraints and cached input/output data:
+* Attributes:
+	- port_id & port_name: Unique namespaced identifier ("image.<name>" or "parameter.<name>") and user-facing label.
+	- node_id: Identifier of the owning Node.
+	- is_input (bool): Distinguishes input ports from output ports.
+	- metadata (ImageMetadata or ParameterMetadata): Defines data expectations, added from ImageOperation on Node instantiation.
+	- data: Cached data of type defined by metadata.data_policy.
+* Automatic data validation: Setting port.data automatically runs metadata.data_policy.validate(value) and (for ImageMetadata) check_image_shape(...), guaranteeing that invalid types, out-of-range values or mismatched dimensions are caught immediately.
 
-### 3.4.4 ImageOperationDirectory Class
-This class holds for a list of all ImageOperation classes, along with the code required to import them.
+### 2.2.5.2 Node
 
-ImageOperations are imported from a directory defined in the ImageOperationDirectory class, currently .\backend\image_operations. 
-Modules in child folders of image_operations are imported, but not at greater depth. Child folders define the category of contained ImageOperations. The category name should be saved in __init__.py as category = "string". For a child folder to be ignored for imports, __init__,py should have 'ignore = True'.
+Wraps an instance of an ImageOperation within the workflow graph, manages port initialization, readiness flags and ImageOperation execution. Multiple Nodes may reference the same ImageOperation without conflicts:
+* Attributes:
+	- node_id: Unique graph identifier (e.g., "node.gaussian_blur.0").
+	- image_operation: Reference to the underlying ImageOperation.
+	- input_ports & output_ports: Dictionaries of Port objects auto-generated from the operation's metadata dictionaries on instantiation (with default values for user_input parameters).
+	- is_ready (bool): True only when all required input ports have valid connections or user-supplied defaults. False until set during Workflow updates.
+	- needs_update (bool): Dirty flag marking whether upstream changes require re-execution. Set during Workflow updates.
+* ImageOperation execution (activate_node):
+	1. Checks is_ready == True (raising ActivationError if not).
+	2. Resets transient input/output buffers on image_operation.
+	3. Maps cached input_ports data into the operation's input dictionaries (reference_input_data()).
+	4. Executes image_operation.run_code().
+	5. Copies outputs back into output_ports (cache_output_data()), triggering Port validation and clears the operation's buffers.
 
-ImageOperationsDirectory can be passed two arguements. Log provides a list of LogItem class from error_handling.py and makes up a log of error messages. If this is not passed, a new list will be created. Test (default = false) is a flag for testing ImageOperationsDirectory. If test == true, only files within image_operations/testing folder will be imported. If testing == false, files within image_operations/testing folder will not be imported.
+### 2.2.5.3 Connection
 
-The proper format for ImageOperation files is described in the ImageOperations Files section.
+Connections represent directed edges within the Workflow, linking an output Port on a source node to an input Port on a target node:
+* Attributes:
+	- connection_id: Unique edge identifier assigned by WorkFlow.
+	- source_port & target_port: Validated Port references defining data flow direction.
+	- transpose (Shape | None): Map for transposition applied if source and target image_map orders differ. If required, defined by Workflow on connection creation.
+	- convert (DataPolicy | None): DataPolicy to be converted to during transfer. If required, defined by Workflow on connection creation.
 
-Files are first checked for any imports that are not permitted by the allowed_imports variable, currently stored in the ImageOperationDirectory class.
+### 2.2.6 WorkFlow Class (workflow.py)
 
-Files are then checked for their version, in the format "version = x.y.z". This defines the API version for which they are designed and is used to ensure the correct import function is used to keep backward compatibility.
-
-Where a version is found, ImageOperations are imported into the ImageOperation class.
-
-They are then tested using the core.type.sample_data function, which provides sample input data in the required format defined by the ImageOperation.
-Note that, for now, inputs are provided as variables or arrays of 0s, to avoid situations where a random value may be outside a required range. However, a potential future point of failure is if 0 is not a valid value for a particular input. In future, this could be avoided by implemented min and max values to the sample_data function.
-
-If testing is sucessful, files are added to a dictionary of ImageOperations with a key of the filename without py (**TODO: address potential failure with identical filenames**). The category and version number will be added to each ImageOperations based on file and folder parameters. 
-
-### 3.2.5 ImageMetadata
-Simple class holding metadata for image inputs and outputs in Ports. Contains:
-* dtype - set at instantiation based on ImageOperation code file.
-    - Type checks for member of DataType
-* image_shape_constraints - set at instatiation based on shape constraints defined in code file.
-    - Type checks for Shape class
-* image_map - set at instantiation based on relationship between image dimensions and array dimensions required/delivered by ImageOperation. 
-
-### 3.2.6 ParameterMetadata
-Simple class holding data for non-image metadata for Ports. Includes the option to specify UI elements to fetch parameter values from the user. The aim is, where user input is required, to have the necessary information for the frontend to automatically create a dialogue box for the user to enter values, without each ImageOperation requiring its own hardcoded UI elements.
-
-Contains:
-* dtype - set at instantiation based on ImageOperation code file.
-    - Type checks for member of DataType.
-* shape - if dtype defines an array_type, contains a np.array defining shape of value.
-    - will accept a tuple, list or np.ndarray. Tuples and lists will be converted to np.ndarray.
-* user_input - boolean flag to say if value is expected via WorkFlow (False) or via (UI).
-* ui_element – the desired UI element for input, where relevant (text box, drop down box, check box, slider etc) - setter checks this is present if user_input is True
-* ui_element_options – Dictionary of other options related to that UI element, where relevant (slider min/max, drop down box options etc).
-
-### 3.2.7 Port Class
-
-The port class acts as a buffer between a Node and an ImageOperation. Its role is to hold metadata requirements of the ImageOperation and cache input or output data. There are two child Port classes:
-- InputPort holds input data.
-- OutputPort holds output data.
-
-Two lists of ports are created with each node, and ports do not exist independently of nodes. Each port has the instance variables:
-* node_id – unique identifier for connected node
-* port_id - id for port within the node (the name of the connected ImageOperation input/output)
-* port_name - label for port in frontend UI - based on key in metadata dictionary describing port.
-* is_input - flag for whether this is an input or output port
-* metadata - ImageMetadata or ParameterMetadata class, holding metadata defined by ImageOperation and created at instantiation. Must be present, cannot be None.
-* data - cached data. None at instantiation.
-
-### 3.2.8 Node Class
-The Node class is a hanger for an ImageOperation and its associated inputs/outputs. It is responsible for positioning an ImageOperation in the WorkFlow. There can be multiple nodes containing the same ImageOperation. On instantiation, the Node creates Ports to provide inputs and outputs to the associated ImageOperation. Data travels through these Ports to the ImageOperation; the Node class itself does not handle any data. It contains the following instance variables:
-
-* node_id - unique identifier for this Node, created by WorkFlow on Node instantiation.
-* image_operation – reference to the image analysis function to be run, as an ImageOperation class
-* Various flags:
-    - is_ready – whether the correct inputs have been connected allowing the ImageOperation to be run.
-    - needs_update – whether this node needs to be (re)run, either because it hasn’t been run yet or because an upstream node has been changed.
-* input_ports – a dictionary of members of the port class defining the required inputs to the node.
-* output_ports – a dictionary of members of the port class defining the presented output(s) from the node.
-
-On Node instantiation, the following occurs:
-<ol>
-<li>Create Node and node ID</li>
-<li>Add ImageOperation to Node</li>
-<li>Add Ports to Node based on input and output requirements of ImageOperation</li>
-    <ul><li>Each port is added to either the input_ports dictionary or output_ports dictionary</li>
-    <li>If the Port is for an ImageOperation input_image with name "name", its key will be "image.name"</li>
-    <li>If the Port is for an ImageOperation input_parameter with name "name", its key will be "parameter.name"</li>
-    <li>For each Port, its Port.port_id will be the same as its dictionary key</li>
-    <li>At this point, Port's will be created with neither input/output port data nor an empty Image/Parameter/ImageParcel/ParameterParcel class structure for entering data later (as these classes can't be created empty)</ul>
-</ol>
-When a Node is activated, there are three steps:
-<ol>
-<li> Reset ImageOperation inputs and outputs</li>
-  <ul><li>This is important because Nodes contain references to ImageOperations, and an ImageOperation can be shared between multiple Nodes</li></ul>
-<li> Give ImageOperation inputs references to outputs from relevant Ports</li>
-  <ul><li>References rather than cache to avoid data duplication where not necessary</li></ul>
-<li> Run ImageOperation </li>
-<li> Cache ImageOperation output to inputs of relevant output Ports</li>
-  <ul><li>Cache rather than references because ImageOperations are shared and its outputs are about to be reset</li></ul>
-<li> Reset ImageOperation inputs and outputs</li>
-
-Things to test before activation:
-* is the node is_ready flag true?
-* is the port_id in the correct format ("type.name")
-* does the input key referenced by port_name exist in ImageOperation inputs?
-* does the input port contain data (pixel_array and mapping for images, value for parameters)?
-
-Things to test after activation:
-* does the output key referenced by port_name exist in ImageOperation outputs?
-* does ImageOperation output contain data (pixel_array and mapping for images, value for parameters)?
-
-### 3.2.9 Connection Class
-
-Connections form the links between nodes and ports through which data travels through the WorkFlow. They have a defined direction, with an input and an output, and are created by the user. Before the instantiation of a connection, the WorkFlow class will check that input and output expect compatible type and shape (explained in more detail in WorkFlow class). Connections contain the following instance variables:
-
-* source_port - a reference to the preceeding Port
-* target_port - a reference to the next Port
-* connection_id - unique identifier of the connection
-* tranpose - default None, required for transposing an image from source_port to target_port
-* convert - default None, required for converting a DataType from source_port to target_port
-
-### 3.2.10 WorkFlow Class
-
-The WorkFlow class initiates, defines and checks the graph through which image data flows.
-
-It contains lists of all existing nodes and connections, along with functions to safely add, edit and remove new nodes and connections.
+WorkFlow is the central class describing and updating the graph, holding dictionaries of nodes and connections, carrying out structural and type checks propagating dirty flags (needs_update) and executing downstream nodes where required.
 
 ![System Class Structure](/docs/data_flow_diagram.svg)
 
-On creation of new nodes, it interacts with the frontend to get node parameters.
+**Graph Mutation Operations**
 
-On creation of new connections, it checks the validity of those connections and, if necessary, gives feedback to the user.
-__Note__: Not all checks are done at this stage - shape checks for unambiguous mismatches are carried out here, for example, if connecting a port with image metadata defining c=4 to a port requiring an image with c=1, this will be rejected. However, if either input or output shape is undefined (-1) then further shape checks are carried out when the graph is updated (by update_graph function) when the shape of data flowing through the graph is fully defined.
+* add_node(image_operation_id, id=None): Creates a Node wrapping the requested operation from ImageOperationDirectory and registers it under a unique key ("node.<operation_id>.<max_id>").
+* edit_node(node_id, values): Updates node parameter values from user-input, by checking new values against Port policies, writing the new values to input_ports, then flagging the edited node and all downstream nodes (get_downstream_nodes) with needs_update = True.
+* delete_node(id): Removes a node and all attached connections and flags downstream nodes as needing updates.
+* add_connection(source_port, target_port, id=None): Adds a connection between source_port and target_part. First, carries out synchronous checks before instantiating a Connection, to ensure the Connection is permitted and to define *transpose* and *convert* attributes:
+	1. Structural topology check (structure_check): Checks for self-connections, inverted directions, multiple connections into a single input port or loops (via recursive depth-first loop_check).
+	2. Data policy check (type_check): Verifies that the target port's DataPolicy matches the source port or appears in permitted_conversions/warned_conversions, sets Connection *convert* attribute if needed.
+	3. Image shape check (shape_check_metadata): Rejects explicit shape contradictions, for example, where a fixed c=4 output connects to a strict c=1 input (further image shape checks are made on graph update, to catch contradictions from an output with an unconstrained dimension "-1"). Where required, calculates required Shape axis transpositions (image_map) for *transpose* attribute. 
+* New Node or Connection IDs can either be passed into functions (usually from UI) or generated based on max_id, which increments with each new element.
 
-It defines starting nodes in the graph, based on a list of source nodes in io_image_operations.py, allowing it to generate paths through the WorkFlow.
+**Graph Traversal**
 
-It contains instance variables:
+* get_next_nodes - returns a list of node ids of node(s) immediately after an input Node, Port or Connection.
+* get_previous_nodes - returns a list of node ids of node(s) immediately before an input Node, Port or Connection.
+* get_downstream_nodes - returns a list of node ids of all nodes downstream of a given Node, Port or Connection.
+* get_graph_map - uses previous graph traversal functions to carry out a recursive, depth-first-search, generating an ordered list of graph nodes from the given source_node and moving through the graph.
 
-* nodes – dictionary of all extant nodes by unique ID
-* connections – dictionary of all connections by unique ID
-* max_id - current max integer ID for node/connections dictionary keys - considered uuid for this but in a centrally controlled graph like this, with only two data classes to be kept track of, integers are easily managed and result in a more human-readable dictionary for testing and error reporting purporses. 
+**Graph Execution (update_graph)**
 
-It also contains the following functions:
-* add_node - adds a node to node dictionary "nodes"
-* delete_node - deletes a node from node dictionary along with associated connections
-* add_connection - adds a connection to connection dictionary "connections", uses other functions to carry out checks before creation:
-  - type_check - checks type of source metadata is compatible with target metadata
-  - shape_check - checks image shape of source metadata is compatible with target metadata
-  - structure_check - checks connection is appropriate for graph structure
-* delete_connection - removes a connection from connections dictionary
-* remove - removes a list of connections and/or nodes from dictionaries as single unit
-* get_next_nodes - returns a list of node ids of node(s) immediately after an input Node, Port or Connection
-* get_previous_nodes - returns a list of node ids of node(s) immediately before an input Node, Port or Connection
-* get_downstream_nodes - returns a list of node ids of nodes downstream of a given Node, Port or Connection
-* get_graph_map - gets an ordered list of nodes to check, starting from source nodes and moving through the graph
-* update_graph - updates the graph on any changes to nodes or connections. Does the following:
-    1. Generates and ordered node list using get_graph_map
-    2. Iterates through the list of nodes
-    3. Checks if that node has all connections made
-    4. If so, checks if all previous nodes have is_ready flag True
-    5. If so, set this Nodes is_ready flag to True
-    6. Checks this Nodes needs_update flag
-    7. If true, prepares to copy data from previous Nodes.
-    8. Carries out pre-checks on Shape and Types
-    9. If shapes and types can be adjusted, carries out conversions and transpositions.
-    10. If shapes not compatible, stops running this Node, sets is_ready to false and warns user
-    11. Activates node
+update_graph runs through the graph, executing any node flagged as needs_update sequentially. It is not automatically run on other changes, but needs to be explicitly called. It carries out the following:
 
-On creation of a new connection, it will check for structure, shape or type violations. Where these can be fixed through image type or shape changes, it will do so, otherwise it will prompt the user to adjust the WorkFlow. 
-
-<img src="./workflow_error_checking.svg" width="100%" height = "100%" alt="Node Graph Set-Up checks" />
+1. Graph ordering (get_graph_map): Identifies all entry-point source nodes (registered in io_image_operations.start_nodes, such as load_image) and passes them to get_graph_map to produce an ordered execution list (ordered_node_list).
+2. Readiness evaluation (is_ready): For each node in order, checks that all non-UI input ports have active connections and all upstream parent nodes have is_ready == True. Incomplete branches are skipped safely without halting unrelated branches.
+3. Node execution (needs_update): Nodes whose inputs have not changed (needs_update == False) reuse their cached output_ports data. For dirty nodes (needs_update == True), WorkFlow:
+	- Runs runtime shape checks (shape_check_data) comparing actual image dimensions from source_port.data with defined target_port metadata.
+	- Applies pre-computed *transpose* axis reordering and *convert* type conversions, where required.
+	- Copies data from source_port to target_port, invokes active_node.activate_node(), and resets needs_update = False.
 
 ## 3.3 Other functions
 
