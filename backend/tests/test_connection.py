@@ -1,4 +1,4 @@
-from core.interface_classes import Connection, Port
+from core.graph_elements import Connection, Port
 import pytest
 import numpy as np
 from core.metadata import ParameterMetadata

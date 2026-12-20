@@ -2,7 +2,7 @@ import numpy as np
 import os
 from PIL import Image
 from core.error_handling import log
-from core.interface_classes import Node
+from core.graph_elements import Node
 import cv2
 from core.constants import project_root_dir, backend_path
 from core.image_operation import ImageOperation

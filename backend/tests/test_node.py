@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from core.interface_classes import Node
+from core.graph_elements import Node
 from core.error_handling import ActivationError
 from core.image_operation import ImageOperation
 from core.constants import DataPolicy

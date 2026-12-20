@@ -1,6 +1,6 @@
 from core.image_operation_directory import ImageOperationDirectory
 from core.image_operation import ImageOperation
-from core.interface_classes import Node, Connection, Port
+from core.graph_elements import Node, Connection, Port
 from core.error_handling import ConnectionError, log, warn, GraphError, ShapeError
 from core.shape import Shape, transpose
 from core.metadata import ImageMetadata
@@ -14,8 +14,6 @@ class WorkFlow:
 
         self.nodes = {}
         self.connections = {}
-
-        self.update_on_change = True # if True, updates whole graph every time theres a change. If False, waits for update call
         
         self.max_id = 0 # highest used ID value for new nodes/connections
 
@@ -512,6 +510,9 @@ class WorkFlow:
 
     def update_graph(self, test = False):
 
+        # set up list of nodes that have been updated for return
+        updated_nodes = []
+
         # get list of start nodes by comparing nodes dictionary value to start_nodes list from io_image_operations.py
         start_node_id_list = [node.node_id for node in self.nodes.values() if node.image_operation.id in core.io_image_operations.start_nodes]
         if test: log(self.workflow_logger, None, f"nodes added to start node list","WorkFlow","update_graph",start_node_id_list)
@@ -621,11 +622,14 @@ class WorkFlow:
                 try:
                     active_node.activate_node()
                     active_node.needs_update = False
+                    updated_nodes.append(active_node.node_id)
                     if test is True: log(self.workflow_logger, None, f"node activated sucessfully","WorkFlow","update_graph",node_id)
                             
                 except Exception as e:
                     log(self.workflow_logger, GraphError, f"error activating node '{node_id}': {e}","WorkFlow","update_graph",node_id)
                     continue
+
+        return updated_nodes
                 
                
                 
