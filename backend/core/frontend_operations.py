@@ -7,7 +7,7 @@ import cv2
 from core.constants import project_root_dir, backend_path
 from core.image_operation import ImageOperation
 from fastapi.encoders import jsonable_encoder
-
+import skimage as ski
 lut_folder_location = os.path.join(backend_path, "luts")
 
 zoom_min = 0.1
@@ -149,7 +149,7 @@ def import_luts(logger = [], path = lut_folder_location):
 
     return lut_list
 
-def create_image(input_image, luts_input = None, z=0, centre_y=0, centre_x=0, zoom=1.0,canvas_x=512,canvas_y=512):
+def create_image(input_image, overlay_image, overlay_lut = "red", luts_input = None, z=0, centre_y=0, centre_x=0, zoom=1.0,canvas_x=512,canvas_y=512):
     # inputs:
     #   input_image: np.ndarray of np.uint in format CZYX
     #   luts: dictionary of form {channel: lut_name} where channel is an integer representing an input_image channel number and lut_name is a key from lut_lists
@@ -157,12 +157,22 @@ def create_image(input_image, luts_input = None, z=0, centre_y=0, centre_x=0, zo
     #   left: for panning, x value of left of image to be generated as an int
     #   zoom: how zoomed in the image is as a float
 
+    # tracks status of overlay - if its not "", somethings gone wrong, but still want to try to generate basic image
+    overlay_status = ""
+
     """check input types"""
     # check input image is an np.array of np.uint8
     if not isinstance(input_image, np.ndarray):
         raise TypeError(f"expected input_image as np.ndarray, not {type(input_image)}")
     if input_image.dtype != np.uint8:
         raise TypeError(f"expected input_image as np.ndarray of np.uint8, not {input_image.dtype}")
+
+    # check overlay image is an np.array of np.uint8
+    if overlay_image is not None:
+        if not isinstance(input_image, np.ndarray):
+            raise TypeError(f"expected input_image as np.ndarray, not {type(input_image)}")
+        if input_image.dtype != np.uint8:
+            raise TypeError(f"expected input_image as np.ndarray of np.uint8, not {input_image.dtype}")
     
     # get dimension sizes of input_image
     image_size_c, image_size_z, image_size_y, image_size_x = input_image.shape
@@ -170,6 +180,18 @@ def create_image(input_image, luts_input = None, z=0, centre_y=0, centre_x=0, zo
                   "z": image_size_z,
                   "y": image_size_y,
                   "x": image_size_x}
+
+    # if overlay is needed, get dimensions sizes of overlay_image and check against input_image
+    if overlay_image is not None:
+        # get dimension sizes of input_image
+        overlay_image_size_c, overlay_image_size_z, overlay_image_size_y, overlay_image_size_x = input_image.shape
+        if (image_size_z != overlay_image_size_z):
+            overlay_status = f"error creating overlay: overlay Z ('{overlay_image_size_z}') does not match image Z ('{image_size_z}')"
+        elif (image_size_y != overlay_image_size_y):
+            overlay_status = f"error creating overlay: overlay Z ('{overlay_image_size_y}') does not match image Z ('{image_size_y}')"
+        elif (image_size_x != overlay_image_size_x):
+            overlay_status = f"error creating overlay: overlay Z ('{overlay_image_size_x}') does not match image Z ('{image_size_x}')"
+                
 
     # Define lut dictionary for each channel
     luts = {}
@@ -184,11 +206,14 @@ def create_image(input_image, luts_input = None, z=0, centre_y=0, centre_x=0, zo
                     4:loaded_luts["Magenta hot"],
                     5:loaded_luts["Cyan hot"]}
 
+    # check overlay_lut is loaded_luts key
+    if overlay_lut not in loaded_luts.keys():
+        overlay_status = f"Overlay LUT ('{overlay_lut}') not in list of loaded LUTs"
+
     # if no luts_input, set LUTs as default LUTs
     if not luts_input:
         for c in range(image_size_c):
             luts[c] = default_luts[c]
-
     # if luts_input is a dictionary, check keys integer channel values within acceptable range, check values are all loaded_luts keys, then set luts dictionary to
     # each channel value
     elif isinstance(luts_input,dict):
@@ -244,6 +269,31 @@ def create_image(input_image, luts_input = None, z=0, centre_y=0, centre_x=0, zo
         raise TypeError(f"expected z as integer, not {type(z)}")
     if z < 0 or z > (image_size_z - 1):
         raise ValueError(f"z outside image dimensions: {z} must be greater than 0 and less than {image_size_z - 1}")
+
+    """add overlay"""
+    if overlay_image is not None:
+        # create new channel for overlay, of size 1xZYX
+        overlay = np.zeros([1,image_size_z,image_size_y,image_size_x], np.uint8)
+        try:
+            # loop through zs, getting segment boundaries
+            for channel in overlay_image:
+                for z_n, slice in enumerate(channel):
+                    labels = ski.segmentation.find_boundaries(slice,mode='thick')
+                    overlay[0][z_n] = labels*255
+            # concantenate overlay channel to the end of input_image
+            input_image = np.concatenate([input_image, overlay])
+
+
+            # increase image_size_c by 1
+            image_size_c += 1
+            
+        except Exception as e:
+            overlay_status = f"Could not add overlay: {e}"
+
+        if overlay_status == "":
+            # if everything has gone smoothly, add overlay lut to lut list as extra channel
+            luts[image_size_c-1] = loaded_luts[overlay_lut]
+
 
     """shape image"""
     # reduce to required z slices
@@ -327,7 +377,7 @@ def create_image(input_image, luts_input = None, z=0, centre_y=0, centre_x=0, zo
         rgb_image = cv2.resize(rgb_image, (canvas_x, canvas_y))
 
 
-    return rgb_image, image_size
+    return rgb_image, image_size, overlay_status
 
     
         
