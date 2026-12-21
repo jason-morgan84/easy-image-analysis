@@ -41,7 +41,12 @@ def test_non_dictionary_luts():
                 1,loaded_luts["Cyan hot"],
                 2,loaded_luts["Yellow"]]
     with pytest.raises(TypeError, match = "expected luts_input as dictionary"):
-        outputimage = create_image(image, lut_list, 3, 0, 0, 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=0, 
+                                   centre_x=0, 
+                                   zoom=1.0)
 
 # send in luts with non-integer key - TypeError: expected luts keys as integers 
 def test_non_int_lut_keys():
@@ -52,7 +57,12 @@ def test_non_int_lut_keys():
                 "green":"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(TypeError, match = "expected luts_input keys as integers"):
-        outputimage = create_image(image, lut_list, 3, 0, 0, 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=0, 
+                                   centre_x=0, 
+                                   zoom=1.0)
 
 # send in luts with key that doesn't match channel - ValueError: luts dictionary contains out of range key 
 def test_incorrect_lut_keys():
@@ -63,7 +73,12 @@ def test_incorrect_lut_keys():
                 5:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(ValueError, match = "luts_input dictionary contains out of range key"):
-        outputimage = create_image(image, lut_list, 3, 0, 0, 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=0, 
+                                   centre_x=0, 
+                                   zoom=1.0)
 
 # send in luts with non-dictionary value - TypeError: expected luts_input values as loaded_luts key
 def test_incorrect_lut_value():
@@ -74,7 +89,12 @@ def test_incorrect_lut_value():
                 1:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(ValueError, match = "expected luts_input values as LUT id"):
-        outputimage = create_image(image, lut_list, 3, 0, 0, 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=0, 
+                                   centre_x=0, 
+                                   zoom=1.0)
 
 # send in luts as string that isn't a loaded_luts key
 def test_incorrect_lut_string():
@@ -83,7 +103,12 @@ def test_incorrect_lut_string():
 
     lut_list = "non-existent luts"
     with pytest.raises(ValueError, match = "expected luts_input as LUT id"):
-        outputimage = create_image(image, lut_list, 3, 0, 0, 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=0, 
+                                   centre_x=0, 
+                                   zoom=1.0)
 
 
 """check centres"""
@@ -96,7 +121,12 @@ def test_centre_y_not_integer():
                 1:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(TypeError, match = "expected centre_y as integer"):
-        outputimage = create_image(image, lut_list, 3, "0", 0, 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y="0", 
+                                   centre_x=0, 
+                                   zoom=1.0)
 # send in centre_y less than 0 or higher than image size  - ValueError: centre_y out of range for image sizer
 def test_centre_y_not_valid():
     image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
@@ -106,7 +136,12 @@ def test_centre_y_not_valid():
                 1:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(ValueError, match = "centre_y out of range for image size"):
-        outputimage = create_image(image, lut_list, 3, -5, 0, 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=-5, 
+                                   centre_x=0, 
+                                   zoom=1.0)
 # send in centre_y not as integer  - TypeError: expected centre_y as integer
 def test_centre_x_not_integer():
     image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
@@ -116,7 +151,12 @@ def test_centre_x_not_integer():
                 1:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(TypeError, match = "expected centre_x as integer"):
-        outputimage = create_image(image, lut_list, 3, 0, "0", 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=0, 
+                                   centre_x="0", 
+                                   zoom=1.0)
 # send in centre_x less than 0 or higher than image size  - ValueError: centre_y out of range for image sizer
 def test_centre_x_not_valid():
     image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
@@ -126,7 +166,12 @@ def test_centre_x_not_valid():
                 1:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(ValueError, match = "centre_x out of range for image size"):
-        outputimage = create_image(image, lut_list, 3, 0, 5000, 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=0, 
+                                   centre_x=5000, 
+                                   zoom=1.0)
 
 """check zoom"""
 # send in zoom not as float  - TypeError: expected zoom as float
@@ -138,7 +183,12 @@ def test_zoom_not_float():
                 1:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(TypeError, match = "expected zoom as float"):
-        outputimage = create_image(image, lut_list, 3, 0, 50, 1)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=0, 
+                                   centre_x=0, 
+                                   zoom=1)
 # end in zoom less than zoom_min  - ValueError: zoom less than minimum allowed value
 def test_zoom_too_low():
     image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
@@ -148,7 +198,12 @@ def test_zoom_too_low():
                 1:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(ValueError, match = "zoom less than minimum allowed value"):
-        outputimage = create_image(image, lut_list, 3, 0, 50, 0.001)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=0, 
+                                   centre_x=0, 
+                                   zoom=0.001)
 # send in zoom greater than zoom_max  - ValueError: zoom greater than maximum allowed value
 def test_zoom_too_high():
     image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
@@ -158,7 +213,12 @@ def test_zoom_too_high():
                 1:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(ValueError, match = "zoom greater than maximum allowed value"):
-        outputimage = create_image(image, lut_list, 3, 0, 50, 1000.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=3, centre_y=0, 
+                                   centre_x=0, 
+                                   zoom=1000.0)
 
 """check z"""
 # send in z not as integer - TypeError: expected z as integer
@@ -170,7 +230,12 @@ def test_z_not_integer():
                 1:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(TypeError, match = "expected z as integer"):
-        outputimage = create_image(image, lut_list, "3", 0, 50, 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z="3", centre_y=0, 
+                                   centre_x=0, 
+                                   zoom=1.0)
 # send in z outside image z dimension size - ValueError: z outside image dimensions
 def test_z_outside_image():
     image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
@@ -180,7 +245,12 @@ def test_z_outside_image():
                 1:"Cyan hot",
                 2:"Yellow"}
     with pytest.raises(ValueError, match = "z outside image dimensions"):
-        outputimage = create_image(image, lut_list, -5, 0, 50, 1.0)
+        outputimage = create_image(input_image=image, 
+                                   overlay_image=None, 
+                                   luts_input=lut_list, 
+                                   z=-2, centre_y=0, 
+                                   centre_x=0, 
+                                   zoom=1.0)
 """create_image"""
 # send in correct parameters  - output image as expected
 
@@ -190,7 +260,12 @@ def test_create_image():
 
     lut_list = "Magenta hot"
 
-    outputimage, _= create_image(imported_image, lut_list, 3, 0, 0, 1.0)
+    outputimage, image_size, overlay_status = create_image(input_image=imported_image, 
+                                                            overlay_image=None, 
+                                                            luts_input=lut_list, 
+                                                            z=3, centre_y=0, 
+                                                            centre_x=0, 
+                                                            zoom=1.0)
 
     img = Image.fromarray(outputimage, mode='RGB')
     img.save("output.png")
