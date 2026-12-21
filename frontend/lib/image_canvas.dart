@@ -47,7 +47,10 @@ class ImageData {
         },
       body: json.encode({
         "node": canvasController.nodeID, 
-        "port": canvasController.portID, 
+        "port": canvasController.portID,
+        "overlay": canvasController.overlay,
+        "overlay_node_id": canvasController.overlayNodeID,
+        "overlay_port_id": canvasController.overlayPortID,
         "z": canvasController.z, 
         "c": canvasController.c,
         "canvas_x": canvasX,
@@ -234,15 +237,15 @@ class _ImageCanvasState extends State<ImageCanvas> {
                         fit: BoxFit.fill, // this stretches the image to the canvas size - the image should always be the canvas size, but be aware it might cause problems
                         )),
                     // slider
-                    if (snapshot.data!.zMax > 1)
+                    if (snapshot.data!.zMax > 1 && !widget.imageController.isMock)
                       Positioned(bottom:0, left:0, right:0, child: Opacity(
                         opacity: 0.3,
                         child: Slider(
                           activeColor: Colors.grey.shade100,
                           max: snapshot.data!.zMax.toDouble(),
                           min: 1,
-                          divisions: snapshot.data!.zMax,
-                          value:_currentSliderValue,
+                          divisions: snapshot.data!.zMax-1,
+                          value:(_currentSliderValue <= snapshot.data!.zMax.toDouble() && _currentSliderValue >= 1) ? _currentSliderValue : 1,
                           onChanged: (double value)
                           {
                             setState(() 
@@ -254,8 +257,8 @@ class _ImageCanvasState extends State<ImageCanvas> {
                               portID: widget.imageController.portID,
                               z: value.toInt()-1,
                               overlay: widget.imageController.overlay,
-                              overlayNodeID: widget.imageController.nodeID,
-                              overlayPortID: widget.imageController.portID);
+                              overlayNodeID: widget.imageController.overlayNodeID,
+                              overlayPortID: widget.imageController.overlayPortID);
                             });
                           }
                           )
