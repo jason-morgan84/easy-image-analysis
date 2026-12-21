@@ -98,28 +98,28 @@ void main() {
     leftCanvas.portID = "test";
     
     final mockNodeDefs = {
-      'select_channel': NodeDescription.setup(
-        id: 'select_channel',
-        name: 'Select channel',
-        category: 'Selection',
-        docs: '',
-        alerts: '',
-        ports: {"output_image": PortDescription.fromDict({
+      'select_channel': NodeDescription.fromDict({
+        'id': 'select_channel',
+        'name': 'Select channel',
+        'category': 'Selection',
+        'docs': '',
+        'alerts': '',
+        'ports': [{
+          'name': 'output_image',
           'id': 'port.output_image',
-          'name': 'Output Image',
-          'type': 'image',
-          'is_input': false
-        })},
-        parameters: {
-        'Channel': ParameterDescription.fromDict({
+          'dtype': 'ImageInt',
+          'is_input': false,
+          'user_input_method': "",
+          'user_input_options':{}}],
+        'parameters': [{
           'id': 'parameter.channel',
           'name': 'Channel',
           'user_input_method': 'integer',
-          'user_input_options': {'default': 0},
-        })},
-      ),
+          'user_input_options': {'default': 0}}],
+      })
     };
-    final mockTypes = <TypeListItem>[];
+
+    final mockTypes = <TypeListItem>[TypeListItem.fromDict({"color":"#FFFFFF", "name": "ImageInt", "compatibleWith": []})];
 
 
 
@@ -185,11 +185,10 @@ void main() {
 
 
 
-    // check that the most recent request was to update image on parameter change
-    final payload = json.decode(recordedRequests[4].body);
-    expect(payload["node"],"node.select_channel.0");
-    expect(payload["port"],"port.output_image");
-    expect(payload["z"],0);
+    // check that the most recent request was to set_params on parameter change
+    final payload = json.decode(recordedRequests[3].body);
+    expect(payload["node_id"],"node.select_channel.0");
+    expect(payload["values"]["parameter.channel"],2);
   });
 }
 

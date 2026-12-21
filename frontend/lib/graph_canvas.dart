@@ -102,6 +102,7 @@ class NodeDescription{
     required this.alerts,
     required this.ports,
     required this.parameters,
+    required this.tags,
   });
   NodeDescription.fromDict(Map<String, dynamic> json) {
     id = (json['id'] as String?) ?? "";

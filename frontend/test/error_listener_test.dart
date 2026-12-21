@@ -24,7 +24,7 @@ void main() {
     sseStreamController = StreamController<List<int>>.broadcast();
 
     AppHttp.client = MockClient.streaming((request, bodyStream) async {
-      if (request.url.path.endsWith('/errors')) {
+      if (request.url.path.endsWith('/update_response')) {
         return http.StreamedResponse(sseStreamController.stream, 200);
       }
       return http.StreamedResponse(const Stream.empty(), 200);
@@ -48,7 +48,7 @@ void main() {
     await tester.pump();
 
     // push data to sseStremController
-    sseStreamController.add(utf8.encode('data: ["Invalid image format"]\n\n'));
+    sseStreamController.add(utf8.encode('data: {"status": "failed", "errors": ["Invalid image format"], "downstream_nodes": []}\n\n'));
     await tester.pump();
 
     // check the errorController is visible

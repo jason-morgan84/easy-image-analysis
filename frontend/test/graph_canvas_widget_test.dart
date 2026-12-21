@@ -58,13 +58,15 @@ void main() {
         id: 'select_channel',
         name: 'Select channel',
         category: 'Selection',
+        tags: ['imageOutput'],
         docs: '',
         alerts: '',
         ports: {},
         parameters: {},
       ),
     };
-    final mockTypes = <TypeListItem>[];
+    final mockTypes = <TypeListItem>[TypeListItem.fromDict({"color":"#FFFFFF", "name": "ImageInt", "compatibleWith": []})];
+
 
     completer.complete([mockNodeDefs, mockTypes]);
     await tester.pumpAndSettle();
@@ -82,34 +84,34 @@ void main() {
       (WidgetTester tester) async {
 
     // set up fake node definition
-    final mockNodeDefs = {
-      'select_channel': NodeDescription.setup(
-        id: 'select_channel',
-        name: 'Select channel',
-        category: 'Selection',
-        docs: '',
-        alerts: '',
-        ports: {"output_image": PortDescription.fromDict({
+        final mockNodeDefs = {
+      'select_channel': NodeDescription.fromDict({
+        'id': 'select_channel',
+        'name': 'Select channel',
+        'category': 'Selection',
+        'docs': '',
+        'alerts': '',
+        'ports': [{
+          'name': 'output_image',
           'id': 'port.output_image',
-          'name': 'Output Image',
-          'type': 'image',
-          'is_input': false
-        })},
-        parameters: {
-        'Channel': ParameterDescription.fromDict({
+          'dtype': 'ImageInt',
+          'is_input': false,
+          'user_input_method': "",
+          'user_input_options':{}}],
+        'parameters': [{
           'id': 'parameter.channel',
           'name': 'Channel',
           'user_input_method': 'integer',
-          'user_input_options': {'default': 0},
-        })},
-      ),
+          'user_input_options': {'default': 0}}],
+      })
     };
-    mockNodeDefs["select_channel"]!.tags = ["imageOutput"];
+    final mockTypes = <TypeListItem>[TypeListItem.fromDict({"color":"#FFFFFF", "name": "ImageInt", "compatibleWith": []})];
+
     // set up canvas and palette with mock nodes
     await tester.pumpWidget(
       MaterialApp(
         home: WorkflowCanvas(
-          initDataFuture: Future.value([mockNodeDefs, <dynamic>[]]), // Replace <dynamic> with your PortType model class
+          initDataFuture: Future.value([mockNodeDefs, mockTypes]), // Replace <dynamic> with your PortType model class
         ),
       ),
     );

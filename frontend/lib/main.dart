@@ -149,7 +149,9 @@ class _MyHomePageState extends State<MyHomePage> {
         
 
       // if update_graph was not compelted sucessfully, show error message
-      if (updates["status"] == "failed") { errorController.popDialogue("Update Error", "Error updating graph.", List<String>.from(updates["errors"] ?? []), requireDetails: true); }
+      if (updates["status"] == "failed") {
+         errorController.popDialogue("Update Error", "Error updating graph.", List<String>.from(updates["errors"] ?? []), requireDetails: true); 
+         }
       
       /*ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
