@@ -138,11 +138,11 @@ class _MyHomePageState extends State<MyHomePage> {
 
             
         // if update_graph was completed sucesffuly, update canvas' if nodeID is in list of affected downstream nodes
-        if (updates["downstream_nodes"].contains(leftCanvas.nodeID))
+        if (updates["downstream_nodes"].contains(leftCanvas.nodeID) || updates["downstream_nodes"].contains(leftCanvas.overlayNodeID))
         {
           leftCanvas.updateImageSelection(nodeID: leftCanvas.nodeID, portID: leftCanvas.portID, z: leftCanvas.z, overlay: leftCanvas.overlay, overlayNodeID: leftCanvas.overlayNodeID, overlayPortID: leftCanvas.overlayPortID);
         }
-        if (updates["downstream_nodes"].contains(rightCanvas.nodeID))
+        if (updates["downstream_nodes"].contains(rightCanvas.nodeID) || updates["downstream_nodes"].contains(rightCanvas.overlayNodeID))
         {
           rightCanvas.updateImageSelection(nodeID: rightCanvas.nodeID, portID: rightCanvas.portID, z: rightCanvas.z, overlay: rightCanvas.overlay, overlayNodeID: rightCanvas.overlayNodeID, overlayPortID: rightCanvas.overlayPortID);
         }
@@ -152,6 +152,10 @@ class _MyHomePageState extends State<MyHomePage> {
       if (updates["status"] == "failed") {
          errorController.popDialogue("Update Error", "Error updating graph.", List<String>.from(updates["errors"] ?? []), requireDetails: true); 
          }
+      else if (updates["status"] == "overlay_failed")
+      {
+        
+      }
       
       /*ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
