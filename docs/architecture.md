@@ -5,7 +5,7 @@
   - [2.1 Educational](#21-educational)
   - [2.2 Intuitive](#22-intuitive)
   - [2.3 Expandable](#23-expandable)
-- [3. System Backend Architecture & Class Structure](#3-system-backend-architecture--class-structure)
+- [3. System Backend Architecture and Class Structure](#3-system-backend-architecture--class-structure)
   - [3.1 Interaction between backend classes and frontend UI](#31-interaction-between-backend-classes-and-frontend-ui)
   - [3.2 Class Hierarchy](#32-class-hierarchy)
   - [3.3 Foundation Classes](#33-foundation-classes)
@@ -56,9 +56,9 @@ Over the last 10 years, a lot of my research has been based on image analysis. I
 
 2. Tool discovery: Identifying the right classical image processing operation—or understanding how parameters alter its output—often requires significant trial and error.
 
-3. Data type & dimension mismatches: When it comes to programming tools, connecting functions from different libraries libraries frequently breaks due to incompatible array shapes (e.g., (Z, C, Y, X) vs. (C, Z, Y, X)), bit depths, or unbinarized inputs.
+3. Data type and dimension mismatches: When it comes to programming tools, connecting functions from different libraries libraries frequently breaks due to incompatible array shapes (e.g., (Z, C, Y, X) vs. (C, Z, Y, X)), bit depths, or unbinarised inputs.
 
-EasyImageAnalysis addresses these challenges with a node-based desktop application that combines a visual workflow editor with dual synchronized image viewers. Users construct pipelines via drag-and-drop nodes and receive immediate visual feedback as operations and parameters change.
+EasyImageAnalysis addresses these challenges with a node-based desktop application that combines a visual workflow editor with dual synchronised image viewers. Users construct pipelines via drag-and-drop nodes and receive immediate visual feedback as operations and parameters change.
 
 ## 1.2 Goals
 
@@ -70,7 +70,7 @@ EasyImageAnalysis addresses these challenges with a node-based desktop applicati
 
 * Supported image types: Targeted at 2D and 3D multi-channel images, standardised internally as 4D (C, Z, Y, X) tensors (with size 1 for singleton dimensions).
 * Intentional exclusions: Time-lapse microscopy and videos are intentionally excluded, in order to focus on the tools required for image analysis (with the caveat that, to a certain extent, a z-stack and t-stack image are interchangeable). This is explicitly not image processing software, tools such as FIJI are already extremely capable for adjusting individual image properties, cropping, changing image metadata etc.
-* Future plans: Planned long-term extensions include Markdown workflow documentation export, proprietary microscopy format readers (e.g., .czi), documented Python script generation, and a simplified RGB mode for general science education (e.g., Foldscope microscopy).
+* Future plans: Planned long-term extensions include Markdown workflow documentation export, proprietary microscopy format readers (e.g., .czi), documented Python script generation and a simplified RGB mode for general science education (e.g., Foldscope microscopy).
 
 ## 1.4 Technology
 
@@ -85,8 +85,8 @@ EasyImageAnalysis addresses these challenges with a node-based desktop applicati
 ## 2.1 Backend Architecture
 
 The image analysis pipeline is modeled as a directed acyclic graph (DAG) managed by the WorkFlow class, where Node instances are linked by Connection edges:
-* ImageOperation (execution): Self-contained Python modules imported at startup into an ImageOperationDirectory. Each operation wraps a specific image analysis function (using NumPy, SciPy, scikit-image, or custom logic) alongside metadata declarations defining expected input/output data, tensor shapes, and UI parameters.
-* Node & Port (state and caching): Each Node wraps an ImageOperation and instantiates input and output Port objects. Every Port holds two attributes:
+* ImageOperation (execution): Self-contained Python modules imported at startup into an ImageOperationDirectory. Each operation wraps a specific image analysis function (using NumPy, SciPy, scikit-image, or custom logic) alongside metadata declarations defining expected input/output data, tensor shapes and UI parameters.
+* Node and Port (state and caching): Each Node wraps an ImageOperation and instantiates input and output Port objects. Every Port holds two attributes:
 	- metadata (ImageMetadata or ParameterMetadata): Immutable constraints on data policy, dimensions, axis mapping and UI input.
 	- data: Cached data (of a type described by a policy defined in the metadata)either transferred by an upstream Connection or generated as UI input. Caching at the port level, rather than in connections or shared operations, reduces data duplication and allows instant inspection of any intermediate step.
 * Connection (validation and adaptation): Links an output Port of a source node to an input Port of a target node. Before data is transferred, Connections validate compatibility against target port metadata and applies automatic axis transposition or permitted type casting.
@@ -96,13 +96,13 @@ The image analysis pipeline is modeled as a directed acyclic graph (DAG) managed
 The Flutter UI communicates with the Python backend over a local REST API (FastAPI), keeping graph state and heavy array computation on the backend while keeping UI interactions responsive:
 1. Dynamic UI generation: On startup, the frontend fetches available ImageOperation and DataPolicy definitions from the API, automatically building the node palette and generating typed parameter input dialogs (text fields, sliders, dropdowns, checkboxes) without hardcoded UI per operation.
 2. Optimistic graph editing, rollback and streaming: When a user adds, edits, connects, or deletes nodes, the frontend updates its canvas state immediately for responsive interaction and dispatches the mutation to WorkFlow. WorkFlow synchronously validates graph topology (preventing cycles and duplicate input connections) and shape/type compatibility; if rejected, the frontend automatically rolls back the local state change and surfaces a modal alert (ErrorDialogController). When a valid change triggers downstream graph execution, WorkFlow processes the pipeline asynchronously and streams any runtime execution errors back to the UI via FastAPI's StreamingResponse.
-3. Live image generation: Selecting a node output routes a /image request to the backend, which slices the cached Port tensor at the requested Z-plane, applies channel LUTs, and streams back a base64-encoded PNG for immediate comparison in the left or right image viewer (with optional canvas locking to freeze a reference output).
+3. Live image generation: Selecting a node output routes a /image request to the backend, which slices the cached Port tensor at the requested Z-plane, applies channel LUTs and streams back a base64-encoded PNG for immediate comparison in the left or right image viewer (with optional canvas locking to freeze a reference output).
 
-## 2.2 Classes
+## 2.3 Classes
 
-### 2.2.1 DataPolicy Classes
+### 2.3.1 DataPolicy Classes
 
-Data flows through WorkFlow as standard NumPy arrays and Python scalars. DataPolicy classes define the structural, numerical, and conversion rules for each data category, ensuring reliable transfer between nodes.
+Data flows through WorkFlow as standard NumPy arrays and Python scalars. DataPolicy classes define the structural, numerical and conversion rules for each data category, ensuring reliable transfer between nodes.
 
 **Enum (DataPolicy)**
 
@@ -122,17 +122,17 @@ Every policy inherits from BasePolicy, which defines:
 	- permitted_conversions: Target policies that allow silent, automatic casting by WorkFlow (e.g., ImageInt to ImageFloat).
 	- warned_conversions: Conversions are still automatic, but also warn the user due to potential semantic loss (e.g., ImageBinary to ImageInt).
 * Frontend Presentation Metadata:
-	- id & colour: Human-readable label and hex port color sent to the Flutter UI.
+	- id and colour: Human-readable label and hex port color sent to the Flutter UI.
 	- default_lut_id: Optional default lookup table applied when rendering (e.g., "Binary", "Segmented").
 
-BasePolicy also exposes three @classmethod utilities:
-* validate(cls, val): Verifies container type (np.ndarray vs. scalar), dtype, and min_value/max_value constraints.
-* to(cls, value, dtype): Validates the input, checks permitted_conversions/warned_conversions then invokes _convert, and re-validates the converted output.
+BasePolicy also has three @classmethod utilities:
+* validate(cls, val): Verifies container type (np.ndarray vs. scalar), dtype and min_value/max_value constraints.
+* to(cls, value, dtype): Validates the input, checks permitted_conversions/warned_conversions then invokes _convert and re-validates the converted output.
 * _convert(cls, value, dtype): Implemented by subclasses to execute policy-specific casting.
 
 **Built-In Policies**
 
-| Category (`format`) | Policy | Underlying `type` | Constraints & Conversion Notes |
+| Category (`format`) | Policy | Underlying `type` | Constraints and Conversion Notes |
 | :--- | :--- | :--- | :--- |
 | **Image** (`"image"`) | `ImageInt` | `np.uint8` | Range `0–255` (inclusive); auto-converts to `ImageFloat` |
 | | `ImageFloat` | `np.float64` | Range `0.0–1.0` (inclusive); auto-converts to `ImageInt` |
@@ -145,15 +145,15 @@ BasePolicy also exposes three @classmethod utilities:
 | | `ArrayFloat` | `np.float64` | Multi-dimensional float array; auto-converts to `ArrayInt` |
 | **Table** (`"table"`) | `Table` | `pandas.DataFrame` | Multi-dimensional table holding quantified data for output |
 
-### 2.2.2 Shape Class and Dimension Transposition
+### 2.3.2 Shape Class and Dimension Transposition
 
-Shape provides a standardised and validated representation of 4D microscopy dimensions across channels (c), depth (z), height (y), and width (x).
+Shape provides a standardised and validated representation of 4D microscopy dimensions across channels (c), depth (z), height (y) and width (x).
 
 **Structure and Constraints**
 
 * Enforced as 4 dimensions: This is defined by attributes *min_image_dimensions* = 4, *max_image_dimensions* = 4 and tuple *dimensions* = ('c', 'z', 'y', 'x'). Where dimensions are not required (such as 2D images or single-channel stacks), they have size 1 so downstream operations always receive predictable 4D arrays. Attributes defining min and max dimensions exist in case of future need.
 * Strict validation: __init__(**kwargs) requires all members of _dimensions_ attribute and rejects missing or unexpected arguments. Property setters require int / np.integer values on every dimension.
-• Pythonic class dunders: Implements __iter__, __getitem__, __setitem__ (accepting either string axis names like 'z' or integer indices 0–3), __copy__ / copy(), and @classmethod helpers to_name(index) and to_index(name).
+• Pythonic class dunders: Implements __iter__, __getitem__, __setitem__ (accepting either string axis names like 'z' or integer indices 0–3), __copy__ / copy() and @classmethod helpers to_name(index) and to_index(name).
 
 **Dual Roles**
 
@@ -165,11 +165,11 @@ Depending on context, Shape represents either size constraints or how image dime
 
 transpose(value, current_shape, new_shape) reorders a 4D np.ndarray (*value*) from its source dimension mapping (*current_shape*) to a target dimension mapping (*new_shape*) using np.transpose. This allows quick, automatic adjustment of images during data transfer between connected operations.
 
-## 2.2.3 Metadata Definitions (metadata.py)
+## 2.3.3 Metadata Definitions (metadata.py)
 
 Metadata classes define the structural and UI expectations for every Port on a Node, separating data definitions and requirements from actual values.
 
-### 2.2.3.1 ImageMetadata
+### 2.3.3.1 ImageMetadata
 
 Defines expectations for image inputs and outputs on an ImageOperation:
 * allowed_formats: List of the DataPolicy formats permitted in ImageMetadata (["image"])
@@ -178,7 +178,7 @@ Defines expectations for image inputs and outputs on an ImageOperation:
 * image_map: A copy of a Shape instance mapping image dimensions (c, z, y, x) to NumPy array dimensions 0–3, to allow automatic transposition and checking that the pixel array matches image_shape_constraints.
 * user_input: Fixed to False for image. Provides consistency alongside ParameterMetadata.
 
-### 2.2.3.2 ParameterMetadata
+### 2.3.3.2 ParameterMetadata
 
 Defines expectations for non-image inputs and outputs and, where necessary, contains instructions for the Flutter UI to automatically create parameter user inputs without operation-specific UI code:
 * allowed_formats = List of the DataPolicy formats permitted in ParameterMetadata (["value", "array", "table"])
@@ -187,28 +187,28 @@ Defines expectations for non-image inputs and outputs and, where necessary, cont
 * ui_element: Required string identifier when user_input=True specifying the Flutter input widget (e.g., text box, slider, dropdown, checkbox).
 * ui_element_options (dict): Configuration dictionary for the UI control (e.g., slider min/max bounds or dropdown options). When user_input=True, a "default" key castable to dtype.dtype is enforced at instantiation.
 
-## 2.2.4 Execution & Plugin Classes
+## 2.3.4 Execution and Plugin Classes
 
 Plugin execution and discovery are separated into two classes:
 1. ImageOperation (runtime execution safety)
-2. ImageOperationDirectory (discovery, sandboxing, and import validation)
+2. ImageOperationDirectory (discovery, sandboxing and import validation)
 
 This separation allows trusted, hardcoded I/O operations such as load_image and save_image, which require file-system access and lack either an image input or output (both of which break rules on imported ImageOperations) to coexist with strictly sandboxed user plugins.
 
 For a complete guide and sample code on writing custom plugins, see image_operation.md.
 
-### 2.2.4.1 ImageOperation (image_operation.py)
+### 2.3.4.1 ImageOperation (image_operation.py)
 
 Each ImageOperation holds a single image analysis algorithm, along with its metadata contracts and code to be execute. Because multiple Node instances in a workflow can reference the same ImageOperation, the class resets inputs and outputs on every run:
 
 * Identification and description:
   - id and name: code-facing and user-facing identifiers
   - version and category: populated on import based on version in module file and file location
-  - docs & alerts: User-facing documentation and optional usage warnings shown to user when a node is added.
+  - docs and alerts: User-facing documentation and optional usage warnings shown to user when a node is added.
 * Metadata:
 	- input_image_metadata, output_image_metadata: Dictionaries mapping input names to ImageMetadata schemas.
 	- input_parameter_metadata, output_parameter_metadata: Dictionaries mapping input names to ParameterMetadata schemas.
-* Runtime data buffers: input_image, input_parameter, output_image, and output_parameter hold dictionaries keyed identically to their metadata schemas (validated on assignment and cleared between runs via reset_input() / reset_output()).
+* Runtime data buffers: input_image, input_parameter, output_image and output_parameter hold dictionaries keyed identically to their metadata schemas (validated on assignment and cleared between runs via reset_input() / reset_output()).
 * Code execution:
   - execute: holds code that is run during node activation - this is written as part of each ImageOperation
   - run_code: Wraps execute() with pre- and post-execution checks:
@@ -218,7 +218,7 @@ Each ImageOperation holds a single image analysis algorithm, along with its meta
     4. Executes execute() and catches and chains any runtime exceptions.
     5. Validates generated outputs against output metadata and checks that execute() did not change any input data.
 
-### 2.2.4.2 ImageOperationDirectory (image_operation_directory.py)
+### 2.3.4.2 ImageOperationDirectory (image_operation_directory.py)
 
 Scans backend/image_operations/ on startup using pkgutil and importlib, carris out checks on any plugins found, then registers them in a dictionary of ImageOperations, alongside trusted hard coded operations.
 * Category and folder discovery: Scans one level of subdirectories under backend/image_operations/. Each subfolder's __init__.py defines its UI category and optional ignore or test flags (isolating test-only ImageOperations from production ImageOperations).
@@ -229,28 +229,28 @@ Scans backend/image_operations/ on startup using pkgutil and importlib, carris o
 	4. Execution test (test_function): Generates synthetic image data (sample_data) matching image_shape_constraints and image_map and parameter data using default values, then runs run_code() end to end to check valid output before registration.
 * Error handling: Any plugin that fails these checks is rejected and recorded via error_handling.log without preventing valid operations from importing or the server from starting.
 
-## 2.2.5 Graph element classes (interface_classes.py)
+## 2.3.5 Graph element classes (interface_classes.py)
 
-Three classes are used to position ImageOperations within the WorkFlow graph: Port (buffers data), Node (wraps ImageOperations), and Connection (directed edge with automatic data conversion rules).
+Three classes are used to position ImageOperations within the WorkFlow graph: Port (buffers data), Node (wraps ImageOperations) and Connection (directed edge with automatic data conversion rules).
 
-### 2.2.5.1 Port
+### 2.3.5.1 Port
 
-Ports act as the typed data buffer between a Node and its underlying ImageOperation. Ports are created on Node instantiation, and data passes through the graph from *Connections* to *Ports* to *ImageOperations*, back to *Ports* and *Connections*. They hold metadata defining data constraints and cached input/output data:
+Ports act as the typed data buffer between a Node and its underlying ImageOperation. Ports are created on Node instantiation and data passes through the graph from *Connections* to *Ports* to *ImageOperations*, back to *Ports* and *Connections*. They hold metadata defining data constraints and cached input/output data:
 * Attributes:
-	- port_id & port_name: Unique namespaced identifier ("image.<name>" or "parameter.<name>") and user-facing label.
+	- port_id and port_name: Unique namespaced identifier ("image.<name>" or "parameter.<name>") and user-facing label.
 	- node_id: Identifier of the owning Node.
 	- is_input (bool): Distinguishes input ports from output ports.
 	- metadata (ImageMetadata or ParameterMetadata): Defines data expectations, added from ImageOperation on Node instantiation.
 	- data: Cached data of type defined by metadata.data_policy.
 * Automatic data validation: Setting port.data automatically runs metadata.data_policy.validate(value) and (for ImageMetadata) check_image_shape(...), guaranteeing that invalid types, out-of-range values or mismatched dimensions are caught immediately.
 
-### 2.2.5.2 Node
+### 2.3.5.2 Node
 
 Wraps an instance of an ImageOperation within the workflow graph, manages port initialization, readiness flags and ImageOperation execution. Multiple Nodes may reference the same ImageOperation without conflicts:
 * Attributes:
 	- node_id: Unique graph identifier (e.g., "node.gaussian_blur.0").
 	- image_operation: Reference to the underlying ImageOperation.
-	- input_ports & output_ports: Dictionaries of Port objects auto-generated from the operation's metadata dictionaries on instantiation (with default values for user_input parameters).
+	- input_ports and output_ports: Dictionaries of Port objects auto-generated from the operation's metadata dictionaries on instantiation (with default values for user_input parameters).
 	- is_ready (bool): True only when all required input ports have valid connections or user-supplied defaults. False until set during Workflow updates.
 	- needs_update (bool): Dirty flag marking whether upstream changes require re-execution. Set during Workflow updates.
 * ImageOperation execution (activate_node):
@@ -260,16 +260,16 @@ Wraps an instance of an ImageOperation within the workflow graph, manages port i
 	4. Executes image_operation.run_code().
 	5. Copies outputs back into output_ports (cache_output_data()), triggering Port validation and clears the operation's buffers.
 
-### 2.2.5.3 Connection
+### 2.3.5.3 Connection
 
 Connections represent directed edges within the Workflow, linking an output Port on a source node to an input Port on a target node:
 * Attributes:
 	- connection_id: Unique edge identifier assigned by WorkFlow.
-	- source_port & target_port: Validated Port references defining data flow direction.
+	- source_port and target_port: Validated Port references defining data flow direction.
 	- transpose (Shape | None): Map for transposition applied if source and target image_map orders differ. If required, defined by Workflow on connection creation.
 	- convert (DataPolicy | None): DataPolicy to be converted to during transfer. If required, defined by Workflow on connection creation.
 
-### 2.2.6 WorkFlow Class (workflow.py)
+### 2.3.6 WorkFlow Class (workflow.py)
 
 WorkFlow is the central class describing and updating the graph, holding dictionaries of nodes and connections, carrying out structural and type checks propagating dirty flags (needs_update) and executing downstream nodes where required.
 
@@ -302,98 +302,81 @@ update_graph runs through the graph, executing any node flagged as needs_update 
 3. Node execution (needs_update): Nodes whose inputs have not changed (needs_update == False) reuse their cached output_ports data. For dirty nodes (needs_update == True), WorkFlow:
 	- Runs runtime shape checks (shape_check_data) comparing actual image dimensions from source_port.data with defined target_port metadata.
 	- Applies pre-computed *transpose* axis reordering and *convert* type conversions, where required.
-	- Copies data from source_port to target_port, invokes active_node.activate_node(), and resets needs_update = False.
+	- Copies data from source_port to target_port, invokes active_node.activate_node() and resets needs_update = False.
 
-## 3.3 Other functions
+## 2.4 Other Functions - Data Validation and Error Logging
 
-### 3.3.1 Data Checking
-Where checks on data are carried out repeatedly in the graph, these checks are kept in data_checking.py.
+Two utility modules, data_checks.py and error_handling.py, combine a single set of data and metadata validation functions and prvoide structured logging tools.
 
-Includes functions for checking data and metadata at various points in the workflow:
-    - check_metadata: checks that metadata is a dictionary with values of either ImageMetadata or ParameteMetadata types
-    - check_data_dictionaries: calls check_metadata, then also checks that data is a dictionary that have associated metadata with a matching key
-    - check_data: calls check_data_dictionarys, then also checks that data dictionary items match constraints of metadata
+### 2.4.1 Data Validation and Sample Data Generation (data_checks.py)
 
-### 3.3.2 Error Handling
+Provides reusable, layered data checkers shared by ImageOperation, Port and ImageOperationDirectory:
+* check_metadata_dictionary(): Checks that metadata containers are dictionaries whose values match the expected class (ImageMetadata or ParameterMetadata).
+* check_data_dictionary(...): Checks that data dictionaries exist to where metadata is declared and that every data key maps to a defined metadata key.
+* check_data_dictionary_value(...): Validates every data value against its corresponding metadata DataPolicy (check_data_type) and, for image ports, checks Shape dimension constraints (check_image_shape).
+* sample_data(...): Generates zero-filled or uniformly randomised NumPy arrays (data_policy.dcontainer == True) or scalar values bounded by min_value and max_value. Used in ImageOperation testing and unit testing.
 
-error handling.py holds functions and classes that allow reporting of errors to an external log (with the future potential to pass to a UI dialog).
+### 2.4.2 Exception Classes and Logging (error_handling.py)
 
-It contains the LogItem class, which holds data for adding to the log. LogItem logs:
-- time
-- error: the BaseException class defining the error type
-- message: the associtaed error message
-- class_name: the class that logged the error
-- function_name: the function that logged the error
-- import_name: the imported ImageOperation file which caused the error. Defaults to None.
+* Custome Exceptions: Defines exception classes (ConnectionError, ActivationError, MissingDataError, VersionError, GraphError, ExportError, ShapeError) alongside standard Python TypeError and ValueError checks.
 
-It also contains function:
-* log: reports errors and appends the associated LogItem describing the error to a list passed to the log function
-* warn: prints a warning to terminal - will be associated with dialogue boxes to warn user in future
+* LogItem and log(...): A class defining a structure to record errors/failures (time, error, message, class_name, function_name and optional identifier such as node_id or port_id) and a log() function to appends the LogItem to an in-memory queue (workflow_logger) for API consumption and appends a formatted entry to backend/log.txt.
 
-Exception chaining will be used to log errors in the WorkFlow layer and ImageOperationDirectory, but not lower layer classes (see class heirarchy).
+# 3 Error Handling
 
-In the backend, logged errors are saved on the fly to a log file, saved to 'constants.log_file'. Where errors are generated in response to UI requests (such as adding nodes, updating the graph, requesting images etc), these are returned using FastAPI and processed by the errorController notifier, generating a pop-up to inform the user.
+DAG image analysis pipelines may encounter invalid connections, mismatched image/array dimensions, incompatible user parameters or runtime execution errors. EasyImageAnalysis uses a layered error handling architecture to make sure problems are spotted, logged and, where necessary, brought to the users direct attention, without crashing the application or leaving the UI out of sync.
 
-error_handling.py also includes custom exceptions:
-* ConnectionError - for errors in WorkFlow connectivity (eg, Connection with a loose end)
-* ActivationError - for errors in Node activation
-* MissingDataError - for errors where data is missing when passed to/from Ports
-* GraphError - Exception raised when error updating graph in WorkFlow
-* ExportError - Exception raised when error saving an image to file
-* ShapeError - Exception raised when incompatible image shapes
+## 3.1 Layered Exception Chaining
 
-### 3.3.3 constants.py
+Error detection and reporting are separated across architectural layers:
+1. Low-level exceptions: Foundation classes (Shape, BasePolicy, Metadata, Port, data_checks) are separated from logging and UI logic. Whenever an failure occurs, they raise Python or custom exceptions immediately.
+2. Context wrapping and logging: Mid-level classes (WorkFlow and ImageOperationDirectory) catch low-level exceptions, combine them with execution context (class_name, function_name and/or target node_id/port_id), then record LogItem entries in memory and on disk (backend/log.txt).
+3. User information: Where required, the results of any exceptions are passed to the user, either implicitly (a node not being added to the graph, an image not being shown) or explicitly with an error dialogue, via API/UI communication methods described below.
 
-Constants.py provides a single source of truth for key variables that are used across other classes and modules.
- - backend_path: this is the path to the backend folder. This is defined differently in frozen, compiled code compared to interpretd code.
- - project_route_directory: path to workspace folder, parent to backend
- - log_file location: currently, "backend_path/log.txt"
+The aim of this system is to catch errors while allowing unaffected aspects of code to continue unaffected. For example, broken plugins in backend/image_operations/ are quarantined during startup without preventing valid operations from loading, or a failing WorkFlow node will not affect preceeding nodes or unrelated branches.
 
-It contains dictionaries of modules:
-- permitted modules: these are modules that are explcitly allowed in imported ImageOperation files. If an ImageOperation imports a module not in this list, it will not be allowed.
-- other modules: these are modules that are required when building a release, but are not permitted in ImageOperations
+## 3.2 API Error Delivery (Synchronous vs. Asynchronous)
 
-It also contains an enum defining all defined data_policies 
+Because graph changes involve both fast structural checks and potentially longer-running image analyses, FastAPI delivers errors to the Flutter frontend using two channels:
+* Synchronous HTTP responses: Immediate validation rejections, such as a incompatible connections or mismatched data types, return structured error details directly as part of the FastAPI response from the function (add_connection, add_node etc) called.
+* Asynchronous error streaming (StreamingResponse): When a valid graph change leads to a graph update, WorkFlow.update_graph runs asynchronously via FastAPI BackgroundTask. It therefore streams any runtime execution errors back to the UI in real time over a persistent StreamingResponse connection.
 
-# 4 ImageOperation files
+## 3.3 Frontend Recovery, Warnings and User Alerts
 
-The requirements for writing an ImageOperation file are described in more detail in image_operation.md.
+The Flutter client combines reactive error presentation (ErrorDialogController) with defensive state recovery:
+* UI rollback: When a synchronous graph change is rejected by the backend, CustomNodeEditorController automatically reverts its local node or connection change so the canvas doesn't drifts from backend state, along with triggering an error dialogue.
+* Alerts and warnings: ErrorDialogController shows runtime errors, ImageOperation usage alerts and warned_conversions (such as unbinarising an ImageBinary mask into an ImageInt) with optional expandable stack details and user alert muting.
+* Safe canvas fallback (mockImage Mode): If an /image request fails or targets an unpopulated port, ImageCanvas renders a local blank placeholder image and enters mockImage mode, diabling pan and zoom gestures until valid image data is restored.
 
-A function to test new ImageOperations can be found in image_operation_test.py.
+# 4 Plugin Architecture and Security
 
-A commented, sample ImageOperation can be found in docs/sample_image_operation.py.
+A central design goal of EasyImageAnalysis is allowing researchers to extend the image analysis tools available, while learning programmatic image analysis, by dropping standalone Python modules into backend/image_operations/ without modifying core application code or UI views. Because executing user-supplied scripts introduces security and stability risks, external plugins pass through a multi-stage sandboxing, validation and testing pipeline.
 
-## 4.1 Test Function
+*For a step-by-step developer guide and sample templates for writing plugins, see image_operation.md.*
 
-A test function is included to test that an ImageOperation passes all checks as part of importing and running, which provides sample image data to test its functioning as expected. For more details, see image_operation.md.
+# 4.1 Plugin Structure and Discovery
 
-## 4.2 Special cases - input and output
+Plugins are organised one folder deep under backend/image_operations/<category>/<operation>.py:
+* Package metadata (__init__.py): Each category subfolder defines a UI category label alongside optional ignore or test flags to isolate test fixtures from production builds.
+* I/O separation: Trusted built-in operations that require direct filesystem access or lack either an input or output image (LoadImage, SaveImage, LoadImageBinary in core/io_image_operations.py) are registered directly into ImageOperationDirectory and bypass import sandboxing.
+* External plugin requirements: Every user-contributed .py file must contain a version = "MAJOR.MINOR.PATCH" string and subclass ImageOperation, as well as implementing execute() and defining ImageMetadata and ParameterMetadata (which automatically generate UI input controls such as sliders, dropdowns, file pickers and text fields).
 
-Because ImageOperation files loaded through ImageOperationDirectory must have inputs and outputs and can't import the sys module, ImageOperations for load_image and save_image (which by definition either don't have an input image or output image respectively) are stored in input_output.py and are not loaded via an ImageOperationDirectory.
+# 4.2 Security and Import Sandboxing
 
-Describe format of these files:
-* some sort of API documentation to describe things that are not hard-coded but are best practice.
-* Reference to sample files.
-* Reference to testing.
+Before any external .py plugins are registered in ImageOperationDirectory, import_file() enforces four security and compatibility checks:
+1. AST import checking (check_imports): Parses the plugin's Abstract Syntax Tree (ast.parse / ast.walk) before registration and inspects every ast.Import and ast.ImportFrom node. Any module outside the permitted_imports list in constants.py (currently core, math, numpy, pandas, scipy, skimage, ndimage, PIL) raises an ImportError, blocking file I/O, networking or subprocess execution.
+2. Version gating (version_image_map): Validates the MAJOR.MINOR.PATCH version string and routes instantiation through major-version compatibility loaders (currently major version 2), rejecting incompatible versions with a VersionError.
+3. Structural I/O verification (check_inputs_outputs): Checks that every external plugin defines at least one image input (input_image_metadata) and at least one output (output_image_metadata or output_parameter_metadata).
+4. Synthetic data testing (test_function and run_code): Generates synthetic 4D tensors (sample_data) matching the plugin's ImageMetadata, populates default user_input parameters and executes run_code(). The checks that outputs match declared output Metadata confirm that the plugin did not mutate its input arrays.
 
-Develop and reference plug-in test harness.
+Any plugin failing validation is not-loaded, but logged to backend/log.txt, without interrupting valid plugins or application startup.
 
-Plugins to make:
+# 4.3 Standalone Plugin Developer Test Harness (image_operation_tests.py)
 
-* Z-projection
-* Select channel(s)
-* Get threshold value
-* Apply threshold value
-* Gaussian blur
-* Median blur
-* Top hat filter
-* Binary operations (erode, dilate, open, close, fill holes)
-* Logical operations (and, or, etc)
-* Measurements
-* Compare intensities
-* Edge detection
-* Segmentation
-* Watershedding
+To give plugin authors quick feedback while developing new operations, core/image_operation_tests.py provides a command-line runner (python core/image_operation_tests.py <operation_name> <folder>):
+* 30-Point diagnostics: Runs the plugin through ImageOperationDirectory.import_file and maps any caught exception against 30 ordered TestItem checks to pinpoint the exact failure stage (import allow-list, version format, metadata types, missing default values, shape mismatches, input mutation, or runtime execution).
+* Real biological sample verification (test_sample_data): Loads real 8-bit or binary fluorescence microscopy TIFFs (backend/images/), crops and transposes them to match the plugin's image_shape_constraints and image_map, executes the operation and exports the resulting TIFF stacks to image_operations/image_operation_test_output/ for visual inspection.
+* Diagnostic report: Creates a formatted pass/fail breakdown (test_<operation_name>.txt) with indented exception-chain trees (└─>) so authors can trace errors without inspecting backend stack traces.
 
 # 5 Functions for backend/frontend communication
 
@@ -509,7 +492,50 @@ It also contains two functions:
 * popDialog - sets visible to true. This accepts a title and message and notifies listeners to changes.
 * killDialog - sets visible to false and notifies listeners
 
-Currently, ErrorDialogs are part of a stack in main.dart, controlled by errorController. If errorController.visible is false, an AlertDialog is not shown. If errorController.visible is True, and AlertDialog is shown with an "OK" button that calls errorController.killDialog. errorDialog.popDialog is pulled by various functions when an error occurs or a warning needs to be given.
+Currently, ErrorDialogs are part of a stack in main.dart, controlled by errorController. If errorController.visible is false, an AlertDialog is not shown. If errorController.visible is True and AlertDialog is shown with an "OK" button that calls errorController.killDialog. errorDialog.popDialog is pulled by various functions when an error occurs or a warning needs to be given.
+
+
+# 7 Testing and Quality Assurance Strategy
+
+To ensure reliability across numerical operations, asynchronous API communication and reactive desktop UI states, four tiers of testing are used, spanning Python and Flutter.
+
+*For the detailed test-case matrix and module coverage checklist, see [`docs/TESTING.md`](TESTING.md).*
+
+## 7.1 Testing Tiers
+
+1. **Backend unit tests and API integration tests (pytest + FastAPI TestClient):**
+   * Type, shape and graph logic: Validates DataPolicy casting/bounds, Shape 4D dimension checks and axis transposition (transpose), Metadata compliance, WorkFlow DAG cycle/shape/type validation and dirty-node graph updates.
+   * Plugin imports: Tests ImageOperationDirectory against intentionally failed imports (unpermitted module imports, invalid versioning, missing metadata keys, input array mutation or incorrect output formats).
+   * REST & streaming: Tests FastAPI routes (/operations, /types, /new_node, /add_connection, /set_params, /image, /lock_image) via TestClient to check JSON data, conversion of numpy arrays to PNG for data transfer and streamed background execution errors.
+
+2. **Plugin diagnostic harness (image_operation_tests.py):**
+   * Automated 30-point import checks and randomised/biological sample image testing executed at startup (ImageOperationDirectory.test_function) and via the standalone command-line report generator (test_<operation>.txt) when creating new ImageOperation modules.
+
+3. **Frontend controller and widget Tests (flutter_test + MockClient):**
+   * Graph controller and rollback:** Intercepts HTTP traffic via http.MockClient to test graph changes in CustomNodeEditorController, automatic rollback and ErrorDialogController alerts on backend rejection and ImageStateController notifications on changing image slice/zoom/pan or lock status.
+   * Isolated and combined widget tests: Mounts ImageCanvas and/or WorkflowCanvas in widget tests to test image manipulation (Z-slider, zoom, pan and lock tools), UI parameter inputs and reactive image updates without a live Python process.
+
+4. **Desktop Smoke Tests (integration_test):**
+   * Launches the compiled Windows application against a live FastAPI backend (127.0.0.1:8000), with automated node placement, port wiring, parameter editing, image locking to verify that no unexpected ErrorDialogController alerts appear.
+ 
+# 8. Building, Packaging and Versioning
+
+## 8.1 Versioning & Release Governance
+* Unified repo and versioning: Both the Python backend and Flutter frontend live in a single repository and ship under a unified release tag (MAJOR.MINOR.PATCH, e.g., v2.2.0) to guarantee compatibility between the REST API and desktop client.
+* Scoped commit history: Git commits follow Conventional Commit scopes (feat(api):, feat(ui):, fix(api,ui)), to separate backend changes from frontend UI updates cleanly.
+* Plugin versioning: Individual ImageOperation modules contain a version = "MAJOR.MINOR.PATCH" attribute checked on startup by ImageOperationDirectory.version_image_map to prevent incompatible legacy plugins from executing against updated metadata expectations.
+* Github project and milestons: Active feature development, bug tracking, and release milestones (Releases 1–5) are managed publicly via GitHub Projects and Issues.
+
+## 8.2 Automated Build Pipeline (build_release.ps1)
+Releases are assembled into a self-contained Windows x64 application via build_release.ps1:
+
+1. Single-source-of-truth dependency handling: constants.py defines permitted_imports (sandboxed plugin libraries) and other_imports (trusted core I/O libraries such as tifffile). build_release.ps1 gets these dictionaries directly at build time to prevent missing-module errors when plugins import scientific libraries.
+2. Backend freezing (PyInstaller --onedir): Packages main.py and the Python scientific stack into backend/backend_server.exe and backend/_internal/, while excluding image_operations so plugin scripts can be edited.
+3. Frontend compilation (flutter build windows --release): Compiles the Flutter desktop code into EasyImageAnalysis.exe then copies backend_server and asset directories (image_operations/, luts/, images/) into a single application directory, stripping __pycache__ and test-only folders.
+
+## 8.3 Runtime Path Resolution & Process Lifecycle
+* Frozen vs. development path definition: Checks sys.frozen on startup so backend_path and project_root_dir can be defined correctly whether running un-frozen in VS Code or packaged inside backend_server.exe.
+* Subprocess lifecycle: When EasyImageAnalysis.exe launches, startBackend() detects backend_server.exe, spawns it as a child process, checks /check_ready until FastAPI is ready and creates AppLifecycleListener.onExitRequested to terminate backend_server.exe when the application window closes.
 
 
 # 7 Building Releases
@@ -520,7 +546,7 @@ This uses PyInstaller to compile an .exe of the API, using a one directory build
 
 flutter build is used to create a UI .exe, which starts by starting  backend_server.exe, checking its communicating correctly and using the received data to build the UI.
 
-The build as a whole contains separate folders for LUTs and ImageOperations, allowing users to drag-and-drop new files, and for default images.
+The build as a whole contains separate folders for LUTs and ImageOperations, allowing users to drag-and-drop new files and for default images.
 
 This results in the following folder structure:
 
@@ -540,23 +566,11 @@ EasyImageAnalysis
 
 Versioning and changelogs are implemented using the "keep a changelog" 1.1 format (https://keepachangelog.com/en/1.1.0/).
 
-This is unit tested for __version__ existing in __init__.py in the core directory, and that the version number complies with semantic major.minor.patch versioning.
+This is unit tested for __version__ existing in __init__.py in the core directory and that the version number complies with semantic major.minor.patch versioning.
 
 For now, version checks within the code are limited to the ImageOperationDirectory class, which checks the version number in imported modules to use import code that corresponds to the ImageOperation class structure at that defined version.
 
-## 10 Other Notes
-* Changes to image shape should always be explicit, never incidental. For example, z-projection will reduce z dimension to 1 because that’s what z projection does, but thresholding a 5 slice z-stack will output 5 thresholds, not just 1.
-* Function code does not deal with type changes, checking of types, displaying images, UI input. The role of each function is purely to take its defined input, process it according to the supplied parameters, and produce an output in defined shape. As part of this role, it should include error handling to minimise/deal with possible errors (with the assumption that the input is of the required format). 
-* To allow for simple additions of new functions without affecting the base code, each function will be in a separate module. Along with the code itself, this module should include other data required to integrate into the software (definitions of parameters required, input and output data types, input and output image shape) and documentation (what the function does, how it affects the image shape, how changes to parameters affect output, any other points of interest). 
-* Type checking etc will be carried out by the pipeline functions, along with checking that the input and output image shapes are as expected.
-* Functions can have multiple outputs, but defined inputs. For example, a z-stack could have one output getting z-projected, another getting processes slice by slice etc, but two images could not enter the same z-projection function. Some functions may require multiple inputs, eg applying a threshold will require thresholds and an image to apply thresholds to.
-* Some thought is going to have to be given to how to deal with segmented images. Are segments treated as an image of size y * x with integer values defining segment locations? Is each segment treated like its own sub-image (like channels or z-slices)? Is a segmented image treated as the original image with an added layer defining the segments? Leaning towards the first option, but the other options may have advantages in specific situations.
-* Some type changes should be dealt with automatically (ie, int to float). Some type changes should be highlighted to user as a flaw in the workflow (ie, trying to carry out a binary process on a non-binarised image) with pointers on how to fix the issue).
-* It should be possible to add new functions without programming new UI elements. The data included with a function must be sufficient to automatically generate a UI element for the user to enter the required parameters.
-* If its educational, it needs documentation. Consider whether this should be included as a string within any new function or as a separate file.
-* The UI should be unintimidating. Consider what is necessary to see (input image, output image for comparison, channel and slice controls, current workflow diagram) and what can be hidden except when needed (LUTs, adding functions, changing function parameters, defining channel image parameters (channel names etc)).
-* One of the challenges of image analysis I would like to simplify here is making sure an input image to a function is in the right format. Transposition of shape (eg, 3*1024*1024 image to 1024*1024*3 image) and data type (int to float) will be handled automatically. The user will be responsible for making sure a function that requires a 1*1024*1024 image doesn’t get sent a 3*5*1024*1024 image. For this to be intuitive, each function must have a clearly defined and invariable effect on image shape (eg, z-projection will reduce Z to 1. Isolating a channel will reduce channels to 1 or conversely, z-projection won’t affect channels so channels in = channels out). This allows the user to clearly see what effect each function has on the shape of the image, and also allows the software to give pointers (ie, if the user is trying to squeeze a 3 * 1024 * 1024 image into a function that requires a 1 * 1024 * 1024 image, or an integer image into a function that requires a binarized input, highlight potential functions that can be used to fit the image to the required shape).
-* Implement a “pause updates” button – if the node graph gets big, make it possible to update multiple nodes then update all the images, rather than doing it repeatedly.
+
 
 
 
