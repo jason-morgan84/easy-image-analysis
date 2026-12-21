@@ -672,10 +672,10 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                     imageControllerMap[direction]!.updateImageSelection(
                       nodeID:  node.value, 
                       portID: portId, 
-                      z: imageControllerMap[direction]!.z,
+                      z: 0, // set to 0 to take into account changes in z-dimension size
                       overlay: imageControllerMap[direction]!.overlay,
-                      overlayNodeID: imageControllerMap[direction]!.nodeID,
-                      overlayPortID: imageControllerMap[direction]!.portID );
+                      overlayNodeID: imageControllerMap[direction]!.overlayNodeID,
+                      overlayPortID: imageControllerMap[direction]!.overlayPortID );
                   }
 
                   if (imageControllerMap[direction]!.isLocked == true)
