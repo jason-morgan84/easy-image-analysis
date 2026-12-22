@@ -479,7 +479,15 @@ Details of complete Backend and frontend unit testing.
 |:--        |:--    |
 |ImageCanvas|Widget is not shown until image data returned|
 |ImageCanvas|Widget is shown once image data returned|
+|ImageCanvas|Widget is shown, along with error dialog, if overlay_failed is returned|
 |ImageCanvas|Widget reacts as expected to changing Z-slice through slider|
+|ImageCanvas|Widget reacts as expected to clicking 1x zoom button|
+|ImageCanvas|Widget reacts as expected to clicking fit zoom button|
+|ImageCanvas|Widget reacts as expected to clicking to pan|
+|ImageCanvas|Widget reacts as expected to double clicking to zoom in|
+|ImageCanvas|Widget reacts as expected to right clicking to zoom out|
+|ImageCanvas|Widget reacts as expected to double clicking to pan and zoom in|
+|ImageCanvas|Widget reacts as expected to right clicking to pan and zoom out|
 
 ## 2.3 notifiers.dart
 |Component  | Test  | Expected Outcome  | 
