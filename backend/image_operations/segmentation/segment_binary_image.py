@@ -24,10 +24,10 @@ class SegmentBinaryImage(ImageOperation):
             alerts=None, 
 
             input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageBinary, 
-                                                  image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1), 
+                                                  image_shape_constraints=Shape(c=1, z=-1, y=-1, x=-1), 
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
             output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageSegmented,
-                                                            image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
+                                                            image_shape_constraints=Shape(c=1, z=-1, y=-1, x=-1),
                                                             image_map=Shape(c=0, z=1, y=2, x=3))},
 
             )
