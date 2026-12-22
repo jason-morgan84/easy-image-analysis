@@ -30,6 +30,7 @@ class LoadImage(ImageOperation):
                                                      image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))}, 
             )
+
     def execute(self):
         path = self.input_parameter["path"]
         shape = self.input_parameter["shape"].lower()
@@ -46,14 +47,13 @@ class LoadImage(ImageOperation):
 
         # convert image file to correct data_policy
         try:
-            # imread imports as 8 bit 0-255 data, so validate as ImageInt type first
+            # imread imports as 8 bit 0-255 data, so validate as output_data_policy
+
             DataPolicy.ImageInt.validate(imported_image)
 
             # then convert to output metadata data_policy
             imported_image = DataPolicy.ImageInt._convert(data_policy=self.output_image_metadata["output"].data_policy, value=imported_image)
-            
-           
-            
+
         except Exception as e:
             raise ImportError(f"failed to convert imported image into defined data_policy: {e}")
 
@@ -116,17 +116,22 @@ class LoadImageBinary(LoadImage):
         self.docs="Loads a binary image given a path (as string) and shape as array of integers defining array dimensions of c, z, y and x in order"
         self.alerts=None
         self.input_image_metadata={}
-        input_parameter_metadata={"path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
+        self.input_parameter_metadata={"path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                             user_input=True, ui_element="file_open",
-                                                            ui_element_options={"extensions":[".tif",".tiff"],
-                                                                                "default": str(os.path.join(project_root_dir,"backend","tests","test_images","test_image_binary.tif" ))}), 
+                                                                ui_element_options={"extensions":[".tif",".tiff"],
+                                                                                    "default": str(os.path.join(backend_path,"images","test_image_binary.tif" ))}),  
                                     "shape": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                 user_input=True,
                                                                 ui_element = "text",
-                                                                ui_element_options={"default":"ZCYX"}),},
+                                                                ui_element_options={"default":"ZYX"})}
         self.output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageBinary,
                                                      image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))}
+
+    def execute(self):
+        return super().execute()
+
+        
             
 class SaveImage(ImageOperation):
         def __init__(self):
@@ -176,7 +181,7 @@ class SaveImage(ImageOperation):
             except Exception as e:
                 raise ImportError(f"failed to save image {path}: {e}")
 
-start_nodes = ["load_image","test_load_image_int", "test_load_image_float"]
+start_nodes = ["load_image","load_image_binary","test_load_image_int", "test_load_image_float"]
 
 io_imageoperations = {"load_image": LoadImage(),
                       "save_image": SaveImage(), 
