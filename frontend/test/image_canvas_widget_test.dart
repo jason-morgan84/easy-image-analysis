@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +21,17 @@ void main() {
       recordedRequests.add(request);
       return mockHandler(request);
     });
+    // reset leftCanvas
+    leftCanvas.isMock = false;
+    leftCanvas.nodeID = ''; // or null, depending on your type
+    leftCanvas.portID = '';
+    leftCanvas.xCentre = 256;
+    leftCanvas.yCentre = 256;
+    leftCanvas.z = 0;
+    leftCanvas.zoom = 1.0;
+    leftCanvas.isLocked = false;
+    leftCanvas.overlay = false;
+    errorController.visible = false;
   });
 
   tearDown(() {
@@ -54,31 +64,22 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
 
-    // Use a Completer for _initDataFuture
-    final completer = Completer<ImageData>();
-
-await tester.pumpWidget(
-  MaterialApp(
-    home: Scaffold(
-      body: ListenableBuilder(
-        listenable: leftCanvas,
-        builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListenableBuilder(
+            listenable: leftCanvas,
+            builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
     // check loading text shows while waiting and no other widgets
     expect(find.byType(Text), findsOneWidget);
     expect(find.byType(Image), findsNothing);
     expect(find.byType(Slider), findsNothing);
-
-
-    completer.complete(ImageData.fromDict({
-      "z_max": 5, 
-      "c_max": 3, 
-      "image_bytes": valid1x1PngBase64}));
-    
+   
     await tester.pumpAndSettle();
 
     // check  NodeCanvas & NodePalette are present and the loading indicator are not
@@ -109,36 +110,83 @@ await tester.pumpWidget(
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
 
-    // Use a Completer for _initDataFuture
-    final completer = Completer<ImageData>();
 
-await tester.pumpWidget(
-  MaterialApp(
-    home: Scaffold(
-      body: ListenableBuilder(
-        listenable: leftCanvas,
-        builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListenableBuilder(
+            listenable: leftCanvas,
+            builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
     // check loading text shows while waiting and no other widgets
     expect(find.byType(Text), findsOneWidget);
     expect(find.byType(Image), findsNothing);
     expect(find.byType(Slider), findsNothing);
-
-
-    completer.complete(ImageData.fromDict({
-      "z_max": 1, 
-      "c_max": 3, 
-      "image_bytes": valid1x1PngBase64}));
     
     await tester.pumpAndSettle();
 
     // check  NodeCanvas & NodePalette are present and the loading indicator are not
     expect(find.byType(Image), findsOneWidget);
     expect(find.byType(Slider), findsNothing);
+
+  });
+    testWidgets('ImageCanvas unflags overlay and pops ErrorDialogue on API overlay failure',
+      (WidgetTester tester) async 
+  {
+      mockHandler = (request) async {
+        if (request.url.path == '/image') 
+        {
+          return http.Response(
+            json.encode({
+              "status": "overlay_failed",
+              "z_max": 5,
+              "c_max": 3,
+              "error": ["something went wrong"],
+              "image_bytes": valid1x1PngBase64,
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+      };
+    leftCanvas.isMock = false;
+    leftCanvas.nodeID = "test_node";
+    leftCanvas.portID = "test_port";
+    // set overlay to true (will check its turned to false)
+    leftCanvas.overlay = true;
+
+    // check errorController.visible is false (no error message shown) - will check its turned to true
+    expect(errorController.visible, false);
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListenableBuilder(
+            listenable: leftCanvas,
+            builder: (context, _) => ImageCanvas(imageController: leftCanvas),
+          ),
+        ),
+      ),
+    );
+
+    
+    await tester.pumpAndSettle();
+
+    expect(leftCanvas.isMock, false);
+    expect(leftCanvas.overlay, false);
+    expect(errorController.visible, true);
+    // check NodeCanvas & NodePalette are present and the loading indicator are not
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.byType(Slider), findsOneWidget);
+
+
 
   });
   testWidgets('ImageCanvas updates when imageController is updated externally',
@@ -312,7 +360,7 @@ await tester.pumpWidget(
   expect(leftCanvas.isLocked, true);
 
   });
-    testWidgets('ImageController updates when zoom fit button pressed',
+  testWidgets('ImageController updates when zoom fit button pressed',
     (WidgetTester tester) async 
   {
     mockHandler = (request) async {
@@ -732,3 +780,4 @@ testWidgets('ImageController updates when zoom 1x button pressed',
     expect(leftCanvas.yCentre, 256);
   });
 }
+
