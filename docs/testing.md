@@ -362,6 +362,9 @@ Details of complete Backend and frontend unit testing.
 |check z|send in z not as integer| TypeError: expected z as integer|
 |check z|send in z outside image z dimension size| ValueError: z outside image dimensions|
 |create_image| send in correct parameters | output image as expected |
+|overlay|send in overlay with incompatible type| get error but image still created|
+|overlay|send in overlay with non-matching size| get error but image still created|
+|overlay|send in overlay with incorrect LUT| get error but image still created|
 
 ### 1.7.3 create_frontend_node_description
 |Component  | Test  | Expected Outcome  | 
@@ -392,10 +395,14 @@ Details of complete Backend and frontend unit testing.
 |get_set_params|present invalid change - incorrect value|status_code = 200 <br> returned status is failed|
 |get_image|present valid node and port|status_code = 200 <br> returned status is completed<br>Returns correct values<br>returns correct image|
 |get_image|present canvas_id which is key in locked_canvas_map|status_code = 200 <br> returned status is completed <br> returns correct image|
-|get_image**|present valid invalid node|status_code = 200 <br> returned status is completed<br>Returns default values<br>returns blank image|
-|get_image**|present valid invalid port|status_code = 200 <br> returned status is completed<br>Returns default values<br>returns blank image|
-|get_image**|present valid invalid value|status_code = 200 <br> returned status is failed|
-|get_image**|present valid invalid type|status_code = 200 <br> returned status is failed|
+|get_image|present invalid node|status_code = 200 <br> returned status is completed<br>Returns errors|
+|get_image|present invalid port|status_code = 200 <br> returned status is completed<br>Returns errors|
+|get_image|present invalid value|status_code = 200 <br> returned status is failed<br>Returns errors|
+|get_image|present invalid type|status_code = 200 <br> returned status is failed<br>Returns errors|
+|get_image|send in overlay with non-segmented data| get error but image still created
+|get_image|send in overlay without node_id or port_id| get error but image still created
+|get_image|send in overlay where create_image has error with overlay| get error but image still created
+|get_image|send in overlay where overlay is fine but image is not| get error and no image
 |get_lock_image|pass valid node, port and canvas_id to lock|locked data and metadata saved to dictionary|
 |get_lock_image|pass valid node, port and canvas_id to unlock|locked data and metadata deleted from dictionary|
 |get_lock_image|pass invalid node|return status failed|
@@ -405,7 +412,7 @@ Details of complete Backend and frontend unit testing.
 |update_graph|run normally with a graph that will generate errors| check errors are pushed to error_queue|
 |stream_errors|run update_graph with a graph that will generate errors| errors are received with correct format/payload|
 *Note that remove returns completed if the item is not present in the workflow dictionaries after function run - for invalid node or connection keys, it will always return completed
-**For now, behaviour here is to return a blank image for incorrect port/node (to return a blank image on window instantiation) but an error in other cases. This may change.
+
 
 # 2. Frontend
 
