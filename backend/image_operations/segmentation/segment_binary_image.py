@@ -37,10 +37,9 @@ class SegmentBinaryImage(ImageOperation):
         input_image = self.input_image["input"]
         output_image = np.zeros_like(input_image, np.uint8)
 
-        # for each slice/channel, close image n times
-        for c, channel in enumerate(input_image):
-            for z, slice in enumerate(channel):
-                output_image[c][z] = ski.morphology.label(slice, connectivity = 1)
+        # for each slice, label separate regions
+        for z, z_slice in enumerate(input_image[0]):
+            output_image[0][z] = ski.morphology.label(z_slice, connectivity = 1)
                 
 
         self.output_image = {"output": output_image}
