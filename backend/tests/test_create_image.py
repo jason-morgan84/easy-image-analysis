@@ -271,3 +271,83 @@ def test_create_image():
     img.save("output.png")
 
     assert outputimage.shape == (512,512,3)
+
+
+# send in overlay with incompatible type: get error but image still created
+def test_overlay_incompatible_type_not_nparray():
+    imported_image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
+    # create overlay as np.float64 (expects np.uint8)
+    overlay_image = "some numbers"
+    loaded_luts = import_luts()
+
+    lut_list = "Magenta hot"
+
+    outputimage, image_size, overlay_status = create_image(input_image=imported_image,
+                                                            overlay_image=overlay_image,
+                                                            luts_input=lut_list, 
+                                                            z=3, centre_y=0, 
+                                                            centre_x=0, 
+                                                            zoom=1.0)
+
+    assert "expected overlay as np.ndarray" in overlay_status
+    # check image created
+    assert outputimage.shape == (512,512,3)
+
+def test_overlay_incompatible_type_not_uint8():
+    imported_image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
+    # create overlay as np.float64 (expects np.uint8)
+    overlay_image = np.float64(tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3)))
+    loaded_luts = import_luts()
+
+    lut_list = "Magenta hot"
+
+    outputimage, image_size, overlay_status = create_image(input_image=imported_image,
+                                                            overlay_image=overlay_image,
+                                                            luts_input=lut_list, 
+                                                            z=3, centre_y=0, 
+                                                            centre_x=0, 
+                                                            zoom=1.0)
+
+    assert "expected overlay as np.ndarray of np.uint8" in overlay_status
+    # check image created
+    assert outputimage.shape == (512,512,3)
+
+    # send in overlay with non-matching size: get error but image still created
+def test_overlay_incompatible_size():
+    imported_image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
+    # create overlay as with incompatible size (C[=3] and Z[=5] dimensions swapped)
+    overlay_image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif"))
+    loaded_luts = import_luts()
+
+    lut_list = "Magenta hot"
+
+    outputimage, image_size, overlay_status = create_image(input_image=imported_image,
+                                                            overlay_image=overlay_image,
+                                                            luts_input=lut_list, 
+                                                            z=3, centre_y=0, 
+                                                            centre_x=0, 
+                                                            zoom=1.0)
+
+    assert "does not match image Z" in overlay_status
+    # check image created
+    assert outputimage.shape == (512,512,3)
+
+# send in overlay with incorrect LUT: get error but image still created
+def test_overlay_incompatible_LUT():
+    imported_image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
+    overlay_image = tifffile.imread(os.path.join(test_file_location, "test_image_8bit.tif")).transpose((1,0,2,3))
+    loaded_luts = import_luts()
+
+    lut_list = "Magenta hot"
+
+    outputimage, image_size, overlay_status = create_image(input_image=imported_image,
+                                                            overlay_image=overlay_image,
+                                                            overlay_lut="I DONT EXIST",
+                                                            luts_input=lut_list, 
+                                                            z=3, centre_y=0, 
+                                                            centre_x=0, 
+                                                            zoom=1.0)
+
+    assert "not in list of loaded LUTs" in overlay_status
+    # check image created
+    assert outputimage.shape == (512,512,3)
