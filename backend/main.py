@@ -262,7 +262,7 @@ async def get_image(request: Request,
         canvas_x = data.get('canvas_x')
         canvas_y = data.get('canvas_y')
         canvas_id = data.get('canvas_id')
-        overlay = data.get('overlay')
+        overlay_flag = data.get('overlay')
         overlay_node_id = data.get('overlay_node_id')
         overlay_port_id = data.get('overlay_port_id')
 
@@ -270,6 +270,24 @@ async def get_image(request: Request,
         log_length = len(wf.workflow_logger)
         status = "completed"
         locked = False
+
+        # check valid inputs
+        if node_id not in wf.nodes.keys():
+            log(wf.workflow_logger,ExportError,f"error creating image: invalid node_id","main.py","get_image",node_id)
+            error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+            return {"status": "failed", "error":error_list}
+        elif port_id not in wf.nodes[node_id].output_ports.keys():
+            log(wf.workflow_logger,ExportError,f"error creating image: invalid port_id","main.py","get_image",".".join([node_id,port_id]))
+            error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+            return {"status": "failed", "error":error_list}
+        elif overlay_flag and overlay_node_id not in wf.nodes.keys():
+            log(wf.workflow_logger,ExportError,f"overlay not added: invalid node_id","main.py","get_image",overlay_node_id)
+            overlay_flag = False
+            status = "overlay_failed"
+        elif overlay_flag and overlay_port_id not in wf.nodes[overlay_node_id].output_ports.keys():
+                log(wf.workflow_logger,ExportError,f"overlay not added: invalid port_id","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
+                overlay_flag = False
+                status = "overlay_failed"
 
         """get image data"""
         # check if the canvas with canvas_id is currently locked, if so, used saved data
@@ -281,12 +299,12 @@ async def get_image(request: Request,
                 overlay_metadata = lock_map[canvas_id]["overlay_metadata"]
                 overlay_data = lock_map[canvas_id]["overlay_data"]
 
-        # otherwise, use node_id.port_id and (if overlay is true) overlay_node_id.overlay_port_id data
+        # otherwise, use node_id.port_id and (if overlay_flag is true) overlay_node_id.overlay_port_id data
         else:
             image_port = wf.nodes[node_id].output_ports[port_id]
             image_metadata = image_port.metadata
             image_data = image_port.data
-            if overlay:
+            if overlay_flag:
                 overlay_port = wf.nodes[overlay_node_id].output_ports[overlay_port_id]
                 overlay_metadata = overlay_port.metadata
                 overlay_data = overlay_port.data
@@ -299,15 +317,15 @@ async def get_image(request: Request,
                 data_policy=DataPolicy.ImageInt)
         except Exception as e:
             status = "failed"
-            log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
+            log(wf.workflow_logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
             error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
             return {"status": status, "error":error_list}
         
-        if (overlay and not locked) or (locked and lock_map[canvas_id]["overlay_flag"]):
+        if (overlay_flag and not locked) or (locked and lock_map[canvas_id]["overlay_flag"]):
             # check overlay is a segmented image
             if (overlay_metadata.data_policy != DataPolicy.ImageSegmented):
-                overlay = False
-                log(logger,ExportError,f"error creating overlay: overlay image not segmented","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
+                overlay_flag = False
+                log(wf.workflow_logger,ExportError,f"error creating overlay: overlay image not segmented","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
                 status = "overlay_failed"
 
             # convert whatever data type data is held in to ImageInt for create_overlay
@@ -315,9 +333,9 @@ async def get_image(request: Request,
                 try:
                     overlay_data = transpose(overlay_data, overlay_metadata.image_map, Shape(c=0, z=1, y=2, x=3))
                 except Exception as e:
-                    overlay = None
+                    overlay_flag = None
                     status = "overlay_failed"
-                    log(logger,ExportError,f"error converting overlay: {e}","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
+                    log(wf.workflow_logger,ExportError,f"error converting overlay: {e}","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
         else:
             overlay_data = None
 
@@ -336,14 +354,14 @@ async def get_image(request: Request,
                                                                             canvas_y=canvas_y)
         except Exception as e:
             status = "failed"
-            log(logger,ExportError,f"error creating image: {e}","main.py","get_image",".".join([node_id,port_id]))
+            log(wf.workflow_logger,ExportError,f"error creating image: {e}","main.py","get_image",".".join([node_id,port_id]))
             error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
             return {"status": status, "error":error_list}
 
         # if an overlay_error_status was returned, log it
         if overlay_error_status != "":
             status = "overlay_failed"
-            log(logger,ExportError,f"error adding overlay: {overlay_error_status}","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
+            log(wf.workflow_logger,ExportError,f"error adding overlay: {overlay_error_status}","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
         
 
         error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
@@ -355,7 +373,7 @@ async def get_image(request: Request,
                 "error": error_list,
                 "image_bytes": convert_image_for_return(return_image)}
     except Exception as e:
-        log(logger,ExportError,f"Fatal error creating image: {e}","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
+        log(wf.workflow_logger,ExportError,f"Uncaught error creating image: {e}","main.py","get_image","")
         error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
         return {"status": "failed", "error":error_list}
 

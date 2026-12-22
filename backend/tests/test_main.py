@@ -3,6 +3,7 @@ from core.frontend_operations import FrontendNodeDescription
 from fastapi.testclient import TestClient
 import pytest
 from core.workflow import WorkFlow
+from core.metadata import ImageMetadata
 from core.image_operation_directory import ImageOperationDirectory
 from core.data_policies import DataPolicy
 from core.data_checks import sample_data
@@ -397,8 +398,8 @@ def test_get_image(test_workflow):
                "centre_y":5,
                "canvas_x": 512,
                "canvas_y": 512,
-               "canvas_id": "left"}
-
+               "canvas_id": "left",
+               "overlay_flag": False}
 
     assert "node.select_channel.3" in test_workflow.nodes.keys()
     assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
@@ -412,6 +413,7 @@ def test_get_image(test_workflow):
     assert response.status_code == 200 
     data = response.json()
     assert data["status"] == "completed"
+    assert len(data["error"]) == 0
 
     # check z_max and c_max are correct
     assert data["z_max"] == 1
@@ -491,6 +493,7 @@ def test_get_image_incorrect_port(test_workflow):
     assert response.status_code == 200 
     data = response.json()
     assert data["status"] == "failed"
+    assert "invalid port_id" in data["error"][0] 
 
 # test sendin an incorrect node value returns failed
 def test_get_image_incorrect_node(test_workflow):
@@ -509,15 +512,17 @@ def test_get_image_incorrect_node(test_workflow):
     assert response.status_code == 200 
     data = response.json()
     assert data["status"] == "failed"
+    assert "invalid node_id" in data["error"][0] 
 
 def test_get_image_incorrect_value(test_workflow):
     payload = {"node": "node.select_channel.3", 
-               "port": "output",
+               "port": "image.output",
                "zoom": 1.0,
                "z":15, # incorrect value
                "c":0,
                "centre_x":5,
-               "centre_y":5}
+               "centre_y":5,
+               "overlay_flag":False}
 
     assert "node.select_channel.3" in test_workflow.nodes.keys()
     assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
@@ -531,10 +536,11 @@ def test_get_image_incorrect_value(test_workflow):
     assert response.status_code == 200 
     data = response.json()
     assert data["status"] == "failed"
+    assert "z outside image dimensions" in data["error"][0] 
 
 def test_get_image_incorrect_type(test_workflow):
     payload = {"node": "node.select_channel.3", 
-               "port": "output",
+               "port": "image.output",
                "zoom": 1.0,
                "z":"zero", # incorrect type
                "c":0,
@@ -553,6 +559,176 @@ def test_get_image_incorrect_type(test_workflow):
     assert response.status_code == 200 
     data = response.json()
     assert data["status"] == "failed"
+    assert "expected z as integer" in data["error"][0] 
+
+#send in overlay with non-segmented data: get error but image still created
+def test_get_image_overlay_non_segmented_data(test_workflow):
+    payload = {"node": "node.select_channel.3", 
+               "port": "image.output",
+               "zoom": 1.0,
+               "z":0,
+               "c":0,
+               "centre_x":5,
+               "centre_y":5,
+               "overlay": True,
+               "canvas_x": 512,
+               "canvas_y": 512,
+               "overlay_node_id": "node.select_channel.3",
+               "overlay_port_id": "image.output"}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
+    test_port.data = sample_data(data_policy=test_port.metadata.data_policy,
+                                 shape=[1,1,512,512],
+                                 zero=False)
+
+    # check response is correct - expect overlay failed, error on segmented overlay image, image still provided
+    response = client.post("/image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "overlay_failed"
+    assert "overlay image not segmented" in data["error"][0] 
+
+    # check for image
+    # undo conversion of numpy image to base64
+    png_bytes = base64.b64decode(np.array(data["image_bytes"]))
+    buffer = io.BytesIO(png_bytes)
+    img = Image.open(buffer)
+    np_image = np.array(img)
+
+    # check output image is of the correct shape and not all 0s
+    assert np_image.shape == (512,512,3)
+    assert np_image.max() != 0
+
+#send in overlay without node_id or port_id: get error but image still created
+def test_get_image_overlay_no_node(test_workflow):
+    payload = {"node": "node.select_channel.3", 
+               "port": "image.output",
+               "zoom": 1.0,
+               "z":0,
+               "c":0,
+               "centre_x":5,
+               "centre_y":5,
+               "overlay": True,
+               "canvas_x": 512,
+               "canvas_y": 512,
+               "overlay_node_id": "",
+               "overlay_port_id": ""}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
+    test_port.data = sample_data(data_policy=test_port.metadata.data_policy,
+                                 shape=[1,1,512,512],
+                                 zero=False)
+
+    # check response is correct - expect overlay failed, error on segmented overlay image, image still provided
+    response = client.post("/image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "overlay_failed"
+    assert "invalid node_id" in data["error"][0] 
+
+    # check for image
+    # undo conversion of numpy image to base64
+    png_bytes = base64.b64decode(np.array(data["image_bytes"]))
+    buffer = io.BytesIO(png_bytes)
+    img = Image.open(buffer)
+    np_image = np.array(img)
+
+    # check output image is of the correct shape and not all 0s
+    assert np_image.shape == (512,512,3)
+    assert np_image.max() != 0
+
+def test_get_image_overlay_no_port(test_workflow):
+    payload = {"node": "node.select_channel.3", 
+               "port": "image.output",
+               "zoom": 1.0,
+               "z":0,
+               "c":0,
+               "centre_x":5,
+               "centre_y":5,
+               "overlay": True,
+               "canvas_x": 512,
+               "canvas_y": 512,
+               "overlay_node_id": "node.select_channel.3",
+               "overlay_port_id": ""}
+
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
+    test_port.data = sample_data(data_policy=test_port.metadata.data_policy,
+                                 shape=[1,1,512,512],
+                                 zero=False)
+
+    # check response is correct - expect overlay failed, error on segmented overlay image, image still provided
+    response = client.post("/image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "overlay_failed"
+    assert "invalid port_id" in data["error"][0] 
+
+    # check for image
+    # undo conversion of numpy image to base64
+    png_bytes = base64.b64decode(np.array(data["image_bytes"]))
+    buffer = io.BytesIO(png_bytes)
+    img = Image.open(buffer)
+    np_image = np.array(img)
+
+    # check output image is of the correct shape and not all 0s
+    assert np_image.shape == (512,512,3)
+    assert np_image.max() != 0
+
+#send in overlay where create_image has error with overlay: get error but image still created
+def test_get_image_overlay_create_image_error(test_workflow):
+    payload = {"node": "node.select_channel.3", 
+               "port": "image.output",
+               "zoom": 1.0,
+               "z":0,
+               "c":0,
+               "centre_x":5,
+               "centre_y":5,
+               "overlay": True,
+               "canvas_x": 512,
+               "canvas_y": 512,
+               "overlay_node_id": "node.select_channel.4",
+               "overlay_port_id": "image.output"}
+
+    # create image data with z = 2
+    assert "node.select_channel.3" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.3"].output_ports["image.output"]
+    test_port.data = sample_data(data_policy=test_port.metadata.data_policy,
+                                 shape=[1,2,512,512],
+                                 zero=False)
+
+    # create overlay data with z = 1
+    assert "node.select_channel.4" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+    test_port = test_workflow.nodes["node.select_channel.4"].output_ports["image.output"]
+    test_port.metadata.data_policy = DataPolicy.ImageSegmented
+    test_port.data = sample_data(data_policy=DataPolicy.ImageBinary,
+                                 shape=[1,1,512,512],
+                                 zero=False)
+
+    # check response is correct - expect overlay failed, error on segmented overlay image, image still provided
+    response = client.post("/image", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "overlay_failed"
+    assert "does not match image z" in data["error"][0] 
+
+    # check for image
+    # undo conversion of numpy image to base64
+    png_bytes = base64.b64decode(np.array(data["image_bytes"]))
+    buffer = io.BytesIO(png_bytes)
+    img = Image.open(buffer)
+    np_image = np.array(img)
+
+    # check output image is of the correct shape and not all 0s
+    assert np_image.shape == (512,512,3)
+    assert np_image.max() != 0
 
 def test_get_lock_image_lock(test_workflow, test_lockmap):
     payload = {"canvas_id": "left_canvas",
