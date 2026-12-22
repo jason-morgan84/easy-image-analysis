@@ -155,7 +155,7 @@ def test_sample_data(imported_function):
         for key, value in imported_function.input_image_metadata.items():
             # load input image(s) that matches image_type (binarised or non-binarised) and adjust to image data_policy
             if value.data_policy == DataPolicy.ImageBinary:
-                image = LoadImageBinary().load_image(os.path.join(test_image_location, "test_image_binary.tif"), shape = "ZCYX")
+                image = LoadImageBinary().load_image(os.path.join(test_image_location, "test_image_binary.tif"), shape = "ZYX")
             else:
                 image = LoadImage().load_image(path = os.path.join(test_image_location, "test_image_8bit.tif"), shape = "ZCYX")
                 if value.data_policy == DataPolicy.ImageFloat:
