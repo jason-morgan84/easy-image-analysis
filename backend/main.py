@@ -285,9 +285,9 @@ async def get_image(request: Request,
             overlay_flag = False
             status = "overlay_failed"
         elif overlay_flag and overlay_port_id not in wf.nodes[overlay_node_id].output_ports.keys():
-                log(wf.workflow_logger,ExportError,f"overlay not added: invalid port_id","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
-                overlay_flag = False
-                status = "overlay_failed"
+            log(wf.workflow_logger,ExportError,f"overlay not added: invalid port_id","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
+            overlay_flag = False
+            status = "overlay_failed"
 
         """get image data"""
         # check if the canvas with canvas_id is currently locked, if so, used saved data
@@ -407,13 +407,30 @@ async def get_lock_image(request: Request,
 
     # if missing data
     if not isinstance(canvas_id, str):
-        log(logger,ExportError,f"get_lock_image called with no canvas_id","main.py","get_lock_image")
+        log(wf.workflow_logger,ExportError,f"get_lock_image failed: no canvas_id","main.py","get_lock_image")
+        status = "failed"
     elif not isinstance(node_id, str):
-        log(logger,ExportError,f"get_lock_image called with no node_id","main.py","get_lock_image",canvas_id)
+        log(wf.workflow_logger,ExportError,f"get_lock_image failed: no node_id","main.py","get_lock_image",canvas_id)
+        status = "failed"
     elif not isinstance(port_id, str):
-        log(logger,ExportError,f"get_lock_image called with no port_id","main.py","get_lock_image",".".join([canvas_id,node_id]))
+        log(wf.workflow_logger,ExportError,f"get_lock_image failed: no port_id","main.py","get_lock_image",".".join([canvas_id,node_id]))
+        status = "failed"
     elif overlay_flag and (not isinstance(overlay_node_id, str) or not isinstance(overlay_port_id,str)):
-        log(logger,ExportError,f"get_lock_image called with overlay but missing overlay_port_id or overlay_node_id","get_lock_image",canvas_id)
+        log(wf.workflow_logger,ExportError,f"get_lock_image failed: missing overlay_port_id or overlay_node_id","get_lock_image",canvas_id)
+        status = "failed"
+    elif node_id not in wf.nodes.keys():
+        log(wf.workflow_logger,ExportError,f"get_lock_image failed: unrecognised node_id '{node_id}'","get_lock_image",canvas_id)
+        status = "failed"
+    elif port_id not in wf.nodes[node_id].output_ports.keys():
+        log(wf.workflow_logger,ExportError,f"get_lock_image failed: unrecognised port_id '{port_id}'","get_lock_image",canvas_id)
+        status = "failed"
+    elif overlay_flag and overlay_node_id not in wf.nodes.keys():
+        log(wf.workflow_logger,ExportError,f"get_lock_image failed: unrecognised overlay_node_id '{overlay_node_id}'","get_lock_image",canvas_id)
+        status = "failed"
+    elif overlay_flag and overlay_port_id not in wf.nodes[overlay_node_id].output_ports.keys():
+        log(wf.workflow_logger,ExportError,f"get_lock_image failed: unrecognised overlay_port_id '{overlay_port_id}'","get_lock_image",canvas_id)
+        status = "failed"
+    
  
     # if canvas is being locked
     elif is_locked:
@@ -423,10 +440,11 @@ async def get_lock_image(request: Request,
                                             "data": copy.copy(wf.nodes[node_id].output_ports[port_id].data)}
             if not overlay_flag:
                 lock_map[canvas_id]["overlay_flag"] = False
-                return {"status": "completed"}
+                error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+                return {"status": "completed", "error": error_list}
         except Exception as e:
             status = "failed"
-            log(logger,ExportError,f"error locking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
+            log(wf.workflow_logger,ExportError,f"error locking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
 
         if overlay_flag and status != "failed":
             try:
@@ -434,7 +452,8 @@ async def get_lock_image(request: Request,
                 lock_map[canvas_id]["overlay_flag"] = True
                 lock_map[canvas_id]["overlay_metadata"] = copy.copy(wf.nodes[overlay_node_id].output_ports[overlay_port_id].metadata)
                 lock_map[canvas_id]["overlay_data"] = copy.copy(wf.nodes[overlay_node_id].output_ports[overlay_port_id].data)
-                return {"status": "completed"}
+                error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+                return {"status": "completed", "error": error_list}
             except Exception as e:
                 status = "overlay_failed"
                 lock_map[canvas_id]["overlay_flag"] = False
@@ -446,7 +465,8 @@ async def get_lock_image(request: Request,
             # delete canvas_id key value pair from lock_map
             if canvas_id in lock_map:
                 del lock_map[canvas_id]
-            return {"status": "completed"}
+            error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+            return {"status": "completed", "error": error_list}
         except Exception as e:
             status = "failed"
             log(logger,ExportError,f"error unlocking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))

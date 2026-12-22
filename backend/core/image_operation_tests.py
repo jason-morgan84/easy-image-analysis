@@ -11,6 +11,7 @@ from core.io_image_operations import LoadImage, SaveImage, LoadImageBinary
 from core.constants import DataPolicy, project_root_dir, backend_path
 from core.shape import Shape, transpose
 from core.error_handling import ExportError
+import skimage as ski
 import os
 import traceback
 import copy
@@ -155,12 +156,12 @@ def test_sample_data(imported_function):
         for key, value in imported_function.input_image_metadata.items():
             # load input image(s) that matches image_type (binarised or non-binarised) and adjust to image data_policy
             if value.data_policy == DataPolicy.ImageBinary:
+                image = LoadImageBinary().load_image(os.path.join(test_image_location, "test_image_binary.tif"), shape = "ZYX")
+            elif value.data_policy == DataPolicy.ImageSegmented:
                 loaded_image = LoadImageBinary().load_image(os.path.join(test_image_location, "test_image_binary.tif"), shape = "ZYX")
                 image = np.zeros_like(loaded_image, np.uint8)
                 for z, z_slice in enumerate(loaded_image[0]):
                     image[0][z] = ski.morphology.label(z_slice, connectivity = 1)
-            elif value.data_policy == DataPolicy.ImageSegmented:
-                image = LoadImageBinary().load_image(os.path.join(test_image_location, "test_image_binary.tif"), shape = "ZYX")
             else:
                 image = LoadImage().load_image(path = os.path.join(test_image_location, "test_image_8bit.tif"), shape = "ZCYX")
                 if value.data_policy == DataPolicy.ImageFloat:
