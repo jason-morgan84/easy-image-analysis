@@ -249,105 +249,115 @@ async def get_set_params(request: Request,
 async def get_image(request: Request,
                     wf: WorkFlow = Depends(get_workflow),
                     lock_map: dict = Depends(get_locked_canvas_map)):
-
-    # get data
-    data = await request.json()
-    node_id = data.get('node')
-    port_id = data.get('port')
-    z = data.get('z')
-    c = data.get('c')
-    zoom = data.get('zoom')
-    centre_x = data.get('centre_x')
-    centre_y = data.get('centre_y')
-    canvas_x = data.get('canvas_x')
-    canvas_y = data.get('canvas_y')
-    canvas_id = data.get('canvas_id')
-    overlay = data.get('overlay')
-    overlay_node_id = data.get('overlay_node_id')
-    overlay_port_id = data.get('overlay_port_id')
-
-    # get log length
-    log_length = len(wf.workflow_logger)
-    status = "completed"
-
-    """get image data"""
-    # check if the canvas with canvas_id is currently locked, if so, used saved data
-    if canvas_id in lock_map.keys():
-        image_metadata = lock_map[canvas_id]["metadata"]
-        image_data = lock_map[canvas_id]["data"]
-
-    # otherwise, use node.port data
-    else:
-        image_port = wf.nodes[node_id].output_ports[port_id]
-        image_metadata = image_port.metadata
-        image_data = image_port.data
-
-    # transpose data to CZYX and convert to ImageInt
     try:
-        image = image_metadata.data_policy.to(
-            value=transpose(image_data, image_metadata.image_map, Shape(c=0, z=1, y=2, x=3)),
-            data_policy=DataPolicy.ImageInt)
-    except Exception as e:
-        status = "failed"
-        log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
-        error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
-        return {"status": status, "error":error_list}
+        # get data
+        data = await request.json()
+        node_id = data.get('node')
+        port_id = data.get('port')
+        z = data.get('z')
+        c = data.get('c')
+        zoom = data.get('zoom')
+        centre_x = data.get('centre_x')
+        centre_y = data.get('centre_y')
+        canvas_x = data.get('canvas_x')
+        canvas_y = data.get('canvas_y')
+        canvas_id = data.get('canvas_id')
+        overlay = data.get('overlay')
+        overlay_node_id = data.get('overlay_node_id')
+        overlay_port_id = data.get('overlay_port_id')
 
-    """ if an overlay is required, get overlay data and generate overlay image"""
-    if overlay:
-        overlay_port = wf.nodes[overlay_node_id].output_ports[overlay_port_id]
-        overlay_metadata = overlay_port.metadata
-        overlay_data = overlay_port.data
+        # get log length
+        log_length = len(wf.workflow_logger)
+        status = "completed"
+        locked = False
 
-        # check overlay matches a segmented image
-        if (overlay_metadata.data_policy != DataPolicy.ImageSegmented):
-            overlay = False
-            log(logger,ExportError,f"error creating overlay: overlay image not segmented","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
-            status = "overlay_failed"
+        """get image data"""
+        # check if the canvas with canvas_id is currently locked, if so, used saved data
+        if canvas_id in lock_map.keys():
+            locked = True
+            image_metadata = lock_map[canvas_id]["metadata"]
+            image_data = lock_map[canvas_id]["data"]
+            if lock_map[canvas_id]["overlay_flag"]:
+                overlay_metadata = lock_map[canvas_id]["overlay_metadata"]
+                overlay_data = lock_map[canvas_id]["overlay_data"]
 
-        # convert whatever data type data is held in to ImageInt for create_overlay
-        if status != "overlay_failed":
-            try:
-                overlay_data = transpose(overlay_data, overlay_metadata.image_map, Shape(c=0, z=1, y=2, x=3))
-            except Exception as e:
-                overlay = None
+        # otherwise, use node_id.port_id and (if overlay is true) overlay_node_id.overlay_port_id data
+        else:
+            image_port = wf.nodes[node_id].output_ports[port_id]
+            image_metadata = image_port.metadata
+            image_data = image_port.data
+            if overlay:
+                overlay_port = wf.nodes[overlay_node_id].output_ports[overlay_port_id]
+                overlay_metadata = overlay_port.metadata
+                overlay_data = overlay_port.data
+
+        """ transpose and convert data to correct shape/type"""
+        # transpose data to CZYX and convert to ImageInt
+        try:
+            image = image_metadata.data_policy.to(
+                value=transpose(image_data, image_metadata.image_map, Shape(c=0, z=1, y=2, x=3)),
+                data_policy=DataPolicy.ImageInt)
+        except Exception as e:
+            status = "failed"
+            log(logger,ExportError,f"error converting image: {e}","main.py","get_image",".".join([node_id,port_id]))
+            error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+            return {"status": status, "error":error_list}
+        
+        if (overlay and not locked) or (locked and lock_map[canvas_id]["overlay_flag"]):
+            # check overlay is a segmented image
+            if (overlay_metadata.data_policy != DataPolicy.ImageSegmented):
+                overlay = False
+                log(logger,ExportError,f"error creating overlay: overlay image not segmented","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
                 status = "overlay_failed"
-                log(logger,ExportError,f"error converting overlay: {e}","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
-    else:
-        overlay_data = None
 
-    """generate image"""
-    try:
-        return_image, image_size, overlay_error_status = create_image(input_image=image,
-                                                                        overlay_image = overlay_data,
-                                                                        overlay_lut = "Red",
-                                                                        z = z,
-                                                                        #c = c,
-                                                                        luts_input=image_metadata.data_policy.default_lut_id,
-                                                                        centre_x=centre_x,
-                                                                        centre_y=centre_y,
-                                                                        zoom=zoom,
-                                                                        canvas_x=canvas_x,
-                                                                        canvas_y=canvas_y)
-    except Exception as e:
-        status = "failed"
-        log(logger,ExportError,f"error creating image: {e}","main.py","get_image",".".join([node_id,port_id]))
+            # convert whatever data type data is held in to ImageInt for create_overlay
+            if status != "overlay_failed":
+                try:
+                    overlay_data = transpose(overlay_data, overlay_metadata.image_map, Shape(c=0, z=1, y=2, x=3))
+                except Exception as e:
+                    overlay = None
+                    status = "overlay_failed"
+                    log(logger,ExportError,f"error converting overlay: {e}","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
+        else:
+            overlay_data = None
+
+        """generate image"""
+        try:
+            return_image, image_size, overlay_error_status = create_image(input_image=image,
+                                                                            overlay_image = overlay_data,
+                                                                            overlay_lut = "Red",
+                                                                            z = z,
+                                                                            #c = c,
+                                                                            luts_input=image_metadata.data_policy.default_lut_id,
+                                                                            centre_x=centre_x,
+                                                                            centre_y=centre_y,
+                                                                            zoom=zoom,
+                                                                            canvas_x=canvas_x,
+                                                                            canvas_y=canvas_y)
+        except Exception as e:
+            status = "failed"
+            log(logger,ExportError,f"error creating image: {e}","main.py","get_image",".".join([node_id,port_id]))
+            error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+            return {"status": status, "error":error_list}
+
+        # if an overlay_error_status was returned, log it
+        if overlay_error_status != "":
+            status = "overlay_failed"
+            log(logger,ExportError,f"error adding overlay: {overlay_error_status}","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
+        
+
         error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
-        return {"status": status, "error":error_list}
-
-    # if an overlay_error_status was returned, log it
-    if overlay_error_status != "":
-        log(logger,ExportError,f"error adding overlay: {overlay_error_status}","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
-    
-
-    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
-    return {"status":status,
-            "z_max": image_size["z"], 
-            "c_max": image_size["c"], 
-            "y_max": image_size["y"],
-            "x_max": image_size["x"],
-            "error": error_list,
-            "image_bytes": convert_image_for_return(return_image)}
+        return {"status":status,
+                "z_max": image_size["z"], 
+                "c_max": image_size["c"], 
+                "y_max": image_size["y"],
+                "x_max": image_size["x"],
+                "error": error_list,
+                "image_bytes": convert_image_for_return(return_image)}
+    except Exception as e:
+        log(logger,ExportError,f"Fatal error creating image: {e}","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
+        error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+        return {"status": "failed", "error":error_list}
 
 def convert_image_for_return(image):
     img = Image.fromarray(image)
@@ -357,11 +367,12 @@ def convert_image_for_return(image):
 
     return base64_str
 
-
 @app.post("/lock_image")
 async def get_lock_image(request: Request,
                          wf: WorkFlow = Depends(get_workflow),
-                         map: dict = Depends(get_locked_canvas_map)):
+                         lock_map: dict = Depends(get_locked_canvas_map)):
+
+    status = ""
 
     # get data
     data = await request.json()
@@ -369,6 +380,9 @@ async def get_lock_image(request: Request,
     port_id = data.get('port_id')
     is_locked = data.get('is_locked')
     canvas_id = data.get('canvas_id')
+    overlay_flag = data.get('overlay')
+    overlay_node_id = data.get('overlay_node_id')
+    overlay_port_id = data.get('overlay_port_id')
 
     # get log length
     log_length = len(wf.workflow_logger)
@@ -379,30 +393,49 @@ async def get_lock_image(request: Request,
     elif not isinstance(node_id, str):
         log(logger,ExportError,f"get_lock_image called with no node_id","main.py","get_lock_image",canvas_id)
     elif not isinstance(port_id, str):
-        log(logger,ExportError,f"get_lock_image called with no port_id","main.py","get_lock_image",canvas_id)
-
+        log(logger,ExportError,f"get_lock_image called with no port_id","main.py","get_lock_image",".".join([canvas_id,node_id]))
+    elif overlay_flag and (not isinstance(overlay_node_id, str) or not isinstance(overlay_port_id,str)):
+        log(logger,ExportError,f"get_lock_image called with overlay but missing overlay_port_id or overlay_node_id","get_lock_image",canvas_id)
+ 
     # if canvas is being locked
     elif is_locked:
         try:
-            # copy data and metadata from node.port to map
-            map[canvas_id] = {"metadata": copy.copy(wf.nodes[node_id].output_ports[port_id].metadata),
+            # copy data and metadata from node_id.port_id to lock_map
+            lock_map[canvas_id] = {"metadata": copy.copy(wf.nodes[node_id].output_ports[port_id].metadata),
                                             "data": copy.copy(wf.nodes[node_id].output_ports[port_id].data)}
-            return {"status": "completed"}
+            if not overlay_flag:
+                lock_map[canvas_id]["overlay_flag"] = False
+                return {"status": "completed"}
         except Exception as e:
+            status = "failed"
             log(logger,ExportError,f"error locking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
+
+        if overlay_flag and status != "failed":
+            try:
+            # copy data and metadata from overlay_node_id.overlay_port_id to lock_map
+                lock_map[canvas_id]["overlay_flag"] = True
+                lock_map[canvas_id]["overlay_metadata"] = copy.copy(wf.nodes[overlay_node_id].output_ports[overlay_port_id].metadata)
+                lock_map[canvas_id]["overlay_data"] = copy.copy(wf.nodes[overlay_node_id].output_ports[overlay_port_id].data)
+                return {"status": "completed"}
+            except Exception as e:
+                status = "overlay_failed"
+                lock_map[canvas_id]["overlay_flag"] = False
+                log(logger,ExportError,f"error locking overlay: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
+
     # if canvas is being unlocked
     else:
         try:
-            # delete canvas_id key value pair from map
-            if canvas_id in map:
-                del map[canvas_id]
+            # delete canvas_id key value pair from lock_map
+            if canvas_id in lock_map:
+                del lock_map[canvas_id]
             return {"status": "completed"}
         except Exception as e:
+            status = "failed"
             log(logger,ExportError,f"error unlocking canvas: {e}","main.py","get_lock_image",".".join([canvas_id,node_id,port_id]))
 
     # if its failed, return error
     error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
-    return {"status": "failed", "error": error_list}
+    return {"status": status, "error": error_list}
 
 # uses FastAPI StreamingResponse to send error data collected from workflow.update_graph run in background to the UI
 @app.get("/update_response")
