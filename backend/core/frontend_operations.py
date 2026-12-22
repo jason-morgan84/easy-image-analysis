@@ -169,7 +169,7 @@ def create_image(input_image, overlay_image, overlay_lut = "red", luts_input = N
 
     # check overlay image is an np.array of np.uint8
     if overlay_image is not None:
-        if not isinstance(input_image, np.ndarray):
+        if not isinstance(overlay_image, np.ndarray):
             raise TypeError(f"expected input_image as np.ndarray, not {type(input_image)}")
         if input_image.dtype != np.uint8:
             raise TypeError(f"expected input_image as np.ndarray of np.uint8, not {input_image.dtype}")
@@ -184,7 +184,7 @@ def create_image(input_image, overlay_image, overlay_lut = "red", luts_input = N
     # if overlay is needed, get dimensions sizes of overlay_image and check against input_image
     if overlay_image is not None:
         # get dimension sizes of input_image
-        overlay_image_size_c, overlay_image_size_z, overlay_image_size_y, overlay_image_size_x = input_image.shape
+        overlay_image_size_c, overlay_image_size_z, overlay_image_size_y, overlay_image_size_x = overlay_image.shape
         if (image_size_z != overlay_image_size_z):
             overlay_status = f"error creating overlay: overlay Z ('{overlay_image_size_z}') does not match image Z ('{image_size_z}')"
         elif (image_size_y != overlay_image_size_y):
