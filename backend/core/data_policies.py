@@ -155,6 +155,8 @@ class ImageBinary(BasePolicy):
             return data_policy.dtype(value*255).copy()
         elif data_policy == DataPolicy.ImageBinary:
             return value.copy()
+        elif data_policy == DataPolicy.ImageSegmented:
+            return value.copy()
         else:
             raise TypeError(f"ImageBinary cannot be converted to type {data_policy}")
 
