@@ -60,20 +60,40 @@ class ImageData {
         "zoom": canvasController.zoom,
         "canvas_id": canvasController.canvasID}),
       );
+      // if connection completes sucessfully
       if (response.statusCode == 200) 
       {
+        // get response
         var responseDecode = json.decode(response.body) as Map<String, dynamic>;
+
+        // check image creation status return
+        // if "completed", set isMock to false (real image) and return receivedImageData
         if (responseDecode["status"] == "completed" )
         {
           final receivedImageData = ImageData.fromDict(responseDecode);
           canvasController.isMock = false;
           return receivedImageData;
         }
+        // if "overlay_failed" then an image was generated without a requested overlay.
+        // turn off canvasController.overlay, pop an error dialogue, set isMock to false (real image)
+        // and return receivedImageData (image without overlay)
+        else if (responseDecode["status"] == "overlay_failed")
+        {
+          List<String> errorDetails = List<String>.from(responseDecode['error']);
+          canvasController.overlay = false;
+          errorController.popDialogue("Error", "Overlay could not be shown.", errorDetails);
+          final receivedImageData = ImageData.fromDict(responseDecode);
+          canvasController.isMock = false;
+          return receivedImageData;
+        }
+        // else (should be status as "failed") no image was sucessfully created
+        // pop error dialogue, set mock to true, overlay to false and return a blank image.
         else
         {
           List<String> errorDetails = List<String>.from(responseDecode['error']);
           errorController.popDialogue("Error", "Image data can't be loaded.", errorDetails);
           canvasController.isMock = true;
+          canvasController.overlay = false;
           return ImageData.blankImage(maxC: canvasController.c, maxZ: canvasController.z, maxX: canvasX, maxY: canvasY);
         }
       }
@@ -264,10 +284,11 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           )
                         )
                       ),
-                    // row for zoom buttons
+                    // row for control buttons
                     Positioned(right: 5, top: 5, child: 
                       Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 5.0, children:
-                      [                 
+                      [       
+                        // zoom to fit button          
                         IconButton(
                           key: Key('fit_button_${widget.imageController.canvasID}'),
                           onPressed: () {
@@ -285,7 +306,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                             backgroundColor:WidgetStateProperty.all(Colors.grey.shade100), 
                             shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))), 
                           icon: Icon(Icons.fit_screen, color: Colors.grey.shade800,)),
-
+                        // 1x zoom button
                         IconButton(
                           key: Key('1x_button_${widget.imageController.canvasID}'),
                           onPressed: () {
@@ -299,7 +320,7 @@ class _ImageCanvasState extends State<ImageCanvas> {
                             backgroundColor:WidgetStateProperty.all(Colors.grey.shade100), 
                             shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))), 
                           icon: Icon(Icons.one_x_mobiledata, color: Colors.grey.shade800,)),
-                          
+                        // lock image button
                         IconButton(
                           key: Key('lock_button_${widget.imageController.canvasID}'),
                           onPressed: () {
