@@ -366,6 +366,7 @@ Details of complete Backend and frontend unit testing.
 |overlay|send in overlay with non-matching size| get error but image still created|
 |overlay|send in overlay with incorrect LUT| get error but image still created|
 
+
 ### 1.7.3 create_frontend_node_description
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
@@ -404,11 +405,16 @@ Details of complete Backend and frontend unit testing.
 |get_image|send in overlay where create_image has error with overlay| get error but image still created
 |get_image|send in overlay where overlay is fine but image is not| get error and no image
 |get_lock_image|pass valid node, port and canvas_id to lock|locked data and metadata saved to dictionary|
+|get_lock_image|pass valid node, port, canvas_id and overlay to lock|locked data and overlay data and metadata saved to dictionary|
 |get_lock_image|pass valid node, port and canvas_id to unlock|locked data and metadata deleted from dictionary|
-|get_lock_image|pass invalid node|return status failed|
-|get_lock_image|pass invalid port|return status failed|
-|get_lock_image|pass no node|return status failed|
-|get_lock_image|pass no port|return status failed|
+|get_lock_image|pass invalid node_id|return status failed<br>unrecognised node_id in error|
+|get_lock_image|pass invalid port_id|return status failed<br>unrecognised node_id in error|
+|get_lock_image|pass no node_id|return status failed<br>missing node_id in error|
+|get_lock_image|pass no port_id|return status failed<br>missing port_id in error|
+|get_lock_image|pass invalid overlay_node_id|return status failed<br>unrecognised overlay_node_id in error|
+|get_lock_image|pass invalid overlay_port_id|return status failed<br>unrecognised overlay_port_id in error|
+|get_lock_image|pass no overlay_node_id|return status failed<br>missing overlay_node_id in error|
+|get_lock_image|pass no overlay_port_id|return status failed<br>missing overlay_port_id in error|
 |update_graph|run normally with a graph that will generate errors| check errors are pushed to error_queue|
 |stream_errors|run update_graph with a graph that will generate errors| errors are received with correct format/payload|
 *Note that remove returns completed if the item is not present in the workflow dictionaries after function run - for invalid node or connection keys, it will always return completed
