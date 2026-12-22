@@ -67,7 +67,10 @@ class ImageStateController extends ChangeNotifier
         "is_locked": isLocked, 
         "canvas_id": canvasID, 
         "node_id": nodeID, 
-        "port_id": portID}),
+        "port_id": portID,
+        "overlay": overlay,
+        "overlay_node_id": overlayNodeID,
+        "overlay_port_id": overlayPortID}),
     );
     if (response.statusCode == 200)
     {
@@ -78,7 +81,13 @@ class ImageStateController extends ChangeNotifier
       {
         isLocked = !isLocked;
         List<String> errorDetails = List<String>.from(responseDecode['error']);
-        errorController.popDialogue("Error", "API failed locking canvas.", errorDetails);
+        errorController.popDialogue("Error", "Unable to lock canvas '$canvasID'", errorDetails);
+        notifyListeners();
+      }
+      else if (responseDecode["status"] == "overlay_failed")
+      {
+        List<String> errorDetails = List<String>.from(responseDecode['error']);
+        errorController.popDialogue("Error", "Unable to lock overlay to canvas '$canvasID'", errorDetails);
         notifyListeners();
       }
       else 
