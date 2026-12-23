@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:frontend/error_dialogue.dart';
 import 'package:path/path.dart' as p;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:frontend/image_canvas.dart';
 import 'graph_canvas.dart';
 import 'notifiers.dart';

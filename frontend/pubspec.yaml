@@ -37,6 +37,7 @@ dependencies:
   http: ^1.6.0
   node_program_editor: ^3.0.0
   path: ^1.9.0
+  material_ui: any
 
 dev_dependencies:
   flutter_test:

@@ -1,6 +1,6 @@
 
 import 'package:frontend/notifiers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 
 Widget errorDialogue(BuildContext context, ErrorDialogueController controller) {
