@@ -44,7 +44,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     // sets up MyHomePage widget
-    await tester.pumpWidget(const MaterialApp(home: MyHomePage(title: 'Test')));
+    await tester.pumpWidget(const MaterialApp(home: MainView()));
     await tester.pump();
 
     // push data to sseStremController

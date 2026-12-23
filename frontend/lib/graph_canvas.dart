@@ -605,7 +605,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   layout: NodePaletteLayout.compact,    // list, grid or compact
                   showSearch: true,
                   showFilters: false,                 // category chips + port type filter
-                  title: 'Image Operations',
+                  //title: 'Image Operations',
                   filter: (def) => !def.tags.contains('hidden'),
                   categoryOrder: ['Input/Outut', 'Selection', 'Filters'],
                   initiallyCollapsed: {'Advanced'},
@@ -708,7 +708,8 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                                                           label: "Show Data",
                                                           isVisible: (node) => node.definition.tags.contains("dataOutput"),
                                                           onSelected: (controller, node) => showNode(node.id, true, "right"),); 
-                final canvas = NodeCanvas(
+                final canvas = 
+                NodeCanvas(
                   controller: controller, 
                   nodeMenuActions: [leftCanvasImageCommand, rightCanvasImageCommand,leftCanvasOverlayCommand,rightCanvasOverlayCommand, showDataCommand],);
           
@@ -728,7 +729,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                       borderRadius: BorderRadius.all(Radius.circular(4)),
                       shape: BoxShape.rectangle,
                       border: Border.all(color: Colors.grey.shade600, width:2)),
-                      child: nodePallete
+                      child: nodePallete 
                     )),                  
                   ]);
                 return output;
