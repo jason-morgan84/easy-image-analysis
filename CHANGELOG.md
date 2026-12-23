@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### ImageOperations
 
 ### Bug Fixes
+- Fixed bug in ImageOperationDirectory.test_function where sample images were always 0s
 
 ## [2.3.0] 2026-12-23
 
