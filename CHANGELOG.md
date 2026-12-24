@@ -5,7 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+
 ## [unreleased]
+### Added
+- Added dialog to view data outputs from nodes
+- Added DataData class to hold data for output in UI, and getDataData function to fetch data from API
+
+### Changed
+- Migrated window controls from a single-viewport app to multiple OS-level windows via Flutter desktop multi-window APIs. This allows dialogues to be moved outside the main application window, and in future may allow the use of dockable Image Canvas. *Note: This is an experimental API, expect erros if updating this package.*
+
+### ImageOperations
+- 
+
+### Bug Fixes
+- Fixed bug in ImageOperationDirectory.test_function where sample images were always 0s
+
+## [2.3.0] 2026-12-23
 
 ### Added
 **API and UI**
