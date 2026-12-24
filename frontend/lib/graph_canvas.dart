@@ -695,28 +695,52 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
 
                 }
                 
-                void showData(NodeId node)
+                void showData(NodeId node) async
                 {
-                  final WindowRegistry windowRegistry = WindowRegistry.maybeOf(context)!;
-                  //late String portId;
+                  // gets a WindowRegistry from context passed down from MainView
+                  final WindowRegistry windowRegistry = WindowRegistry.of(context);
+                  late String portId;
+                  var success = true;
+
                   // get portId - if node is tagged as multipleDataOutput, use paramter to get default port ID.
                   // if node is not tagged as multipleDataOutput, only one output port with type as a dataType, so grab that
-                  /*portId = controller.graph.node(node)!.definition.tags.contains("multipleDataOutput") ? 
+                  portId = controller.graph.node(node)!.definition.tags.contains("multipleDataOutput") ? 
                     controller.graph.node(node)!.params["primary_data_output_ui_only"].toString() :
-                    controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput && dataTypes.contains(port.type.name)).id;*/
-                  late final WindowEntry entry;
-                  final DialogWindowController dataController;
-                  dataController = DialogWindowController.shrinkWrap(
-                    resizable: true, //switch size and resiable lines and remove shrinkwrap for fixed size
-                    //size: const Size(400, 400), 
-                    delegate: DialogWindowControllerDelegate(),//onDestroyed: () => windowRegistry.unregister(entry)),
-                    title: 'Modeless Dialog',
-                    //parent: windowController, // this line makes the widget modal v modeless
-                    );
-                    // defines actual content of the window
-                  entry = WindowEntry(controller: dataController, builder: (BuildContext context) => 
-                    DataWindowContent(dataWindowController: dataController, content: "Hello There")); 
-                  windowRegistry.register(entry);
+                    controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput && dataTypes.contains(port.type.name)).id;
+                  
+                  // try to get the Data from getDataData
+                  late DataData data;
+                  try
+                  {
+                    data = await getDataData(nodeID: node.value, portID: portId);
+                  }
+                  // on failure, a dialog will be spawned from getDataData, no need to do anything here
+                  on Exception
+                  {
+                    success = false;
+                  }
+
+                  // if getDataData didn't fail
+                  if(success)
+                  {
+                    // gets title (currently from node title (eg, Measure))
+                    final String title = controller.graph.node(node)!.title.toString();
+                    // sets up WindowEntry and controller for dialog window
+                    late final WindowEntry entry;
+                    final DialogWindowController dataController;
+                    dataController = DialogWindowController.shrinkWrap(
+                      resizable: true, //switch size and resiable lines and remove shrinkwrap for fixed size
+                      //size: const Size(400, 400), 
+                      delegate: UnregisterDialogWindowControllerDelegate(unRegister: () => windowRegistry.unregister(entry)),
+                      title: title,
+                      //parent: windowController, // this line makes the widget modal v modeless
+                      );
+                      // defines actual content of the window
+                    entry = WindowEntry(controller: dataController, builder: (BuildContext context) => 
+                      DataWindowContent(dataWindowController: dataController, title: title, content: data)); 
+                    // registers the window
+                    windowRegistry.register(entry);
+                  }
 
                 }
                 
