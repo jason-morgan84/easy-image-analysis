@@ -4,6 +4,8 @@ import 'package:frontend/error_dialogue.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:frontend/image_canvas.dart';
+// ignore_for_file: invalid_use_of_internal_member
+// ignore_for_file: implementation_imports
 import 'package:flutter/src/widgets/_window.dart';
 import 'graph_canvas.dart';
 import 'notifiers.dart';
@@ -124,7 +126,7 @@ class MainView extends StatefulWidget {
 }
 
 class _MainView extends State<MainView> {
-  final WindowController _controller = WindowController(
+  final WindowController mainWindowController = WindowController(
     size: const Size(1650, 550),
     title: 'Easy Image Analysis',
     delegate: ExitOnCloseDelegate(),
@@ -132,22 +134,30 @@ class _MainView extends State<MainView> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    mainWindowController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Window(
-      controller: _controller,
-      child: const MyHomePage()
-    );
-  }
+    return WindowManager(
+      initialWindows: [
+        WindowEntry(
+          controller: mainWindowController, 
+          builder: (context) => MyHomePage(windowController: mainWindowController)
+          )
+        ]
+      );
+    }
 }
 
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key});
+  final WindowController windowController;
+  const MyHomePage({
+    required this.windowController,
+    super.key
+    });
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
@@ -202,7 +212,6 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.grey),),
       builder: (BuildContext context, Widget? child) {
     // ignore: deprecated_member_use
@@ -234,7 +243,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 SizedBox(
                   width: 600,   // Provide a defined width
                   height: 512,  // Provide a defined height
-                  child: WorkflowCanvas()
+                  child: const WorkflowCanvas()
                 ),
               ]),
             ),
