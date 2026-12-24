@@ -140,11 +140,13 @@ class _MainView extends State<MainView> {
 
   @override
   Widget build(BuildContext context) {
+    // creates a WindowManager widget, which also handles a WindowRegistry of all downstream windows.
     return WindowManager(
+      // sets initial open windows as MyHomePage
       initialWindows: [
         WindowEntry(
           controller: mainWindowController, 
-          builder: (context) => MyHomePage(windowController: mainWindowController)
+          builder: (context) => MyHomePage()
           )
         ]
       );
@@ -153,9 +155,7 @@ class _MainView extends State<MainView> {
 
 
 class MyHomePage extends StatefulWidget {
-  final WindowController windowController;
   const MyHomePage({
-    required this.windowController,
     super.key
     });
 
