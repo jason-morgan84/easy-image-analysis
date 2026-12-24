@@ -37,3 +37,32 @@ class DataWindowContent extends StatelessWidget {
     );
   }
 }
+
+
+class UnregisterDialogWindowControllerDelegate extends DialogWindowControllerDelegate
+{
+  UnregisterDialogWindowControllerDelegate({required this.unRegister});
+
+
+  @override
+  void onWindowDestroyed()
+  {
+    unRegister();
+    super.onWindowDestroyed();
+  }
+
+  final VoidCallback unRegister;
+  
+}
+
+class CallbackDialogWindowControllerDelegate with DialogWindowControllerDelegate {
+  CallbackDialogWindowControllerDelegate({required this.onDestroyed});
+
+  @override
+  void onWindowDestroyed() {
+    onDestroyed();
+    super.onWindowDestroyed();
+  }
+
+  final VoidCallback onDestroyed;
+}
