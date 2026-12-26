@@ -3,6 +3,7 @@ from core.workflow import WorkFlow
 from core.frontend_operations import FrontendTypeDescription, create_frontend_node_description, create_image
 from core.constants import DataPolicy, log_file
 from core.data_checks import sample_data
+from core.metadata import ParameterMetadata
 from fastapi import FastAPI, Request, BackgroundTasks, Depends
 from fastapi.responses import StreamingResponse
 from core.error_handling import log, GraphError, ExportError
@@ -384,6 +385,50 @@ def convert_image_for_return(image):
     base64_str = base64.b64encode(buffer.getvalue()).decode("utf-8")
 
     return base64_str
+
+@app.post("/data")
+async def get_data(request: Request,
+                    wf: WorkFlow = Depends(get_workflow)):
+
+        data = await request.json()
+        node_id = data.get('node')
+        port_id = data.get('port')
+
+        # get log length
+        log_length = len(wf.workflow_logger)
+
+        # check required inputs present
+        if not node_id or not port_id:
+            log(wf.workflow_logger,ExportError,f"error getting data: missing port or node id","main.py","get_data","")
+            error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+            return {"status": "failed", "error":error_list}
+        
+        # check valid inputs (node and port both dictionary keys, point to a Parameter output)
+        elif node_id not in wf.nodes.keys():
+            log(wf.workflow_logger,ExportError,f"error getting data: invalid node_id","main.py","get_data",node_id)
+            error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+            return {"status": "failed", "error":error_list}
+        elif port_id not in wf.nodes[node_id].output_ports.keys():
+            log(wf.workflow_logger,ExportError,f"error getting data: invalid port_id","main.py","get_data",".".join([node_id,port_id]))
+            error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+            return {"status": "failed", "error":error_list}
+        elif not isinstance(wf.nodes[node_id].output_ports[port_id].metadata, ParameterMetadata):
+            log(wf.workflow_logger,ExportError,f"error getting data: port does not have a data output","main.py","get_data",".".join([node_id,port_id]))
+            error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+            return {"status": "failed", "error":error_list}
+
+        # get output data:
+        try:
+            output_data = wf.nodes[node_id].output_ports[port_id].data
+        except Exception as e:
+            log(wf.workflow_logger,ExportError,f"error getting data: can't fetch data from port: {e}","main.py","get_data",".".join([node_id,port_id]))
+            error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+            return {"status": "failed", "error":error_list}
+
+        error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+        return {"status": "completed", "data": output_data, "error": error_list}
+
+
 
 @app.post("/lock_image")
 async def get_lock_image(request: Request,
