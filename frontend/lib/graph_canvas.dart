@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:node_program_editor/node_program_editor.dart';
+// ignore_for_file: invalid_use_of_internal_member
+// ignore_for_file: implementation_imports
+import 'package:flutter/src/widgets/_window.dart';
 import 'dart:convert';
 import 'notifiers.dart';
 import 'app_http.dart';
+import 'package:frontend/data_dialogue.dart';
 
 // define a class to Type data imported from backend
 class TypeListItem{
@@ -24,8 +28,6 @@ class TypeListItem{
 final List<String> imageTypes = ["ImageInt","ImageFloat","ImageBinary","ImageSegmented"];
 final List<String> dataTypes = ["ValueInt","ValueFloat","String","ArrayInt", "ArrayFloat"];
 final List<String> segmentedTypes = ["ImageSegmented"];
-
-
 
 // define class to hold port data as part of Node descriptions imported from backend
 class PortDescription{
@@ -72,9 +74,13 @@ class ParameterDescription{
     {
       type = FilePathParam(extensions: List<String>.from(options["extensions"]), mode: FilePickMode.open);
     }
-        else if ((json['user_input_method'] as String?) == "file_save")
+    else if ((json['user_input_method'] as String?) == "file_save")
     {
       type = FilePathParam(extensions: List<String>.from(options["extensions"]), mode: FilePickMode.open);
+    }
+    else if ((json['user_input_method'] as String?) == "bool")
+    {
+      type = BoolParam();
     }
     else
     {
@@ -527,19 +533,77 @@ class WorkflowCanvas extends StatefulWidget {
 
 class _WorkflowCanvasState extends State<WorkflowCanvas> {
   // Safe: Handled once per page lifecycle
-  late final Future<List<dynamic>> _initDataFuture;
+  late CustomNodeEditorController controller;
+  late final Future<void> _initDataFuture;
   @override
   void initState() {
     super.initState();
-    // Fires both network calls simultaneously in isolation
-    _initDataFuture = widget.initDataFuture ?? Future.wait([getNodeDefinitionsList(), getTypeList()]);
+    // initialises graph once on initialisation (avoids having graph accidently wiped on rebuild)
+    _initDataFuture = (widget.initDataFuture ?? Future.wait([getNodeDefinitionsList(), getTypeList()])).then((data)
+    {
+      // get typeList from http
+      final typeList = data[1];
+      // get nodeDefinitionsList from http
+      nodeDefinitionsList = data[0];
+      // convert typeList to actual PortType instances
+      final portTypes = {
+        for (var type in typeList)
+          type.name: PortType(type.name, color: type.color, compatibleWith: Set<String>.from(type.compatibleWith)),
+      };
+                      // define node registry based on nodeDefinitionsList
+      final registry = NodeRegistry(definitions: [
+        for (var nodeDef in nodeDefinitionsList.values)
+          NodeDefinition(
+            type: nodeDef.id,
+            title: nodeDef.name,
+            defaultSize: Size(175,1),
+            minSize: Size(50,1),
+            showMenu: false,
+            category: nodeDef.category, 
+            variant: NodeVariant.dynamic,
+            copyable: false,
+            tags: nodeDef.tags,
+            style: NodeStyle(headerColor: Color(0xFF888888)),
+            ports: [
+              for (var port in nodeDef.ports.values)
+                if (port.isInput)
+                  PortSpec.input(port.name, label: port.label, side: PortSide.top, type: portTypes[port.type] ?? PortType.any)
+                else
+                  PortSpec.output(port.name, label: port.label, side: PortSide.bottom, type: portTypes[port.type] ?? PortType.any),
+            ],
+            params: [
+              for (var parameter in nodeDef.parameters.values)
+                  ParamSpec(parameter.name, parameter.type, label: parameter.label, defaultValue: parameter.options["default"])
+            ],
+          ),
+      ]);
+      // create node pallete based on registry
+      controller = CustomNodeEditorController(registry: registry);
+
+      controller.canvasSettings.value = const CanvasSettings(
+        gridStyle: GridStyle.none,     // none, dots, lines, cross
+        gridSpacing: 20,                // also the snapping step
+        majorEvery: 5,                  // major line every 5 cells (≤ 1 disables)
+        snapToGrid: true,               // node moves and resizes
+        snapEdgesToGrid: true,          // edge waypoints
+        defaultEdgeStyle: EdgeStyle(pathType: EdgePathType.smoothStep),
+        gridColor: null, majorGridColor: null, backgroundColor: null,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+
   return Scaffold(
     body: Center(
-      child: FutureBuilder<List<dynamic>>(
+      child: FutureBuilder<void>(
         future: _initDataFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -548,64 +612,14 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
             else if (snapshot.hasError) {
               return Text('Error: ${snapshot.error}');
               } 
-              else if (snapshot.hasData) {
-                // get typeList from http
-                final typeList = snapshot.data![1];
-                // convert typeList to actual PortType instances
-                final portTypes = {
-                  for (var type in typeList)
-                    type.name: PortType(type.name, color: type.color, compatibleWith: Set<String>.from(type.compatibleWith)),
-                };
-                // get nodeDefinitionsList from http
-                nodeDefinitionsList = snapshot.data![0];
-
-                // define node registry based on nodeDefinitionsList
-                final registry = NodeRegistry(definitions: [
-                  for (var nodeDef in nodeDefinitionsList.values)
-                    NodeDefinition(
-                      type: nodeDef.id,
-                      title: nodeDef.name,
-                      defaultSize: Size(175,1),
-                      minSize: Size(50,1),
-                      showMenu: false,
-                      category: nodeDef.category, 
-                      variant: NodeVariant.dynamic,
-                      copyable: false,
-                      tags: nodeDef.tags,
-                      style: NodeStyle(headerColor: Color(0xFF888888)),
-                      ports: [
-                        for (var port in nodeDef.ports.values)
-                          if (port.isInput)
-                            PortSpec.input(port.name, label: port.label, side: PortSide.top, type: portTypes[port.type] ?? PortType.any)
-                          else
-                            PortSpec.output(port.name, label: port.label, side: PortSide.bottom, type: portTypes[port.type] ?? PortType.any),
-                      ],
-                      params: [
-                        for (var parameter in nodeDef.parameters.values)
-                            ParamSpec(parameter.name, parameter.type, label: parameter.label, defaultValue: parameter.options["default"])
-                      ],
-                    ),
-                ]);
-                // create node pallete based on registry
-                final controller = CustomNodeEditorController(registry: registry);
-
-                controller.canvasSettings.value = const CanvasSettings(
-                  gridStyle: GridStyle.none,     // none, dots, lines, cross
-                  gridSpacing: 20,                // also the snapping step
-                  majorEvery: 5,                  // major line every 5 cells (≤ 1 disables)
-                  snapToGrid: true,               // node moves and resizes
-                  snapEdgesToGrid: true,          // edge waypoints
-                  defaultEdgeStyle: EdgeStyle(pathType: EdgePathType.smoothStep),
-                  gridColor: null, majorGridColor: null, backgroundColor: null,
-                );
-
+              else{
                 final nodePallete = NodePalette(
                   controller: controller,
                   mode: NodePaletteMode.drag,        // click, drag or both
                   layout: NodePaletteLayout.compact,    // list, grid or compact
                   showSearch: true,
                   showFilters: false,                 // category chips + port type filter
-                  title: 'Image Operations',
+                  //title: 'Image Operations',
                   filter: (def) => !def.tags.contains('hidden'),
                   categoryOrder: ['Input/Outut', 'Selection', 'Filters'],
                   initiallyCollapsed: {'Advanced'},
@@ -684,6 +698,56 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   }
 
                 }
+                
+                void showData(NodeId node) async
+                {
+                  // gets a WindowRegistry from context passed down from MainView
+                  final WindowRegistry windowRegistry = WindowRegistry.of(context);
+                  late String portId;
+                  var success = true;
+
+                  // get portId - if node is tagged as multipleDataOutput, use paramter to get default port ID.
+                  // if node is not tagged as multipleDataOutput, only one output port with type as a dataType, so grab that
+                  portId = controller.graph.node(node)!.definition.tags.contains("multipleDataOutput") ? 
+                    controller.graph.node(node)!.params["primary_data_output_ui_only"].toString() :
+                    controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput && dataTypes.contains(port.type.name)).id;
+                  
+                  // try to get the Data from getDataData
+                  late DataData data;
+                  try
+                  {
+                    data = await getDataData(nodeID: node.value, portID: portId);
+                  }
+                  // on failure, a dialog will be spawned from getDataData, no need to do anything here
+                  on Exception
+                  {
+                    success = false;
+                  }
+
+                  // if getDataData didn't fail
+                  if(success)
+                  {
+                    // gets title (currently from node title (eg, Measure))
+                    final String title = controller.graph.node(node)!.title.toString();
+                    // sets up WindowEntry and controller for dialog window
+                    late final WindowEntry entry;
+                    final DialogWindowController dataController;
+                    dataController = DialogWindowController.shrinkWrap(
+                      resizable: true, //switch size and resiable lines and remove shrinkwrap for fixed size
+                      //size: const Size(400, 400), 
+                      delegate: UnregisterDialogWindowControllerDelegate(unRegister: () => windowRegistry.unregister(entry)),
+                      title: title,
+                      //parent: windowController, // this line makes the widget modal v modeless
+                      );
+                      // defines actual content of the window
+                    entry = WindowEntry(controller: dataController, builder: (BuildContext context) => 
+                      DataWindowContent(dataWindowController: dataController, title: title, content: data)); 
+                    // registers the window
+                    windowRegistry.register(entry);
+                  }
+
+                }
+                
                 final leftCanvasImageCommand = NodeMenuAction(icon: Icons.arrow_left, 
                                                           label: "View Left",
                                                           isVisible: (node) => node.definition.tags.contains("imageOutput"),
@@ -706,9 +770,10 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
 
                 final showDataCommand = NodeMenuAction(icon: Icons.table_rows_outlined, 
                                                           label: "Show Data",
-                                                          isVisible: (node) => node.definition.tags.contains("dataOutput"),
-                                                          onSelected: (controller, node) => showNode(node.id, true, "right"),); 
-                final canvas = NodeCanvas(
+                                                          isVisible: (node) => node.definition.tags.contains("imageOutput"),//("dataOutput"),
+                                                          onSelected: (controller, node) => showData(node.id),); 
+                final canvas = 
+                NodeCanvas(
                   controller: controller, 
                   nodeMenuActions: [leftCanvasImageCommand, rightCanvasImageCommand,leftCanvasOverlayCommand,rightCanvasOverlayCommand, showDataCommand],);
           
@@ -728,13 +793,10 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                       borderRadius: BorderRadius.all(Radius.circular(4)),
                       shape: BoxShape.rectangle,
                       border: Border.all(color: Colors.grey.shade600, width:2)),
-                      child: nodePallete
+                      child: nodePallete 
                     )),                  
                   ]);
                 return output;
-                } 
-                else {
-                  return const Text('No data available');
                 } 
               },
             )

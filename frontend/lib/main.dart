@@ -1,15 +1,20 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:frontend/error_dialogue.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
-import 'package:flutter/material.dart';
 import 'package:frontend/image_canvas.dart';
+// ignore_for_file: invalid_use_of_internal_member
+// ignore_for_file: implementation_imports
+import 'package:flutter/src/widgets/_window.dart';
 import 'graph_canvas.dart';
 import 'notifiers.dart';
 import 'app_http.dart';
 import 'dart:ui';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:flutter/services.dart';
+
 
 Process? _backendProcess;
 
@@ -42,13 +47,14 @@ Future<void> startBackend() async {
   
 }
 
+// service to listen for asynchronous graph updates from API
 class UpdateListenerService {
   StreamSubscription<String>? _subscription;
 
   Future<void> listenForUpdates(
     void Function(Map updates) onUpdatesReceived,
   ) async {
-    // Cancel any existing subscription before starting a new one
+    // Cancel any existing service
     await cancel();
 
     final request = http.Request(
@@ -59,8 +65,9 @@ class UpdateListenerService {
     try {
       final response = await AppHttp.client.send(request);
 
-      // converts incoming stream data to readable format. Splits lines (given new line in data sent using FastAPI stream with two \ns),
-      // only takes the line starting with data, strips off the 'data: ' and decodes the error message.
+      // converts incoming stream data to readable format. Splits lines (given 
+      // that data sent by FastAPI ResponseStream always ends with '\n\n') and takes the line starting with
+      // 'data: ' strips off the 'data: ' and decodes the error message.
       _subscription = response.stream
           .transform(utf8.decoder)
           .transform(const LineSplitter())
@@ -81,7 +88,7 @@ class UpdateListenerService {
     }
   }
 
-  /// Cancels the stream without closing the shared AppHttp.client
+  // Cancels the stream
   Future<void> cancel() async {
     await _subscription?.cancel();
     _subscription = null;
@@ -99,29 +106,58 @@ void main() async {
       return AppExitResponse.exit;
     },
   );
-  runApp(const MyApp());
+  runWidget(const MainView());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-  
-  // This widget is the root of your application.
+/// Exits the application when the user closes the window.
+class ExitOnCloseDelegate with WindowControllerDelegate {
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Easy Image Analysis',
-      theme: ThemeData(
-
-        colorScheme: .fromSeed(seedColor: Colors.grey),
-      ),
-      home: const MyHomePage(title: 'Easy Image Analysis'),
-    );
+  void onWindowCloseRequested(WindowController controller) {
+    ServicesBinding.instance.exitApplication(AppExitType.required);
   }
 }
 
+/// Displays a window and owns its [WindowController].
+class MainView extends StatefulWidget {
+  const MainView({super.key});
+
+  @override
+  State<MainView> createState() => _MainView();
+}
+
+class _MainView extends State<MainView> {
+  final WindowController mainWindowController = WindowController(
+    size: const Size(1650, 550),
+    title: 'Easy Image Analysis',
+    delegate: ExitOnCloseDelegate(),
+  );
+
+  @override
+  void dispose() {
+    mainWindowController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // creates a WindowManager widget, which also handles a WindowRegistry of all downstream windows.
+    return WindowManager(
+      // sets initial open windows as MyHomePage
+      initialWindows: [
+        WindowEntry(
+          controller: mainWindowController, 
+          builder: (context) => MyHomePage()
+          )
+        ]
+      );
+    }
+}
+
+
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-  final String title;
+  const MyHomePage({
+    super.key
+    });
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
@@ -175,63 +211,65 @@ class _MyHomePageState extends State<MyHomePage> {
  
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 50,
-        backgroundColor: Colors.blueGrey.shade400,//Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Stack(
-        children: [
-          Center(
-            child: Row(spacing: 5, mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // left image canvas
-              ListenableBuilder(
-                listenable: leftCanvas,
-                builder: (BuildContext context, Widget? child) 
-                {
-                  return ImageCanvas(imageController: leftCanvas);
-                },
-              ),
-              // right image canvas
-              ListenableBuilder(
-                listenable: rightCanvas,
-                builder: (BuildContext context, Widget? child) 
-                {
-                  return ImageCanvas(imageController: rightCanvas);
-                },
-              ),
-              // Workflow canvas
-              SizedBox(
-                width: 600,   // Provide a defined width
-                height: 512,  // Provide a defined height
-                child: WorkflowCanvas()
-              ),
-            ]),
-          ),
-          // error message - only visible when testErrorController.visible is true
-          
-          ListenableBuilder(
-            listenable: errorController, 
-            builder: (BuildContext context, Widget? child)
-            {
-              if (errorController.visible)
+    return MaterialApp(
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.grey),),
+      builder: (BuildContext context, Widget? child) {
+    // ignore: deprecated_member_use
+        return MaterialUiCompatibilityBridge(child: child!);},
+      home:
+        Scaffold(
+        body: Stack(
+          children: [
+            Center(
+              child: Row(spacing: 5, mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // left image canvas
+                ListenableBuilder(
+                  listenable: leftCanvas,
+                  builder: (BuildContext context, Widget? child) 
+                  {
+                    return ImageCanvas(imageController: leftCanvas);
+                  },
+                ),
+                // right image canvas
+                ListenableBuilder(
+                  listenable: rightCanvas,
+                  builder: (BuildContext context, Widget? child) 
+                  {
+                    return ImageCanvas(imageController: rightCanvas);
+                  },
+                ),
+                // Workflow canvas
+                SizedBox(
+                  width: 600,   // Provide a defined width
+                  height: 512,  // Provide a defined height
+                  child: const WorkflowCanvas()
+                ),
+              ]),
+            ),
+            // error message - only visible when testErrorController.visible is true
+            
+            ListenableBuilder(
+              listenable: errorController, 
+              builder: (BuildContext context, Widget? child)
               {
-                return Stack(
-                  children:
-                  [
-                    ModalBarrier(color:Colors.black54, dismissible: false,),
-                    errorDialogue(context, errorController)
-                  ]);
-                }
-                else 
+                if (errorController.visible)
                 {
-                  return const SizedBox.shrink();
-                }
-              }),
-        ])
+                  return Stack(
+                    children:
+                    [
+                      ModalBarrier(color:Colors.black54, dismissible: false,),
+                      errorDialogue(context, errorController)
+                    ]);
+                  }
+                  else 
+                  {
+                    return const SizedBox.shrink();
+                  }
+                }),
+          ])
 
+      )
     );
   }
 }

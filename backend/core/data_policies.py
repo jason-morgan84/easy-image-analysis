@@ -258,11 +258,19 @@ class ArrayFloat(BasePolicy):
 
 class ValueString(BasePolicy):
     policy_reference = DataPolicy.ValueString
-    description = "Data type to hold variables lists as floats"
+    description = "Data type to hold strings"
     dtype = str
     format = "value"
     colour = "#d4aa00"
     id = "string"
+
+class ValueBool(BasePolicy):
+    policy_reference = DataPolicy.ValueBool
+    description = "Data type to hold boolean values"
+    dtype = bool
+    format = "value"
+    colour = "#d4aa00"
+    id = "bool"
 
 class Table(BasePolicy):
     policy_reference = DataPolicy.Table

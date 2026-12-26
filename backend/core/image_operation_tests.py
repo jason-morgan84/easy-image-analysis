@@ -16,6 +16,7 @@ import os
 import traceback
 import copy
 import numpy as np
+import pandas
 
 test_image_location = os.path.join(backend_path, "images")
 test_image_output_location = os.path.join(backend_path, "image_operations", "image_operation_test_output")
@@ -124,7 +125,7 @@ def test_image_operation(image_operation_name, image_operation_folder, sample_im
             for n, section in enumerate(error_message):
                 lines.append(f"{"\t"*n}└─> {section}\n")
                 lines.append("\n")
-    lines.append("* where present")
+    lines.append("* where present\n")
 
 
     
@@ -135,9 +136,12 @@ def test_image_operation(image_operation_name, image_operation_folder, sample_im
                 for key in imported_function.output_image.keys():
                     lines.append(f"\nOutput image '{key}' saved to {os.path.join(test_image_output_location, imported_function.id + "_" + key + "_output.tif")}")
             if imported_function.output_parameter:
+                print("\nOutput Data\n-----------")
                 for key, value in imported_function.output_parameter.items():
                     if not imported_function.output_parameter_metadata[key].data_policy.dcontainer:
                         lines.append(f"\nOutput parameter '{key}': {value}")
+                    elif imported_function.output_parameter_metadata[key].data_policy.dcontainer == pandas.DataFrame:
+                        lines.append(f"\nOutput parameter '{key}':\n{value.to_string()}")
                     else:
                         lines.append(f"\nOutput parameter '{key}':")
                         for item in value:

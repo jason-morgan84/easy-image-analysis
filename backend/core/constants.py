@@ -48,6 +48,7 @@ class DataPolicy(Enum):
     ValueInt = auto()      
     ValueFloat = auto()  
     ValueString = auto()
+    ValueBool = auto()
     ArrayFloat = auto()
     ArrayInt = auto()
     Table = auto()

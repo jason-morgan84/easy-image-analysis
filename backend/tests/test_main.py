@@ -3,7 +3,7 @@ from core.frontend_operations import FrontendNodeDescription
 from fastapi.testclient import TestClient
 import pytest
 from core.workflow import WorkFlow
-from core.metadata import ImageMetadata
+from core.metadata import ImageMetadata, ParameterMetadata
 from core.image_operation_directory import ImageOperationDirectory
 from core.data_policies import DataPolicy
 from core.data_checks import sample_data
@@ -91,6 +91,8 @@ def test_workflow():
     test_wf.add_node("select_channel") # node5: node.select_channel.5
     test_wf.add_node("select_channel") # node6: node.select_channel.6
     test_wf.add_node("select_channel") # node7: node.select_channel.7
+    test_wf.add_node("measure_morphology") # node8: node.measure_morphology.8
+    test_wf.add_node("calculate_auto_threshold") # node9: node.select_channel.9
 
     # connection.8
     test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.0"].output_ports["image.output"],
@@ -1078,3 +1080,96 @@ async def test_stream_errors(test_workflow, monkeypatch):
     assert payload["status"] == "failed"
     assert "Cannot update graph" in " ".join(payload["errors"])
 
+
+
+
+#|get_data|present missing node|status_code = 200 <br> returned status is failed<br>Returns errors|
+def test_get_data_missing_node(test_workflow):
+    payload = {"node": "", 
+               "port": "image.output"}
+
+    response = client.post("/data", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+    assert "missing port or node id" in data["error"][0] 
+
+
+#|get_data|present missing port|status_code = 200 <br> returned status is failed<br>Returns errors|
+def test_get_data_missing_port(test_workflow):
+    payload = {"node": "test"}
+
+
+    response = client.post("/data", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+    assert "missing port or node id" in data["error"][0] 
+
+
+#|get_data|present invalid node (wrong id)|status_code = 200 <br> returned status is failed<br>Returns errors|
+def test_get_data_invalid_node(test_workflow):
+    payload = {"node": "test",
+               "port": "output"}
+
+
+    assert "test" not in test_workflow.nodes.keys()
+    #assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+
+    response = client.post("/data", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+    assert "invalid node_id" in data["error"][0] 
+
+#|get_data|present invalid port (wrong id)|status_code = 200 <br> returned status is failed<br>Returns errors|
+def test_get_data_invalid_port(test_workflow):
+    payload = {"node": "node.select_channel.1",
+               "port": "missing"}
+
+    assert "node.select_channel.1" in test_workflow.nodes.keys()
+    assert "missing" not in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+
+    response = client.post("/data", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+    assert "invalid port_id" in data["error"][0] 
+
+#|get_data|present invalid node/port(no data output)|status_code = 200 <br> returned status is failed<br>Returns errors|
+def test_get_data_non_data_port(test_workflow):
+    payload = {"node": "node.select_channel.1",
+               "port": "image.output"}
+
+    assert "node.select_channel.1" in test_workflow.nodes.keys()
+    assert "image.output" in test_workflow.nodes["node.select_channel.3"].output_ports.keys()
+    assert isinstance(test_workflow.nodes["node.select_channel.3"].output_ports["image.output"].metadata, ImageMetadata)
+
+    response = client.post("/data", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+    assert "port does not have a data output" in data["error"][0] 
+#|get_data|present valid node/port with table output|status_code = 200 <br> returned status is completed<br>Returns data|
+def test_get_data_table_output(test_workflow):
+    payload = {"node": "node.measure_morphology.8",
+               "port": "parameter.output_data"}
+
+    assert "node.measure_morphology.8" in test_workflow.nodes.keys()
+    assert "parameter.output_data" in test_workflow.nodes["node.measure_morphology.8"].output_ports.keys()
+    assert isinstance(test_workflow.nodes["node.measure_morphology.8"].output_ports["parameter.output_data"].metadata, ParameterMetadata)
+
+    test_input_port = test_workflow.nodes["node.measure_morphology.8"].input_ports["image.segmented_input"] 
+
+    test_input_port.data = sample_data(data_policy=test_input_port.metadata.data_policy,
+                                 shape=[1,1,50,50],
+                                 zero=False)
+
+    response = client.post("/data", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+    assert len(data["error"]) == 0 
+
+#|get_data|present valid node/port with array output|status_code = 200 <br> returned status is completed<br>Returns data|
+#|get_data|present valid node/port with value output|status_code = 200 <br> returned status is completed<br>Returns data|

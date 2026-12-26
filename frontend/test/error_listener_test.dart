@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -44,7 +44,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     // sets up MyHomePage widget
-    await tester.pumpWidget(const MaterialApp(home: MyHomePage(title: 'Test')));
+    await tester.pumpWidget(const MaterialApp(home: MainView()));
     await tester.pump();
 
     // push data to sseStremController
