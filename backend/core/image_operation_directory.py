@@ -219,7 +219,7 @@ class ImageOperationDirectory():
                 # uses type.sample_data to set pixel_array as an array of the correct shape and data_policy of 0s
                 input_images[key] = sample_data(data_policy=image_data_policy,
                                                 shape = image_shape,
-                                                zero = True)
+                                                zero = False)
         else:
             input_images = input_image_dictionary
 

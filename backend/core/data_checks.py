@@ -107,6 +107,7 @@ def sample_data(data_policy, shape = None, zero = False):
             return output
         else:
             max = 255 if data_policy.max_value == None else data_policy.max_value
+            if data_policy == DataPolicy.ImageSegmented: max = 5
             min = 0 if data_policy.min_value == None else data_policy.min_value
             range = max - min
             random_array = np.random.random(size = shape) # gives random array between 0 and 1 of desired shape
