@@ -24,6 +24,7 @@ class BasePolicy:
     warned_conversions = []         # list of other DataType classes this can be converted to, with a prompt to user
     default_lut_id = None           # the name of a default LUT for displaying this policy
     id = ""                         # id for UI
+    json = None                     # jsonable type for transfer to UI if np datatype
 
     @classmethod
     def validate(cls, val):
@@ -188,6 +189,7 @@ class ValueInt(BasePolicy):
     policy_reference = DataPolicy.ValueInt
     description = "Data type to hold single variables as integers"
     format = "value"
+    json = int
     dtype = np.int64
     permitted_conversions = [DataPolicy.ValueFloat]
     colour = "#8800aa"
@@ -206,6 +208,7 @@ class ValueFloat(BasePolicy):
     policy_reference = DataPolicy.ValueFloat
     description = "Data type to hold single variables as floats"
     dtype = np.float64
+    json = float
     format = "value"
     permitted_conversions = [DataPolicy.ValueInt]
     colour = "#8800aa"
@@ -223,6 +226,7 @@ class ArrayInt(BasePolicy):
     policy_reference = DataPolicy.ArrayInt
     description = "Data type to hold variables lists as ints"
     dtype = np.int64
+    json = int
     dcontainer = np.ndarray
     format = "array"
     permitted_conversions = [DataPolicy.ArrayFloat]
@@ -242,6 +246,7 @@ class ArrayFloat(BasePolicy):
     policy_reference = DataPolicy.ArrayFloat
     description = "Data type to hold variables lists as floats"
     dtype = np.float64
+    json = float
     dcontainer = np.ndarray
     format = "array"
     permitted_conversions = [DataPolicy.ArrayInt]
