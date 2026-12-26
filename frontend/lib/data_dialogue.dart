@@ -55,19 +55,48 @@ class UnregisterDialogWindowControllerDelegate extends DialogWindowControllerDel
 }
 
 class DataData {
-  late Map<String,dynamic> table;
+  late dynamic data;
+  late List<String> headers;
+  late String id;
+  late String format;
 
-  DataData.fromDict(Map<String, dynamic> json) {
-    table = (json['table'] as Map<String,dynamic>);
+  DataData.fromDict(Map<String, dynamic> json, String format) 
+  {
+    // gets the data ID from the map key
+    this.format = format;
+    id = (json.keys.first);
+
+    if (format == "table")
+    {
+      // splits the map value from a csv string to a list of lists
+      List table = LineSplitter.split(json[id]).map((line) => line.split(",")).toList();
+
+      // get headers from first row of table
+      headers = table[0];
+
+      // where possible, convert string cell values to numbers
+      data = [
+        for (var row in table.sublist(1))
+          [
+            for (var cell in row) num.tryParse(cell.trim()) ?? cell.trim(),
+          ],
+      ];
+    }
+    else if (format == "value")
+    {
+      data = json[id];
+    }
+      
+
   }
 
   DataData.sample()
   {
-    table = {"item":["0","1","2","3"],"data":["22","51","41","55"]};
+    //table = {"item":["0","1","2","3"],"data":["22","51","41","55"]};
   }
 }
 
-Future <DataData> getDataData({required String nodeID, required String portID}) async 
+Future <DataData?> getDataData({required String nodeID, required String portID}) async 
 {
   var response = await AppHttp.client.post(
       Uri.parse('${AppHttp.baseUrl}/data'),
@@ -88,19 +117,19 @@ Future <DataData> getDataData({required String nodeID, required String portID}) 
     // if "completed" return receivedData
       if (responseDecode["status"] == "completed" )
       {
-        final receivedData = DataData.fromDict(responseDecode);
+        final receivedData = DataData.fromDict(responseDecode['data'],responseDecode['format']);
         return receivedData;
       }
       else
       {
         List<String> errorDetails = List<String>.from(responseDecode['error']);
         errorController.popDialogue("Error", "Data can't be loaded.", errorDetails);
-        throw Exception('API failed to send data');
+        return null;
       }
   }
   else
   {
     errorController.popDialogue("Error", "Connection failed on generate image data.",[]);
-    throw Exception('API connection failed on getting data');
+    return null;
   }
 }

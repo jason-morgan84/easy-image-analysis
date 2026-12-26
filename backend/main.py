@@ -417,12 +417,13 @@ async def get_data(request: Request,
             error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
             return {"status": "failed", "error":error_list}
 
+        data_policy = wf.nodes[node_id].output_ports[port_id].metadata.data_policy
         # get output data:
         try:
             # if data described by DataPolicy.Table, its a pandas DataFrame so convert to_json
-            data_policy = wf.nodes[node_id].output_ports[port_id].metadata.data_policy
+            
             if data_policy == DataPolicy.Table:
-                output_data = wf.nodes[node_id].output_ports[port_id].data.to_json()
+                output_data = wf.nodes[node_id].output_ports[port_id].data.to_csv()
             
             elif data_policy.format == "value":
                 # if its described by a Value DataPolicy and has json attribute, convert to the json type
@@ -445,7 +446,7 @@ async def get_data(request: Request,
             return {"status": "failed", "error":error_list}
 
         error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
-        return {"status": "completed", "data": output_data, "error": error_list}
+        return {"status": "completed", "data": output_data, "error": error_list, "format": data_policy.format }
 
 
 
