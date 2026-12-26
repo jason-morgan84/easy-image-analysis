@@ -432,7 +432,19 @@ Details of complete Backend and frontend unit testing.
 # 2. Frontend
 
 ## 2.1 graph_canvas.dart
-### 2.1.1 CustomNodeEditorController
+### 2.1.1 getTypeList
+|Component  | Test  |
+|:--        |:--    |
+|getTypeList|getTypeList returns expected values|
+|getTypeList|getTypeList returns exception on connection failure|
+
+### 2.1.2 getNodeDefinitionsList
+|Component  | Test  |
+|:--        |:--    |
+|getNodeDefinitionsList|getNodeDefinitionsList returns expected values|
+|getNodeDefinitionsList|getNodeDefinitionsList returns exception on connection failure|
+
+### 2.1.3 CustomNodeEditorController
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 |add_nodes |add node with "completed" response|node added to graph|
@@ -467,7 +479,7 @@ Details of complete Backend and frontend unit testing.
 |undo/redo*|undo/redo remove|Items returned then removed|
 *undo/redo uses existing onNodeNode, onConnectionAdd, onSetParams and onRemove functions. These have been already been tested for proper behaviour on failure of API/connection so are not tested again here.
 
-#### 1.8.1.2 WorkflowCanvas class
+#### 1.8.1.2 WorkflowCanvas Widget
 |Component  | Test  |
 |:--        |:--    |
 |WorkflowCanvas | NodeCanvas and NodePalette render as expected|
@@ -514,12 +526,20 @@ Details of complete Backend and frontend unit testing.
 |errorDialogue|errorController has details|show expected text with details<br>details expands correctly when clicked|
 |errorDialogue|click ok|errorController.visible becomes false|
 
-## 2.5 myHomePage
+## 2.5 DataDialogue
+|Component  | Test  |
+|:--        |:--    |
+|getDataData|getDataData returns expected values for Table data|
+|getDataData|getDataData returns expected values for value data|
+|getDataData|getDataData shows error dialogue when API fails to return data|
+|getDataData|getDataData shows error dialogue when API fails to return data|
+|getDataData|getImageData shows error dialogue when connection fails|
+## 2.6 myHomePage
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 |_errorService|push error to ErrorListenerService|check errorDialogue shown|
 
-## 2.5 Smoke test
+## 2.7 Smoke test
 
 **test basic functionality with active API and frontend**
 This tests a series of actions while API and frontend are connected. After each action, checks for AlertDialogs titled error signifying problems:
