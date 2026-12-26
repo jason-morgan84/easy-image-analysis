@@ -419,7 +419,26 @@ async def get_data(request: Request,
 
         # get output data:
         try:
-            output_data = wf.nodes[node_id].output_ports[port_id].data
+            # if data described by DataPolicy.Table, its a pandas DataFrame so convert to_json
+            data_policy = wf.nodes[node_id].output_ports[port_id].metadata.data_policy
+            if data_policy == DataPolicy.Table:
+                output_data = wf.nodes[node_id].output_ports[port_id].data.to_json()
+            
+            elif data_policy.format == "value":
+                # if its described by a Value DataPolicy and has json attribute, convert to the json type
+                if data_policy.json:
+                    output_data = {port_id:data_policy.json(wf.nodes[node_id].output_ports[port_id].data)}
+                # otherwise, return data as it is
+                else:
+                    output_data = {port_id:wf.nodes[node_id].output_ports[port_id].data}
+            # if its described by a Array DataPolicy, it is a numpy array of a numpy datatype, so convert to list
+            elif data_policy.format == "array":
+                output_data = {port_id:wf.nodes[node_id].output_ports[port_id].data.tolist()}
+            # otherwise, its an unexpected dtype so return error
+            else:
+                log(wf.workflow_logger,ExportError,f"error getting data: data described by unexpected data policy","main.py","get_data",".".join([node_id,port_id]))
+                error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+                return {"status": "failed", "error":error_list}
         except Exception as e:
             log(wf.workflow_logger,ExportError,f"error getting data: can't fetch data from port: {e}","main.py","get_data",".".join([node_id,port_id]))
             error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]

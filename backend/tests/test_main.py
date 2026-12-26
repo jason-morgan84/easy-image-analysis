@@ -16,7 +16,7 @@ from PIL import Image
 import main
 import asyncio
 from httpx import AsyncClient, ASGITransport
-
+import pandas as pd
 
 client = TestClient(app)
 
@@ -65,6 +65,7 @@ def test_get_types():
         assert item.name in response.json().keys()
 
 @pytest.fixture
+# test workflow for majority of main functions with standard ImageOperations
 def test_workflow():
     log = []
     directory = ImageOperationDirectory(logger = log, testing = False)
@@ -92,18 +93,18 @@ def test_workflow():
     test_wf.add_node("select_channel") # node6: node.select_channel.6
     test_wf.add_node("select_channel") # node7: node.select_channel.7
     test_wf.add_node("measure_morphology") # node8: node.measure_morphology.8
-    test_wf.add_node("calculate_auto_threshold") # node9: node.select_channel.9
+    test_wf.add_node("calculate_auto_threshold") # node9: node.calculate_auto_threshold.9
 
-    # connection.8
+    # connection.10
     test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.0"].output_ports["image.output"],
                             target_port = test_wf.nodes["node.select_channel.1"].input_ports["image.input"])
-    # connection.9
+    # connection.1
     test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.1"].output_ports["image.output"],
                             target_port = test_wf.nodes["node.select_channel.2"].input_ports["image.input"])
-    # connection.10
+    # connection.12
     test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.1"].output_ports["image.output"],
                             target_port = test_wf.nodes["node.select_channel.3"].input_ports["image.input"])
-    # connection.11
+    # connection.13
     #test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.2"].output_ports["image.output"],
                            # target_port = test_wf.nodes["node.select_channel.4"].input_ports["image.input"])
     
@@ -116,6 +117,21 @@ def test_workflow():
     test_wf.add_connection(source_port = test_wf.nodes["node.select_channel.4"].output_ports["image.output"],
                             target_port = test_wf.nodes["node.select_channel.7"].input_ports["image.input"])
 
+
+    app.dependency_overrides[get_workflow] = lambda: test_wf
+    yield test_wf
+    app.dependency_overrides.clear()
+
+@pytest.fixture
+# test workflow for main functions which require testing ImageOperations
+def extended_test_workflow():
+    log = []
+    directory = ImageOperationDirectory(logger = log, testing = True)
+    directory.import_operations_dict()
+    test_wf = WorkFlow(logger = log, image_operation_directory = directory)
+
+    test_wf.add_node("data_output_value_string") # node0: node.data_output_value_string.0
+    test_wf.add_node("data_output_array_int") # node1: node.data_output_array_int.1
 
     app.dependency_overrides[get_workflow] = lambda: test_wf
     yield test_wf
@@ -249,10 +265,10 @@ def test_remove_valid_multiple_nodes_only(test_workflow):
 
 def test_remove_valid_single_edge_only(test_workflow):
     payload = {"nodes": [], 
-               "edges": ["8"]}
+               "edges": ["10"]}
 
     # check connections exist
-    assert "connection.8" in test_workflow.connections.keys()
+    assert "connection.10" in test_workflow.connections.keys()
     
     response = client.post("/remove", json=payload)
 
@@ -262,15 +278,15 @@ def test_remove_valid_single_edge_only(test_workflow):
     assert data["status"] == "completed"
 
     # test connections removed
-    assert "connection.8" not in test_workflow.connections.keys()
+    assert "connection.10" not in test_workflow.connections.keys()
 
 def test_remove_valid_multiple_edges_only(test_workflow):
     payload = {"nodes": [], 
-               "edges": ["8","11"]}
+               "edges": ["10","12"]}
 
     # check connections exist
-    assert "connection.8" in test_workflow.connections.keys()
-    assert "connection.11" in test_workflow.connections.keys()
+    assert "connection.10" in test_workflow.connections.keys()
+    assert "connection.12" in test_workflow.connections.keys()
     
     response = client.post("/remove", json=payload)
 
@@ -280,8 +296,8 @@ def test_remove_valid_multiple_edges_only(test_workflow):
     assert data["status"] == "completed"
 
     # test connections removed
-    assert "connection.8" not in test_workflow.connections.keys()
-    assert "connection.11" not in test_workflow.connections.keys()
+    assert "connection.10" not in test_workflow.connections.keys()
+    assert "connection.12" not in test_workflow.connections.keys()
 
 def test_remove_valid_node_and_edges_only(test_workflow):
     payload = {"nodes": ["node.select_channel.3"], 
@@ -1150,7 +1166,8 @@ def test_get_data_non_data_port(test_workflow):
     data = response.json()
     assert data["status"] == "failed"
     assert "port does not have a data output" in data["error"][0] 
-#|get_data|present valid node/port with table output|status_code = 200 <br> returned status is completed<br>Returns data|
+
+#|get_data|present valid data with output described by Table DataPolicy|status_code = 200 <br> returned status is completed<br>Returns data|
 def test_get_data_table_output(test_workflow):
     payload = {"node": "node.measure_morphology.8",
                "port": "parameter.output_data"}
@@ -1159,11 +1176,16 @@ def test_get_data_table_output(test_workflow):
     assert "parameter.output_data" in test_workflow.nodes["node.measure_morphology.8"].output_ports.keys()
     assert isinstance(test_workflow.nodes["node.measure_morphology.8"].output_ports["parameter.output_data"].metadata, ParameterMetadata)
 
-    test_input_port = test_workflow.nodes["node.measure_morphology.8"].input_ports["image.segmented_input"] 
+    test_output_port = test_workflow.nodes["node.measure_morphology.8"].output_ports["parameter.output_data"] 
 
-    test_input_port.data = sample_data(data_policy=test_input_port.metadata.data_policy,
-                                 shape=[1,1,50,50],
-                                 zero=False)
+
+    output_data = pd.DataFrame(columns = ["z","segment","area"])
+    output_data = output_data.set_index(["z","segment"])
+    output_data.loc[(0,0),"area"] = 5
+    output_data.loc[(0,1),"area"] = 12
+    output_data.loc[(1,0),"area"] = 7
+    output_data.loc[(1,1),"area"] = 15
+    test_output_port.data = output_data
 
     response = client.post("/data", json=payload)
     assert response.status_code == 200 
@@ -1171,5 +1193,68 @@ def test_get_data_table_output(test_workflow):
     assert data["status"] == "completed"
     assert len(data["error"]) == 0 
 
-#|get_data|present valid node/port with array output|status_code = 200 <br> returned status is completed<br>Returns data|
-#|get_data|present valid node/port with value output|status_code = 200 <br> returned status is completed<br>Returns data|
+#|get_data|present valid data with output described by value DataPolicy with numpy type and json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
+def test_get_data_numpy_value_output(test_workflow):
+    payload = {"node": "node.calculate_auto_threshold.9",
+               "port": "parameter.threshold"}
+
+    assert "node.calculate_auto_threshold.9" in test_workflow.nodes.keys()
+    assert "parameter.threshold" in test_workflow.nodes["node.calculate_auto_threshold.9"].output_ports.keys()
+    assert isinstance(test_workflow.nodes["node.calculate_auto_threshold.9"].output_ports["parameter.threshold"].metadata, ParameterMetadata)
+
+    test_output_port = test_workflow.nodes["node.calculate_auto_threshold.9"].output_ports["parameter.threshold"] 
+
+
+    output_data = np.int64(5)
+    test_output_port.data = output_data
+
+    response = client.post("/data", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+    assert len(data["error"]) == 0 
+
+#|get_data|present valid data with output described by value DataPolicy with standard python type and no json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
+def test_get_data_python_value_output(extended_test_workflow):
+    payload = {"node": "node.data_output_value_string.0",
+               "port": "parameter.output"}
+
+    assert "node.data_output_value_string.0" in extended_test_workflow.nodes.keys()
+    assert "parameter.output" in extended_test_workflow.nodes["node.data_output_value_string.0"].output_ports.keys()
+    assert isinstance(extended_test_workflow.nodes["node.data_output_value_string.0"].output_ports["parameter.output"].metadata, ParameterMetadata)
+
+    test_output_port = extended_test_workflow.nodes["node.data_output_value_string.0"].output_ports["parameter.output"] 
+
+
+    output_data = "Hello There"
+    test_output_port.data = output_data
+
+    response = client.post("/data", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+    assert len(data["error"]) == 0 
+    assert data["data"] == {"parameter.output": "Hello There"}
+
+#|get_data|present valid data with output described by array DataPolicy with numpy array dcontainer and dtype and json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
+def test_get_data_array_output(extended_test_workflow):
+    payload = {"node": "node.data_output_array_int.1",
+               "port": "parameter.output"}
+
+    assert "node.data_output_array_int.1" in extended_test_workflow.nodes.keys()
+    assert "parameter.output" in extended_test_workflow.nodes["node.data_output_array_int.1"].output_ports.keys()
+    assert isinstance(extended_test_workflow.nodes["node.data_output_array_int.1"].output_ports["parameter.output"].metadata, ParameterMetadata)
+
+    test_output_port = extended_test_workflow.nodes["node.data_output_array_int.1"].output_ports["parameter.output"] 
+
+
+    output_data = np.array([1,2,3],np.int64)
+    test_output_port.data = output_data
+
+    response = client.post("/data", json=payload)
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+    assert len(data["error"]) == 0 
+    assert data["data"] == {"parameter.output": [1,2,3]}
+

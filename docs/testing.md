@@ -404,12 +404,15 @@ Details of complete Backend and frontend unit testing.
 |get_image|send in overlay without node_id or port_id| get error but image still created|
 |get_image|send in overlay where create_image has error with overlay| get error but image still created|
 |get_image|send in overlay where overlay is fine but image is not| get error and no image|
+|get_data|present missing node|status_code = 200 <br> returned status is failed<br>Returns errors|
+|get_data|present missing port|status_code = 200 <br> returned status is failed<br>Returns errors|
 |get_data|present invalid node (wrong id)|status_code = 200 <br> returned status is failed<br>Returns errors|
 |get_data|present invalid port (wrong id)|status_code = 200 <br> returned status is failed<br>Returns errors|
 |get_data|present invalid node/port(no data output)|status_code = 200 <br> returned status is failed<br>Returns errors|
-|get_data|present valid node/port with table output|status_code = 200 <br> returned status is completed<br>Returns data|
-|get_data|present valid node/port with array output|status_code = 200 <br> returned status is completed<br>Returns data|
-|get_data|present valid node/port with value output|status_code = 200 <br> returned status is completed<br>Returns data|
+|get_data|present valid data with output described by Table DataPolicy|status_code = 200 <br> returned status is completed<br>Returns data|
+|get_data|present valid data with output described by value DataPolicy with numpy type and json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
+|get_data|present valid data with output described by value DataPolicy with standard python type and no json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
+|get_data|present valid data with output described by array DataPolicy with numpy array dcontainer and dtype and json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
 |get_lock_image|pass valid node, port and canvas_id to lock|locked data and metadata saved to dictionary|
 |get_lock_image|pass valid node, port, canvas_id and overlay to lock|locked data and overlay data and metadata saved to dictionary|
 |get_lock_image|pass valid node, port and canvas_id to unlock|locked data and metadata deleted from dictionary|
