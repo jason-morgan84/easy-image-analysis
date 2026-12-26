@@ -74,9 +74,13 @@ class ParameterDescription{
     {
       type = FilePathParam(extensions: List<String>.from(options["extensions"]), mode: FilePickMode.open);
     }
-        else if ((json['user_input_method'] as String?) == "file_save")
+    else if ((json['user_input_method'] as String?) == "file_save")
     {
       type = FilePathParam(extensions: List<String>.from(options["extensions"]), mode: FilePickMode.open);
+    }
+    else if ((json['user_input_method'] as String?) == "bool")
+    {
+      type = BoolParam();
     }
     else
     {
