@@ -396,14 +396,20 @@ Details of complete Backend and frontend unit testing.
 |get_set_params|present invalid change - incorrect value|status_code = 200 <br> returned status is failed|
 |get_image|present valid node and port|status_code = 200 <br> returned status is completed<br>Returns correct values<br>returns correct image|
 |get_image|present canvas_id which is key in locked_canvas_map|status_code = 200 <br> returned status is completed <br> returns correct image|
-|get_image|present invalid node|status_code = 200 <br> returned status is completed<br>Returns errors|
-|get_image|present invalid port|status_code = 200 <br> returned status is completed<br>Returns errors|
+|get_image|present invalid node|status_code = 200 <br> returned status is failed<br>Returns errors|
+|get_image|present invalid port|status_code = 200 <br> returned status is failed<br>Returns errors|
 |get_image|present invalid value|status_code = 200 <br> returned status is failed<br>Returns errors|
 |get_image|present invalid type|status_code = 200 <br> returned status is failed<br>Returns errors|
-|get_image|send in overlay with non-segmented data| get error but image still created
-|get_image|send in overlay without node_id or port_id| get error but image still created
-|get_image|send in overlay where create_image has error with overlay| get error but image still created
-|get_image|send in overlay where overlay is fine but image is not| get error and no image
+|get_image|send in overlay with non-segmented data| get error but image still created|
+|get_image|send in overlay without node_id or port_id| get error but image still created|
+|get_image|send in overlay where create_image has error with overlay| get error but image still created|
+|get_image|send in overlay where overlay is fine but image is not| get error and no image|
+|get_data|present invalid node (wrong id)|status_code = 200 <br> returned status is failed<br>Returns errors|
+|get_data|present invalid port (wrong id)|status_code = 200 <br> returned status is failed<br>Returns errors|
+|get_data|present invalid node/port(no data output)|status_code = 200 <br> returned status is failed<br>Returns errors|
+|get_data|present valid node/port with table output|status_code = 200 <br> returned status is completed<br>Returns data|
+|get_data|present valid node/port with array output|status_code = 200 <br> returned status is completed<br>Returns data|
+|get_data|present valid node/port with value output|status_code = 200 <br> returned status is completed<br>Returns data|
 |get_lock_image|pass valid node, port and canvas_id to lock|locked data and metadata saved to dictionary|
 |get_lock_image|pass valid node, port, canvas_id and overlay to lock|locked data and overlay data and metadata saved to dictionary|
 |get_lock_image|pass valid node, port and canvas_id to unlock|locked data and metadata deleted from dictionary|
