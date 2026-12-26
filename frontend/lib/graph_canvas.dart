@@ -163,13 +163,12 @@ class NodeDescription{
   }
 }
 
+// get descriptions of nodes from API
 Future<Map<String,NodeDescription>> getNodeDefinitionsList() async {
       var response = await AppHttp.client.get(
       Uri.parse('${AppHttp.baseUrl}/operations'),
     headers: {'Accept': 'application/json'},);
     if (response.statusCode == 200) {
-    // If the server did return a 200 OK response,
-    // then parse the JSON.
       final decodedNodeDescription = (jsonDecode(response.body) as Map<String, dynamic>);
       Map<String, NodeDescription> imageOperationMap = {};
       for (var node in decodedNodeDescription.values)
@@ -180,8 +179,6 @@ Future<Map<String,NodeDescription>> getNodeDefinitionsList() async {
       //Map<String, NodeDescription> imageOperationMap = {for (var value in decodedNodeDescription.values) NodeDescription.fromDict(value)};
       return imageOperationMap;
   } else {
-    // If the server did not return a 200 OK response,
-    // then throw an exception.
     throw Exception('Failed to load ImageOperationListItem');
     }
 }
@@ -550,7 +547,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
         for (var type in typeList)
           type.name: PortType(type.name, color: type.color, compatibleWith: Set<String>.from(type.compatibleWith)),
       };
-                      // define node registry based on nodeDefinitionsList
+      // define node registry based on nodeDefinitionsList
       final registry = NodeRegistry(definitions: [
         for (var nodeDef in nodeDefinitionsList.values)
           NodeDefinition(
@@ -704,7 +701,6 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   // gets a WindowRegistry from context passed down from MainView
                   final WindowRegistry windowRegistry = WindowRegistry.of(context);
                   late String portId;
-                  var success = true;
 
                   // get portId - if node is tagged as multipleDataOutput, use paramter to get default port ID.
                   // if node is not tagged as multipleDataOutput, only one output port with type as a dataType, so grab that
@@ -713,19 +709,11 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                     controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput && dataTypes.contains(port.type.name)).id;
                   
                   // try to get the Data from getDataData
-                  late DataData data;
-                  try
-                  {
-                    data = await getDataData(nodeID: node.value, portID: portId);
-                  }
-                  // on failure, a dialog will be spawned from getDataData, no need to do anything here
-                  on Exception
-                  {
-                    success = false;
-                  }
+                  late DataData? data;
+                  data = await getDataData(nodeID: node.value, portID: portId);
 
                   // if getDataData didn't fail
-                  if(success)
+                  if(data != null)
                   {
                     // gets title (currently from node title (eg, Measure))
                     final String title = controller.graph.node(node)!.title.toString();
@@ -741,7 +729,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                       );
                       // defines actual content of the window
                     entry = WindowEntry(controller: dataController, builder: (BuildContext context) => 
-                      DataWindowContent(dataWindowController: dataController, title: title, content: data)); 
+                      DataWindowContent(dataWindowController: dataController, title: title, content: data!)); 
                     // registers the window
                     windowRegistry.register(entry);
                   }
