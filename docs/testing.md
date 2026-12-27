@@ -520,10 +520,10 @@ Details of complete Backend and frontend unit testing.
 |Component  | Test  |
 |:--        |:--    |
 |getDataData|getDataData returns expected values for Table data|
-|getDataData|getDataData returns expected values for value data|
 |getDataData|getDataData shows error dialogue when API fails to return data|
 |getDataData|getDataData shows error dialogue when API fails to return data|
 |getDataData|getImageData shows error dialogue when connection fails|
+|DataWindowContent|Check widget works correctly with sample data|
 ## 2.6 myHomePage
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
