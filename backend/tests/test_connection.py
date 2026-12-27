@@ -1,11 +1,10 @@
-from core.graph_elements import Connection, Port
+from core.connection import Connection
+from core.port import Port
 import pytest
-import numpy as np
 from core.metadata import ParameterMetadata
 from core.error_handling import ConnectionError
 from core.constants import DataPolicy
 from core.data_checks import sample_data
-from core.shape import Shape
 
 sample_metadata = ParameterMetadata(data_policy=DataPolicy.ValueInt)
 # Input not Port class

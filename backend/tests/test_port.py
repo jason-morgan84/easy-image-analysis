@@ -2,7 +2,7 @@ import pytest
 import numpy as np
 from core.constants import DataPolicy
 from core.shape import Shape
-from core.graph_elements import Port
+from core.port import Port
 from core.data_checks import sample_data
 from core.metadata import ParameterMetadata, ImageMetadata
 

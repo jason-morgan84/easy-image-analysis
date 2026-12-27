@@ -1,5 +1,4 @@
 from core.frontend_operations import import_luts, project_root_dir, backend_path
-import pytest
 import os
 
 def test_import_luts_not_png():

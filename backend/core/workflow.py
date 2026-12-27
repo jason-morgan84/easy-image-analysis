@@ -1,12 +1,13 @@
 from core.image_operation_directory import ImageOperationDirectory
 from core.image_operation import ImageOperation
-from core.graph_elements import Node, Connection, Port
+from core.node import Node
 from core.error_handling import ConnectionError, log, warn, GraphError, ShapeError
 from core.shape import Shape, transpose
 from core.metadata import ImageMetadata
 from core.constants import DataPolicy
+from core.port import Port
+from core.connection import Connection
 import core.io_image_operations
-import numpy as np
 
 class WorkFlow:
     def __init__(self, logger, image_operation_directory):

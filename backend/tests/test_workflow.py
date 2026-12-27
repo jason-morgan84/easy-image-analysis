@@ -3,7 +3,8 @@ from core.workflow import WorkFlow, transpose
 from core.image_operation_directory import ImageOperationDirectory
 from core.image_operation import ImageOperation
 from core.constants import DataPolicy
-from core.graph_elements import Connection, Port
+from core.connection import Connection
+from core.port import Port
 import copy
 from core.shape import Shape
 from core.data_checks import sample_data

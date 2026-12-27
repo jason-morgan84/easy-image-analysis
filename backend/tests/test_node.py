@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from core.graph_elements import Node
+from core.node import Node
 from core.error_handling import ActivationError
 from core.image_operation import ImageOperation
 from core.constants import DataPolicy
@@ -71,7 +71,7 @@ test_operation_2 = ImageOperation(name = "Test Operation 1",
 )
 def function2(self):
     self.output_image = {'output 1': self.input_image['image 1']}
-    self.output_parameter = {"out_param_1": pandas.DataFrame([0.5]), "out_param_2": pandas.DataFrame([3])}
+    self.output_parameter = {"out_param_1": 0.5, "out_param_2": 3}
 
 setattr(test_operation_2, 'execute', types.MethodType(function2, test_operation_2))
 
