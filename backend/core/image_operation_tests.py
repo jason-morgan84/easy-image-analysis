@@ -136,7 +136,7 @@ def test_image_operation(image_operation_name, image_operation_folder, sample_im
                 for key in imported_function.output_image.keys():
                     lines.append(f"\nOutput image '{key}' saved to {os.path.join(test_image_output_location, imported_function.id + "_" + key + "_output.tif")}")
             if imported_function.output_parameter:
-                print("\nOutput Data\n-----------")
+                lines.append("\nOutput Data\n-----------")
                 for key, value in imported_function.output_parameter.items():
                     if not imported_function.output_parameter_metadata[key].data_policy.dcontainer:
                         lines.append(f"\nOutput parameter '{key}': {value}")
