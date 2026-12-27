@@ -8,13 +8,8 @@ Details of complete Backend and frontend unit testing.
 **BaseType**
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                |  
-|allowed_subtypes | Use test value of type where type not listed in allowed_subtypes | Type Error | No type error |
-|is_array validation | Enter [1, 2] to data type expecting scalar values | Type Error | Data accepted |
-|is_array validation | Enter 2 to data type expecting list values | Type Error | Data accepted |
-|Array shape | Enter multi-dimensional array to type expecting multi-dimensional array | Array maintains shape | Array shape changed |
 |Min/Max bounds | Enter value above max_value | Value Error | Value accepted |
 |Min/Max bounds | Enter value below min_value | Value Error | Value accepted |
-|to_numpy| Convert value using to_numpy function | Expected value of correct type | Incorrect value<br>Incorrect type |
 |Immutability | Modify original input list after instantiation of array data type | Value doesn't change | Value does change |
 |Immutability | Modify original input np.array after instantiation of array data type | Value doesn't change | Value does change |
 |Immutability | Modify original input value after instantiation of scalar data type | Value doesn't change | Value does change |
@@ -38,7 +33,6 @@ Details of complete Backend and frontend unit testing.
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                |  
 |dtype checks | Input value of non DataType type    |Type error |Value accepted| 
-|shape checks | Input value dtype where is_array = true but no shape passed   |Type error |Value accepted| 
 |shape checks | Shape passed, but not as np.array, tuple or list   |Type error |Value accepted| 
 |shape checks | Shape passed, but not as array of integers   |Type error |Value accepted| 
 |type checks| Input value of DataType type | Output of expected type | Output of different type|
@@ -79,12 +73,12 @@ Details of complete Backend and frontend unit testing.
 |convert| convert test image | output of expected type | output not of expected type |
 |transpose| new_shape arguement not in Shape class | Type error | No error given |
 |transpose| new_shape arguement has values out of range |Value error | No error given |
-|transpose|transpose test image | resulting image pixel_array has expected Shape | resulting image pixel array has incorrect shape |
+|transpose|transpose test image | resulting image pixel array has expected Shape | resulting image pixel array has incorrect shape |
 
 ### 1.2.2 ParameterMetadata
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |  
-|Type constraints|	Input data type not a member of DataType.value_type/DataType.array_type|	Type Error: expected ParameterMetadata dtype from DataType.types	|
+|Type constraints|	Input data type DataPolicy.format not "value" or "dataframe"|	Type Error: expected ParameterMetadata dtype from DataType.types	|
 |is_input| give non boolean is_input value | Type error: user_input flag expected to be boolean |
 |ui_element| test user_input true without user_interface element| Value error: defined UI element required where user_input flag is True |
 |ui_element_options| test user_input true without user_interface_optoins default value| Value error: ui_element_options missing 'default' dictionary item for user_input |
@@ -104,8 +98,8 @@ Details of complete Backend and frontend unit testing.
 |check_data_dictionaries|  set data where the key in data dictionary is not present in the dictionary of metadata | ValueError: key present in data dictionary '{}' but not in metadata|No error|
 |check_data\check_type|set data where the dtype does not match dtype defined in metadata|TypeError: dictionary value of incorrect type|No Error|
 |check_data\check_image_shape|set image where the shape does not match shape defined in metadata|ValueError: image shape does not match metadata| No Error|
-|check_data\check_parameter_shape|set parameter where shape does not exist in metadata|ValueError: no shape defined in metadata for array type parameter test.input|No Error|
-|check_data\check_parameter_shape|set parameter where the shape does not match shape defined in metadata|ValueError: array shape does not match shape metadata for test.input|No Error|
+
+
 ### 1.3.2 ImageOperation
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                |  
@@ -121,7 +115,6 @@ Details of complete Backend and frontend unit testing.
 |run_code|run_code where input_image_data type doesn't match input_image_metadata|TypeError: dictionary value of incorrect type| No error given |
 |run_code|run_code where input_image shape deosn't match input_image_metadata|ValueError: image shape does not match metadata| No error given |
 |run_code|run_code where input_parameter_data type doesn't match input_parameter_metadata|TypeError: dictionary value of incorrect type| No error given |
-|run_code|run_code where input_parameter_data shape doesn't match input_parameter_metadata|ValueError: array shape does not match shape metadata| No error given |
 |run_code|run_code with no output metadata|RuntimeError: no defined outputs present for ImageOperation| No error given |
 |run_code|run_code with existing output data and check it changes|Output changes|Output doesn't change |
 |run_code|Code provided creates an error|RuntimeError: error executing operation |No error passed on|
@@ -130,7 +123,7 @@ Details of complete Backend and frontend unit testing.
 |run_code|Code provided returns an image with type that doesn't match metadata|TypeError:dictionary value of incorrect type| No error given |
 |run_code|Code provided returns an image with shape that doesn't match metadata|ValueError:image shape does not match metadata| No error given |
 |run_code|Code provided returns an parameter with array type that doesn't match metadata|TypeError:dictionary value of incorrect type| No error given |
-|run_code|Code provided returns an parameter with array shape that doesn't match metadata|ValueError: array shape does not match shape metadata| No error given |
+
 
 ### 1.3.3 ImageOperationDirectory
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
@@ -166,11 +159,10 @@ Details of complete Backend and frontend unit testing.
 |is_input setter |create port where is_input not boolean| TypeError: "is_input flag expected boolean" | No error|
 |metadata setter | Pass in value that is not ImageMetadata or ParameterMetadata class | TypeError: "meta data expected as ImageMetadata or ParameterMetadata class" |No error|
 | data setter | For scalar data, pass in data that is not of type metadata.dtype.numpy | TypeError: data passed to port with unexpected dtype; for port {self.port_id} expected {self.metadata.dtype}|No error|
-| data setter | For image or array data, pass in data that is not of type np.ndarray | TypeError: data passed to port with unexpected dtype; for port {self.port_id} expected np.ndarray | No Error|
-| data setter | For image or array data, pass in data that is not a ndarray of type metadata.dtype | TypeError: data passed to port with unexpected dtype; for port {self.port_id} expected {self.metadata.dtype.numpy}| No error|
+| data setter | For image data, pass in data that is not of type np.ndarray | TypeError: data passed to port with unexpected dtype; for port {self.port_id} expected np.ndarray | No Error|
+| data setter | For image data, pass in data that is not a ndarray of type metadata.dtype | TypeError: data passed to port with unexpected dtype; for port {self.port_id} expected {self.metadata.dtype.numpy}| No error|
 | data setter | For image data, pass in a Shape arguement that is not present in Shape.dimensions* | AttributeError: dimension present in Shape.dimensions that is not a Shape arguement | No error|
 | data setter | For image data, pass in data that doesn't match metadata.image_shape_constraints and metadata.image_map | ValueError: image_type passed to port with incorrect shape | No error|
-| data setter | For array data, pass in data that doesn't match metadata.shape | ValueError: array_type data passed to port with incorrect shape| No error|
 | data setter | Pass in data where metadata.dtype does not define dtype from DataTypes** | TypeError: port MetaData defines unexpected dtype| No error|
 * this error should be impossible to generate given current structure of Shape, it will give an error from Shape class instead. Leave in case of future changes to Shape class
 ** This error should also be impossible to generate given current structure of Metadata classes, wil give an error from ImageMetadata or ParameterMetadata instead.
@@ -192,12 +184,12 @@ Details of complete Backend and frontend unit testing.
 | port activation <br> pre-tests | Activate node where an input port_id is in an incorrect format (not type.name) | ActivationError | node activates|
 | port activation <br> pre-tests | Activate node where an input port_id name does not correctly reference a ImageOperation input_image dictionary key | ActivationError | node activates|
 | port activation <br> pre-tests | Activate node where an input port_id name does not correctly reference a ImageOperation input_parameter dictionary key | ActivationError | node activates|
-| port activation <br> pre-tests | Activate node where an image input port does not contain pixel_array or mapping | ActivationError | node activates|
+| port activation <br> pre-tests | Activate node where an image input port does not contain data or mapping | ActivationError | node activates|
 | port activation <br> pre-tests | Activate node where a parameter input port does not contain value | ActivationError | node activates|
 | port activation <br> post-tests | Activate node where an output port_id is in an incorrect format (not type.name) | ActivationError | node activates|
 | port activation <br> post-tests | Activate node where an output port_id name does not correctly reference a ImageOperation output_image dictionary key | ActivationError | node activates|
 | port activation <br> post-tests | Activate node where an output port_id name does not correctly reference a ImageOperation output_parameter dictionary key | ActivationError | node activates|
-| Data flow through | Create node with ImageOperation that passes through same image<br>Input image at relevant input Port input<br>Check output port output. |Output port output has exepcted dtype, shape, pixel_array and image_map | Output port has unexpected values| 
+| Data flow through | Create node with ImageOperation that passes through same image<br>Input image at relevant input Port input<br>Check output port output. |Output port output has exepcted metadata and data | Output port has unexpected values| 
 | Data flow through | Create node with ImageOperation that passes through same parameter<br>Input parameter at relevant input Port input<br>Check output port output. |Output port output has exepcted dtype, shape and value | Output port has unexpected values| 
 | port activation <br> post-tests | ~~Activate node where an ImageOperation output_image does not contain pixel_array or mapping~~ | ActivationError | node activates|
 | port activation <br> post-tests | ~~Activate node where an ImageOperation output_parameter does not contain value ~~| ActivationError| node activates|
@@ -410,9 +402,7 @@ Details of complete Backend and frontend unit testing.
 |get_data|present invalid port (wrong id)|status_code = 200 <br> returned status is failed<br>Returns errors|
 |get_data|present invalid node/port(no data output)|status_code = 200 <br> returned status is failed<br>Returns errors|
 |get_data|present valid data with output described by Table DataPolicy|status_code = 200 <br> returned status is completed<br>Returns data|
-|get_data|present valid data with output described by value DataPolicy with numpy type and json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
-|get_data|present valid data with output described by value DataPolicy with standard python type and no json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
-|get_data|present valid data with output described by array DataPolicy with numpy array dcontainer and dtype and json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
+|get_data|present valid data with output described by value DataPolicy|status_code = 200 <br> returned status is completed<br>Returns data|
 |get_lock_image|pass valid node, port and canvas_id to lock|locked data and metadata saved to dictionary|
 |get_lock_image|pass valid node, port, canvas_id and overlay to lock|locked data and overlay data and metadata saved to dictionary|
 |get_lock_image|pass valid node, port and canvas_id to unlock|locked data and metadata deleted from dictionary|

@@ -65,7 +65,7 @@ def test_unexpected_scalar_data():
                       is_input=True,
                       metadata = ParameterMetadata(data_policy = DataPolicy.ValueInt))
     with pytest.raises(TypeError, match = "port 'test.test' set to value that does not pass validation as DataPolicy.ValueInt"):
-        test_port.data = 25
+        test_port.data = np.int64(25)
 
 # For image or array data, pass in data that is not of type np.ndarray | TypeError: data passed to port with unexpected data_policy; for port {self.port_id} expected np.ndarray
 def test_unexpected_array_not_array():

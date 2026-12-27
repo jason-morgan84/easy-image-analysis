@@ -120,8 +120,7 @@ def test_check_data_image_shape(data, metadata, metadata_type, identifier, messa
  
 """test sample_data"""
 # test shape checks - input value where shape is required but not passed
-@pytest.mark.parametrize("data_policy, message", [
-    (DataPolicy.ArrayFloat, "array data type \\(DataPolicy.ArrayFloat\\) supplied without shape"),   
+@pytest.mark.parametrize("data_policy, message", [  
     (DataPolicy.ImageInt, "image data type \\(DataPolicy.ImageInt\\) supplied without shape")     
 ])
 def test_sample_data_shape_no_shape(data_policy, message):
@@ -129,8 +128,7 @@ def test_sample_data_shape_no_shape(data_policy, message):
         sample_data(data_policy = data_policy)
 
 # test shape checks - input value where shape is not np.array, tuple or list
-@pytest.mark.parametrize("data_policy, shape, message", [
-    (DataPolicy.ArrayFloat, 25, "Expected shape as list or tuple, got <class 'int'>"),   
+@pytest.mark.parametrize("data_policy, shape, message", [  
     (DataPolicy.ImageInt, {25,24,1}, "Expected shape as list or tuple, got <class 'set'>")     
 ])
 def test_sample_data_shape_incorrect_array_format(data_policy, shape, message):
@@ -139,8 +137,7 @@ def test_sample_data_shape_incorrect_array_format(data_policy, shape, message):
                     shape = shape)
 
 # test shape checks - input value where shape is not array of integers
-@pytest.mark.parametrize("data_policy, shape, message", [
-    (DataPolicy.ArrayFloat, [1.0,2.4], "Shape should be array of integers, not <class 'float'>"),   
+@pytest.mark.parametrize("data_policy, shape, message", [  
     (DataPolicy.ImageInt, ("2","4","5"), "Shape should be array of integers, not <class 'str'>")     
 ])
 def test_sample_data_shape_incorrect_format(data_policy, shape, message):
@@ -183,28 +180,14 @@ def test_sample_data_type_correct():
     assert test_image_zeros.min() == 0
     assert test_image_zeros.max() == 0
 
-    test_array = sample_data(data_policy=DataPolicy.ArrayInt,
-                             shape=[1,4],
-                             zero=False)
-    assert test_array.dtype == DataPolicy.ArrayInt.dtype
-    assert test_array.shape == (1,4)
-
-    test_array_zeros = sample_data(data_policy=DataPolicy.ArrayInt,
-                                   shape=[5,2],
-                                   zero=True)
-    assert test_array_zeros.dtype == DataPolicy.ArrayInt.dtype
-    assert test_array_zeros.shape == (5,2)
-    assert test_array_zeros.min() == 0
-    assert test_array_zeros.max() == 0
-
     test_value = sample_data(data_policy=DataPolicy.ValueFloat,
                                    zero=False)
-    assert test_value.dtype == DataPolicy.ValueFloat.dtype
+    assert type(test_value) == DataPolicy.ValueFloat.dtype
 
 
     test_value_zero = sample_data(data_policy=DataPolicy.ValueInt,
                                    zero=True)
-    assert test_value_zero.dtype == DataPolicy.ValueInt.dtype
+    assert type(test_value_zero) == DataPolicy.ValueInt.dtype
     assert test_value_zero == 0
 
 

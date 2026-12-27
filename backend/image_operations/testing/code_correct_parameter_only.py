@@ -24,4 +24,4 @@ class CodeCorrectParameterOnly(ImageOperation):
             output_parameter_metadata = {"output2": ParameterMetadata(data_policy = DataPolicy.ValueInt)}
             )
     def execute(self):
-        self.output_parameter = {"output2": np.int64(2)}
+        self.output_parameter = {"output2": 2}

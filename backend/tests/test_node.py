@@ -9,7 +9,7 @@ from core.data_checks import sample_data
 from core.shape import Shape
 from core.metadata import ImageMetadata, ParameterMetadata
 import types
-
+import pandas
 """
 Things to test before activation:
 * is the node is_ready flag true?
@@ -71,7 +71,7 @@ test_operation_2 = ImageOperation(name = "Test Operation 1",
 )
 def function2(self):
     self.output_image = {'output 1': self.input_image['image 1']}
-    self.output_parameter = {"out_param_1": np.float64(0.5), "out_param_2": np.int64(3)}
+    self.output_parameter = {"out_param_1": pandas.DataFrame([0.5]), "out_param_2": pandas.DataFrame([3])}
 
 setattr(test_operation_2, 'execute', types.MethodType(function2, test_operation_2))
 
@@ -218,7 +218,7 @@ test_image_pass_through = ImageOperation(name = "test_image_pass_through",
                                     docs = None,
                                     alerts = None,
                                     input_image_metadata= {"image 1": test_image_metadata},
-                                    output_image_metadata = {"output 1": test_image_metadata} #Shape(-1,-1,-1,-1))}
+                                    output_image_metadata = {"output 1": test_image_metadata}
 )
 def image_pass_through(self):
     self.output_image = {'output 1': self.input_image['image 1']}
@@ -257,11 +257,11 @@ test_parameter_pass_through = ImageOperation(name = "test_parameter_pass_through
                                     alerts = None,
                                     input_image_metadata = {"image 1": test_image_metadata},
                                     input_parameter_metadata = {"parameter 1": test_parameter_metadata},
-                                    output_parameter_metadata = {"out_param_1": ParameterMetadata(data_policy=DataPolicy.ValueInt)}
+                                    output_parameter_metadata = {"out_param_1": ParameterMetadata(data_policy=DataPolicy.DataFrame)}
 )
 def parameter_pass_through(self):
 
-    self.output_parameter = {'out_param_1': self.input_parameter['parameter 1']}
+    self.output_parameter = {'out_param_1': pandas.DataFrame([self.input_parameter['parameter 1']])}
 
 setattr(test_parameter_pass_through, 'execute', types.MethodType(parameter_pass_through, test_parameter_pass_through))
 
@@ -275,11 +275,9 @@ def test_data_flow_parameter_pass_through():
     # assert that expected output port exists
     assert pass_through_node.output_ports["parameter.out_param_1"].data is not None
 
-    # assert that output port output is Parameter class
-   # assert isinstance(pass_through_node.output_ports["parameter.out_param_1"].output_data, Parameter)
-
     # assert that output port output value is the same data type as input
-    assert isinstance(pass_through_node.output_ports["parameter.out_param_1"].data, type(test_parameter))
+    print(pass_through_node.output_ports["parameter.out_param_1"].metadata.data_policy.dtype)
+    assert isinstance(pass_through_node.output_ports["parameter.out_param_1"].data, pass_through_node.output_ports["parameter.out_param_1"].metadata.data_policy.dcontainer)
 
     # assert that output port output value is the same as input
-    assert pass_through_node.output_ports["parameter.out_param_1"].data == test_parameter
+    assert pass_through_node.output_ports["parameter.out_param_1"].data.equals(pass_through_node.output_ports["parameter.out_param_1"].metadata.data_policy.dcontainer([test_parameter]))

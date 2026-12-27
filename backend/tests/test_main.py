@@ -1193,27 +1193,6 @@ def test_get_data_table_output(test_workflow):
     assert data["status"] == "completed"
     assert len(data["error"]) == 0 
 
-#|get_data|present valid data with output described by value DataPolicy with numpy type and json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
-def test_get_data_numpy_value_output(test_workflow):
-    payload = {"node": "node.calculate_auto_threshold.9",
-               "port": "parameter.threshold"}
-
-    assert "node.calculate_auto_threshold.9" in test_workflow.nodes.keys()
-    assert "parameter.threshold" in test_workflow.nodes["node.calculate_auto_threshold.9"].output_ports.keys()
-    assert isinstance(test_workflow.nodes["node.calculate_auto_threshold.9"].output_ports["parameter.threshold"].metadata, ParameterMetadata)
-
-    test_output_port = test_workflow.nodes["node.calculate_auto_threshold.9"].output_ports["parameter.threshold"] 
-
-
-    output_data = np.int64(5)
-    test_output_port.data = output_data
-
-    response = client.post("/data", json=payload)
-    assert response.status_code == 200 
-    data = response.json()
-    assert data["status"] == "completed"
-    assert len(data["error"]) == 0 
-
 #|get_data|present valid data with output described by value DataPolicy with standard python type and no json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
 def test_get_data_python_value_output(extended_test_workflow):
     payload = {"node": "node.data_output_value_string.0",
@@ -1234,27 +1213,6 @@ def test_get_data_python_value_output(extended_test_workflow):
     data = response.json()
     assert data["status"] == "completed"
     assert len(data["error"]) == 0 
-    assert data["data"] == {"parameter.output": "Hello There"}
+    assert "Hello There" in data["data"]
 
-#|get_data|present valid data with output described by array DataPolicy with numpy array dcontainer and dtype and json attribute|status_code = 200 <br> returned status is completed<br>Returns data|
-def test_get_data_array_output(extended_test_workflow):
-    payload = {"node": "node.data_output_array_int.1",
-               "port": "parameter.output"}
-
-    assert "node.data_output_array_int.1" in extended_test_workflow.nodes.keys()
-    assert "parameter.output" in extended_test_workflow.nodes["node.data_output_array_int.1"].output_ports.keys()
-    assert isinstance(extended_test_workflow.nodes["node.data_output_array_int.1"].output_ports["parameter.output"].metadata, ParameterMetadata)
-
-    test_output_port = extended_test_workflow.nodes["node.data_output_array_int.1"].output_ports["parameter.output"] 
-
-
-    output_data = np.array([1,2,3],np.int64)
-    test_output_port.data = output_data
-
-    response = client.post("/data", json=payload)
-    assert response.status_code == 200 
-    data = response.json()
-    assert data["status"] == "completed"
-    assert len(data["error"]) == 0 
-    assert data["data"] == {"parameter.output": [1,2,3]}
 

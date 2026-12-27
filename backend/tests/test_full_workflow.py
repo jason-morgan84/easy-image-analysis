@@ -76,12 +76,12 @@ def test_full_workflow():
 
     workflow.nodes["node.z_project.2"].input_ports["parameter.method"].data = "Max intensity"
 
-    workflow.nodes["node.select_channel.1"].input_ports["parameter.channel"].data = np.int64(1)
+    workflow.nodes["node.select_channel.1"].input_ports["parameter.channel"].data = 1
 
-    workflow.nodes["node.select_slice.5"].input_ports["parameter.slice"].data = np.int64(3)
+    workflow.nodes["node.select_slice.5"].input_ports["parameter.slice"].data = 3
 
-    workflow.nodes["node.gaussian_filter.3"].input_ports["parameter.sigma"].data = np.int64(3)
-    workflow.nodes["node.gaussian_filter.6"].input_ports["parameter.sigma"].data = np.int64(3)
+    workflow.nodes["node.gaussian_filter.3"].input_ports["parameter.sigma"].data = 3
+    workflow.nodes["node.gaussian_filter.6"].input_ports["parameter.sigma"].data = 3
 
     workflow.nodes["node.calculate_auto_threshold.4"].input_ports["parameter.method"].data = "Yen"
 

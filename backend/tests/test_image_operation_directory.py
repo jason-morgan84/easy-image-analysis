@@ -107,8 +107,7 @@ def test_correct_code(function_name):
 # Importing ImageOperations with user input with correct code
 @pytest.mark.parametrize("function_name", [
     # Supply data_policy as not member of DataTypes.image_types
-    ("code_correct_user_input"),
-    ("code_correct_user_input_array")])
+    ("code_correct_user_input"),])
 def test_correct_code_user_input(function_name):
     directory = ImageOperationDirectory(testing = True)
     directory.import_operations_dict()
