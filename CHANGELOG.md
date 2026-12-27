@@ -14,8 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added json attribute to Value Data Policies where needed to convert numpy data types to json-able formats for tranfer to UI
 
 ### Changed
-- Migrated window controls from a single-viewport app to multiple OS-level windows via Flutter desktop multi-window APIs. This allows dialogues to be moved outside the main application window, and in future may allow the use of dockable Image Canvas. *Note: This is an experimental API, expect erros if updating this package.*
-- ImageOperation testing harness now saves output parameters from table DataPolicy
+- Migrated window controls from a single-viewport app to multiple OS-level windows via Flutter desktop multi-window APIs. This allows dialogues to be moved outside the main application window, and in future may allow the use of dockable Image Canvas. *Note: This is an experimental API, expect errors if updating this package.*
+- Major refactor of how data is transferred through graph.
+    * Value DataPolicies (ValueInt, ValueFloat, ValueString, ValueBool) now describe standard python types rather than numpy types ('int' rather than 'np.int64').
+    * Value DataPolicies should now only be used for getting input parameters from the UI (although this is not strictly enforced).
+    * The 'Table' DataPolicy and 'table' format have been renamed 'DataFrame' and 'dataframe' respectively.
+    * For transferring data through the graph, pandas DataFrames and the DataFrame policy should now be used (although, again, this is not strictly enforced).
+    * This means all data can be transferred alongside unambiguous identifiers (row and column headings).
+    * This also means transfer of node output data to the UI is consistent.
+    * Note that the DataFrame DataPolicy checks the container (dcontainer = pandas.DataFrame), but not the contents. To avoid unexpected exceptions, ImageOperations receiving data should not explicitly check that the data received is the data expected. 
+    * Array DataPolicies (ArrayInt, ArrayFloat) have been removed as redundant.
+- ImageOperation testing harness now includes any DataFrame output paramters in report.
+- For clarity, split graph_elements.py into node.py, port.py, connection.py
 
 ### ImageOperations
 - Measure Morphology - Measures morphological characteristics of all regions in image. Checkboxes for user to select measurements of interest (only area implemented for now)
