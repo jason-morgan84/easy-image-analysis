@@ -29,15 +29,18 @@ class DataWindowContent extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 250, maxWidth: 600),
           child:
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              //AppBar(title: Text(content)),
-              Text(title)
-            ],
-          ),
+          // allows vertical scrolling on long data sets
+            SingleChildScrollView(
+              scrollDirection: Axis.vertical,
+              child: 
+              // creates a datatable from columns defined by content.headers and rows/cells defined by content.data
+              DataTable(columns: [for (var column in content.headers) DataColumn(label: Text(column.toString()))], 
+                        rows: [for (var row in content.data) 
+                          DataRow(
+                            cells: [for (var cell in row) DataCell(Text(cell.toString()))])])
         ),
       ),
+    )
     );
   }
 }
@@ -57,42 +60,29 @@ class UnregisterDialogWindowControllerDelegate extends DialogWindowControllerDel
 class DataData {
   late dynamic data;
   late List<String> headers;
-  late String id;
-  late String format;
 
-  DataData.fromDict(Map<String, dynamic> json, String format) 
+  DataData.fromCSV(String csv) 
   {
-    // gets the data ID from the map key
-    this.format = format;
-    id = (json.keys.first);
+    // splits the map value from a csv string to a list of lists
+    List table = LineSplitter.split(csv).map((line) => line.split(",")).toList();
 
-    if (format == "table")
-    {
-      // splits the map value from a csv string to a list of lists
-      List table = LineSplitter.split(json[id]).map((line) => line.split(",")).toList();
+    // get headers from first row of table
+    headers = table[0];
 
-      // get headers from first row of table
-      headers = table[0];
-
-      // where possible, convert string cell values to numbers
-      data = [
-        for (var row in table.sublist(1))
-          [
-            for (var cell in row) num.tryParse(cell.trim()) ?? cell.trim(),
-          ],
-      ];
-    }
-    else if (format == "value")
-    {
-      data = json[id];
-    }
-      
+    // where possible, convert string cell values to numbers
+    data = [
+      for (var row in table.sublist(1))
+        [
+          for (var cell in row) num.tryParse(cell.trim()) ?? cell.trim(),
+        ],
+    ];    
 
   }
 
   DataData.sample()
   {
-    //table = {"item":["0","1","2","3"],"data":["22","51","41","55"]};
+    headers = ["c","z","threshold"];
+    data = [[0,0,5],[0,1,2],[1,0,3],[1,1,4]];
   }
 }
 
@@ -117,7 +107,7 @@ Future <DataData?> getDataData({required String nodeID, required String portID})
     // if "completed" return receivedData
       if (responseDecode["status"] == "completed" )
       {
-        final receivedData = DataData.fromDict(responseDecode['data'],responseDecode['format']);
+        final receivedData = DataData.fromCSV(responseDecode['data']);
         return receivedData;
       }
       else

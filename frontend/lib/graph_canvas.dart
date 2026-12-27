@@ -26,7 +26,7 @@ class TypeListItem{
 
 // groupings of types into formats
 final List<String> imageTypes = ["ImageInt","ImageFloat","ImageBinary","ImageSegmented"];
-final List<String> dataTypes = ["ValueInt","ValueFloat","String","ArrayInt", "ArrayFloat"];
+final List<String> dataTypes = ["ValueInt","ValueFloat","String", "DataFrame"];
 final List<String> segmentedTypes = ["ImageSegmented"];
 
 // define class to hold port data as part of Node descriptions imported from backend
@@ -716,7 +716,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   if(data != null)
                   {
                     // gets title (currently from node title (eg, Measure))
-                    final String title = controller.graph.node(node)!.title.toString();
+                    final String title = controller.graph.node(node)!.definition.title.toString();
                     // sets up WindowEntry and controller for dialog window
                     late final WindowEntry entry;
                     final DialogWindowController dataController;
@@ -758,7 +758,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
 
                 final showDataCommand = NodeMenuAction(icon: Icons.table_rows_outlined, 
                                                           label: "Show Data",
-                                                          isVisible: (node) => node.definition.tags.contains("imageOutput"),//("dataOutput"),
+                                                          isVisible: (node) => node.definition.tags.contains("dataOutput"),
                                                           onSelected: (controller, node) => showData(node.id),); 
                 final canvas = 
                 NodeCanvas(

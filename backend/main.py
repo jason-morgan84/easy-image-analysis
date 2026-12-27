@@ -421,7 +421,7 @@ async def get_data(request: Request,
         # get output data:
         try:
             # if data described by DataPolicy.DataFrame, its a pandas DataFrame so convert to_json
-            if data_policy == DataPolicy.DataFrame:
+            if data_policy.format == "dataframe":
                 output_data = wf.nodes[node_id].output_ports[port_id].data.to_csv()
             # if datas described by a 'value' format data policy,
             # return data as DataFrame with column heading of port_id with 'parameter.' removed
@@ -438,7 +438,7 @@ async def get_data(request: Request,
             return {"status": "failed", "error":error_list}
 
         error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
-        return {"status": "completed", "data": output_data, "error": error_list, "format": data_policy.format }
+        return {"status": "completed", "data": output_data, "error": error_list}
 
 
 
