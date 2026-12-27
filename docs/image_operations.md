@@ -148,29 +148,34 @@ It is defined in metadata.py and contains the following attributes:
 
 To ensure data is delivered to ImageOperations in a predictable format, all ImageMetadata and ParameterMetadata members must provide a dtype. This defines a data policy describing how that particular input should be delivered and how the ImageOperation will provide an output.
 
-Data policies are divided into image policies and array policies, which expect a multi-dimensional nd.array, and value policies which expect a scalar value.
+Data policies are divided into image policies, value policies and the DataFrame policy.
 
-Each policy defines a numpy format. For policies defining an array, data should be an nd.array with elements of the given numpy format. For policies defining a scalar value, data should be of the given numpy format (not part of a collection or nd.array). If the output provided by the ImageOperation does not match what's expected based on the output metadata, the ImageOperation output will not be accepted and it will likely fail import checks.
+Each policy may define a container format (defining a required container, np.ndarray or pd.DataFrame) and a type format (defining the type of elements within that container). If the output provided by the ImageOperation does not match what's expected based on the output metadata, the ImageOperation output will not be accepted and it will likely fail import checks.
 
-It may also define minimum and maximum values. If data is provided outside those values, this will not be coerced into that range but will assume a failure in the ImageOperation code and log an error.
+Polcies may also define minimum and maximum values. If data is provided outside those values, this will not be coerced into that range but will assume a failure in the ImageOperation code and log an error.
 
 Where possible, outputs from one node will be converted to match the expected input of the next node. To aid in this, each policy defines other policies it can be converted into silently, and policies it can be converted into with a warning. For example, an integer image can be converted into a float image silently. A binary image can be converted into a float image with a warning ("This will effectively unbinarise your image"). An integer image cannot be automatically converted into a binary image, this requires a thresholding function.
 
 ##### Image Policies
 
+One of these policies must be defined for image inputs and outputs.
+
 ImageInt - expects a uint8 value between 0 and 255 exclusive. Can be converted into ImageFloat.
 ImageFloat - expects a float64 value between 0 and 1 exclusive. Can be converted into ImageInt.
 ImageBinary - expects a uint8 value of either 0 or 1. Can be converted into ImageFloat or ImageInt with a warning.
 
-##### Array Policies
-
-ArrayInt - expects a np.ndarray of uint8 values. Can be converted to ArrayFloat.
-ArrayFloat - expects a np.ndarray of float64 values. Can be converted to ArrayFloat.
-
 ##### Value Policies
 
-ValueInt - expects a uint8 value. Can be converted to ValueFloat.
-ValueFloat - expects a float64 value. Can be converted to ValueInt.
+These policies should only be used for defining input parameters received from the UI.
+
+ValueInt - expects an int value.
+ValueFloat - expects a float value.
+ValueString - expects a string value.
+ValueBool - expects a bool value.
+
+##### DataFrame policies
+
+DataFrame - this policy should be used for any data transferred through the graph. The types contained within the DataFrame are not strictly defined. To avoid exceptions, it is therefore important to check any incoming data is as expected and to ensure outputted data matches expectations of existing ImageOperations.
 
 #### Shape
 
@@ -214,8 +219,8 @@ The currently available input options for getting parameters from the user are:
 
 
 Integer (either slider or keyboard input):
-* user_input_method should be "integer"
-* user_input_options should include:
+* ui_element should be "integer"
+* ui_element_options should include:
     - "slider" - (optional) boolean value, defaults to false. Set to true if you want input using a slider
     - "unit" - (optional) string value for units, defaults to ""
     - "min" - (required for sliders) minimum value as integer
@@ -223,23 +228,26 @@ Integer (either slider or keyboard input):
     - "step" - (required for sliders) value by which slider increments
 
 Dropdown box:
-* user_input_method should be "dropdown"
-* user_input_options should include:
+* ui_element should be "dropdown"
+* ui_element_options should include:
     - "values" listing possible values as strings
 
 File open:
-* user_input_method should be "file_open"
-* user_input_options should include:
+* ui_element should be "file_open"
+* ui_element_options should include:
     - "extensions" listing acceptable file extensions
 
 File close:
-* user_input_method should be "file_close"
-* user_input_options should include:
+* ui_element should be "file_close"
+* ui_element_options should include:
     - "extensions" listing acceptable file extensions
 
 Text input:
-* user_input_method should be "text"
+* ui_element should be "text"
 * currently, any unrecognised input method will show a text box
+
+Check box:
+* ui_element should be "bool" 
 
 
 

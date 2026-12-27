@@ -132,18 +132,19 @@ BasePolicy also has three @classmethod utilities:
 
 **Built-In Policies**
 
+A number of policies are built in. Image policies must be used for transferring Image data through the graph. Value policies should only be used for gathering inputted parameters from the UI (although this isn't strictly enforced, unexpected behaviour may result from using these policies to transfer data through the graph). DataFrames should be used for any data transfer between nodes, and these are expected when outputting data to the UI (this allows easy packaging of data identifiers with values).
+
 | Category (`format`) | Policy | Underlying `type` | Constraints and Conversion Notes |
 | :--- | :--- | :--- | :--- |
 | **Image** (`"image"`) | `ImageInt` | `np.uint8` | Range `0–255` (inclusive); auto-converts to `ImageFloat` |
 | | `ImageFloat` | `np.float64` | Range `0.0–1.0` (inclusive); auto-converts to `ImageInt` |
 | | `ImageBinary` | `np.uint8` | Values `{0, 1}`; auto-converts to `ImageSegmented`; warns on `ImageInt`/`ImageFloat` |
 | | `ImageSegmented` | `np.uint8` | Integer region labels `0–255`; warns on `ImageInt`/`ImageFloat` |
-| **Scalar** (`"value"`) | `ValueInt` | `np.int64` | Scalar integer; auto-converts to `ValueFloat` |
-| | `ValueFloat` | `np.float64` | Scalar float; auto-converts to `ValueInt` |
-| | `ValueString` | `str` | Scalar text value (e.g., file paths or channel names) |
-| **Array** (`"array"`) | `ArrayInt` | `np.int64` | Multi-dimensional integer array; auto-converts to `ArrayFloat` |
-| | `ArrayFloat` | `np.float64` | Multi-dimensional float array; auto-converts to `ArrayInt` |
-| **Table** (`"table"`) | `Table` | `pandas.DataFrame` | Multi-dimensional table holding quantified data for output |
+| **Scalar** (`"value"`) | `ValueInt` | `int` | Scalar integer |
+| | `ValueFloat` | `float` | Scalar float |
+| | `ValueString` | `str` | Scalar text value |
+| | `ValueBool` | `bool` | Scalar boolean value |
+| **DataFrame** (`"dataframe"`) | `DataFrame` | `pandas.DataFrame` | Multi-dimensional table holding quantified data for output |
 
 ### 2.3.2 Shape Class and Dimension Transposition
 
