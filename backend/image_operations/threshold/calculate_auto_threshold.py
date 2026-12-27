@@ -9,6 +9,7 @@ from core.constants import DataPolicy
 import numpy as np
 import skimage as ski
 import math
+import pandas as pd
 
 version = "2.0.0"
 
@@ -22,17 +23,17 @@ class CalculateAutoThreshold(ImageOperation):
             category="",
             version="",
             # An explanation to the user of what the function does and what its inputs are
-            docs= "Calculates a threshold value from a single image (c=1, z=1) based on one of a number of auto thresholding methods.",
+            docs= "Calculates a threshold value from a single image based on one of a number of auto thresholding methods. Outputs data as a table of threshold values for each channel/z-slice",
             alerts=None, 
 
             input_image_metadata={ "input":  ImageMetadata(data_policy=DataPolicy.ImageInt, 
-                                                  image_shape_constraints=Shape(c=1, z=1, y=-1, x=-1), 
+                                                  image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1), 
                                                   image_map=Shape(c=0, z=1, y=2, x=3))},
             input_parameter_metadata={"method": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                  user_input=True,
                                                                  ui_element="dropdown",
                                                                  ui_element_options={"values":["Li", "Isodata", "Max Entropy", "Mean", "Minimum", "Triangle", "Otsu", "Yen"], "default": "Otsu"})},
-            output_parameter_metadata={ "threshold": ParameterMetadata(data_policy=DataPolicy.ValueInt)},
+            output_parameter_metadata={ "threshold": ParameterMetadata(data_policy=DataPolicy.DataFrame)},
 
             )
         
@@ -57,9 +58,15 @@ class CalculateAutoThreshold(ImageOperation):
         if method not in threshold_methods.keys():
             raise ValueError(f"invalid threshold method provided")
 
-        threshold = threshold_methods[method](input_image[0][0])           
+        output_data = pd.DataFrame(columns = ["z","segment","threshold"])
+        output_data = output_data.set_index(["z","segment"])
+        
+        for c, channel in enumerate (input_image):
+            for z, slice in enumerate (channel):
+                threshold = threshold_methods[method](slice)
+                output_data.loc[(c,z),"threshold"] = threshold
 
-        self.output_parameter = {"threshold": int(threshold)}
+        self.output_parameter = {"threshold": output_data}
 
     def MaxEntropy(self, image):
 
