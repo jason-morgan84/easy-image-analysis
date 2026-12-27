@@ -1,4 +1,4 @@
-import numpy as np
+import copy
 from core.error_handling import ConnectionError, ActivationError, MissingDataError
 from core.metadata import ImageMetadata, ParameterMetadata
 from core.constants import DataPolicy
@@ -302,7 +302,7 @@ class Node:
                 # if the image_operation output dictionary contains data type then set the relevant output_port.data
                 if image_to_cache is not None:
                     try:
-                        port.data = image_to_cache.copy()
+                        port.data = copy.copy(image_to_cache)
                     except Exception as e:
                         raise ActivationError(f"ImageOperation returned invalid data for '{self.node_id}.{port_name}': {e}")
                 # else raise an error
@@ -316,7 +316,7 @@ class Node:
                 # if the image_operation output dictionary contains data then set the relevant output_port to a copy of the output
                 if parameter_to_cache is not None:
                     try:
-                        port.data = parameter_to_cache.copy()
+                        port.data = copy.copy(parameter_to_cache)
                     except Exception as e:
                         raise ActivationError(f"ImageOperation returned invalid data for '{self.node_id}.{port_name}': {e}")
   

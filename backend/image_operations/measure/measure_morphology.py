@@ -31,7 +31,7 @@ class MeasureMorphology(ImageOperation):
                                                                  user_input=True,
                                                                  ui_element="bool",
                                                                  ui_element_options={"default": True})},
-            output_parameter_metadata={"output_data": ParameterMetadata(data_policy=DataPolicy.Table)},
+            output_parameter_metadata={"output_data": ParameterMetadata(data_policy=DataPolicy.DataFrame)},
             )
         
             

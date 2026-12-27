@@ -57,9 +57,9 @@ class CalculateAutoThreshold(ImageOperation):
         if method not in threshold_methods.keys():
             raise ValueError(f"invalid threshold method provided")
 
-        threshold = threshold_methods[method](input_image[0][0]).astype(np.int64)           
+        threshold = threshold_methods[method](input_image[0][0])           
 
-        self.output_parameter = {"threshold": threshold}
+        self.output_parameter = {"threshold": int(threshold)}
 
     def MaxEntropy(self, image):
 

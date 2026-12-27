@@ -46,7 +46,7 @@ class ImageMetadata:
 
 # simple class to hold parameter inputs and outputs
 class ParameterMetadata:
-    allowed_formats = ["value", "array", "table"]
+    allowed_formats = ["value", "dataframe"]
     def __init__(self, data_policy, user_input = False, ui_element = None, ui_element_options = None):
         self.data_policy = data_policy
         self.user_input = user_input                    # flag for user input - if True, expect parameter via UI not through graph input

@@ -1,5 +1,4 @@
 import numpy as np
-import math
 import pandas
 from core.constants import DataPolicy
 
@@ -11,7 +10,7 @@ class BasePolicy:
     For conversions between classes, permitted_conversions or warned_conversions must be set, then override the default '_convert' function.
     Attempts to convert between classes where type conversions have not been explicitly coded will result in an error message."""
 
-    formats = ["value", "array", "table", "image"]
+    formats = ["value", "datafrane", "image"]
 
     policy_reference = None         # reference to this data type in DataType enum in constant.py
     dtype = None                    # default numpy equivalent data_type
@@ -24,7 +23,6 @@ class BasePolicy:
     warned_conversions = []         # list of other DataType classes this can be converted to, with a prompt to user
     default_lut_id = None           # the name of a default LUT for displaying this policy
     id = ""                         # id for UI
-    json = None                     # jsonable type for transfer to UI if np datatype
 
     @classmethod
     def validate(cls, val):
@@ -187,101 +185,43 @@ class ImageSegmented(BasePolicy):
         
 class ValueInt(BasePolicy):
     policy_reference = DataPolicy.ValueInt
-    description = "Data type to hold single variables as integers"
+    description = "Describes integer values used for user input"
     format = "value"
-    json = int
-    dtype = np.int64
+    dtype = int
     permitted_conversions = [DataPolicy.ValueFloat]
     colour = "#8800aa"
     id = "integer value"
 
-    @classmethod
-    def _convert(cls, value, data_policy):
-        if data_policy == DataPolicy.ValueFloat:
-            return data_policy.dtype(value).copy()
-        elif data_policy == DataPolicy.ValueInt:
-            return data_policy.dtype(value).copy()
-        else:
-            raise TypeError(f"ValueInt cannot be converted to type {data_policy}")
-
 class ValueFloat(BasePolicy):
     policy_reference = DataPolicy.ValueFloat
-    description = "Data type to hold single variables as floats"
-    dtype = np.float64
-    json = float
+    description = "Describes float values used for user input"
+    dtype = float
     format = "value"
     permitted_conversions = [DataPolicy.ValueInt]
     colour = "#8800aa"
     id = "float value"
-    @classmethod
-    def _convert(cls, value, data_policy):
-        if data_policy == DataPolicy.ValueInt:
-            return data_policy.dtype(np.round(value)).copy()
-        elif data_policy == DataPolicy.ValueFloat:
-            return data_policy.dtype(value).copy()
-        else:
-            raise TypeError(f"ValueFloat cannot be converted to type {data_policy}")
-
-class ArrayInt(BasePolicy):
-    policy_reference = DataPolicy.ArrayInt
-    description = "Data type to hold variables lists as ints"
-    dtype = np.int64
-    json = int
-    dcontainer = np.ndarray
-    format = "array"
-    permitted_conversions = [DataPolicy.ArrayFloat]
-    colour = "#44aa00"
-    id = "integer array"
-
-    @classmethod
-    def _convert(cls, value, data_policy):
-        if data_policy == DataPolicy.ArrayFloat:
-            return data_policy.dtype(value).copy()
-        elif data_policy == DataPolicy.ArrayInt:
-            return value.copy()
-        else:
-            raise TypeError(f"ArrayInt cannot be converted to type {data_policy}")
-
-class ArrayFloat(BasePolicy):
-    policy_reference = DataPolicy.ArrayFloat
-    description = "Data type to hold variables lists as floats"
-    dtype = np.float64
-    json = float
-    dcontainer = np.ndarray
-    format = "array"
-    permitted_conversions = [DataPolicy.ArrayInt]
-    colour = "#44aa00"
-    id = "float array"
-    @classmethod
-    def _convert(cls, value, data_policy):
-        if data_policy == DataPolicy.ArrayInt:
-            return data_policy.dtype(np.round(value)).copy()
-        elif data_policy == DataPolicy.ArrayFloat:
-            return value.copy()
-        else:
-            raise TypeError(f"ArrayFloat cannot be converted to type {data_policy}")
 
 class ValueString(BasePolicy):
     policy_reference = DataPolicy.ValueString
-    description = "Data type to hold strings"
+    description = "Describes string values used for user input"
     dtype = str
     format = "value"
     colour = "#d4aa00"
-    id = "string"
+    id = "string value"
 
 class ValueBool(BasePolicy):
     policy_reference = DataPolicy.ValueBool
-    description = "Data type to hold boolean values"
+    description = "Describes boolean values used for user input"
     dtype = bool
     format = "value"
     colour = "#d4aa00"
-    id = "bool"
+    id = "boolean value"
 
-class Table(BasePolicy):
-    policy_reference = DataPolicy.Table
-    description = "Pandas DataFrame to hold data tables"
+class DataFrame(BasePolicy):
+    policy_reference = DataPolicy.DataFrame
+    description = "Policy to describe data transferred through graph as a pandas DataFrame"
     dcontainer = pandas.DataFrame
     dtype = None
-    format = "table"
+    format = "dataframe"
     colour = "#000000"
-    id = "table"
+    id = "dataframe"

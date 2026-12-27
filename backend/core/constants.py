@@ -49,9 +49,7 @@ class DataPolicy(Enum):
     ValueFloat = auto()  
     ValueString = auto()
     ValueBool = auto()
-    ArrayFloat = auto()
-    ArrayInt = auto()
-    Table = auto()
+    DataFrame = auto()
 
     @classmethod
     def policies(cls) -> set:
