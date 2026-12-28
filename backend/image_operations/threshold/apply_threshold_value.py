@@ -9,6 +9,7 @@ from core.constants import DataPolicy
 import numpy as np
 import skimage as ski
 import math
+import pandas as pd
 
 version = "2.0.0"
 
@@ -35,7 +36,9 @@ class ApplyThresholdValue(ImageOperation):
 
             )
         
-        self.test_input_parameters = {"threshold": np.uint8(10)} 
+    test_data = {"threshold": pd.DataFrame(columns = ["threshold"], 
+                 index = pd.MultiIndex.from_tuples([(0,0),(0,1),(0,2),(0,3),(0,4),(1,0),(1,1),(1,2),(1,3),(1,4),(2,0),(2,1),(2,2),(2,3),(2,4)],names=["c","z"]), 
+                 data=[31,31,30,31,32,15,15,15,15,15,49,49,49,49,49])}
             
     def execute(self):
         """ get inputs from input dictionaries:"""
@@ -67,7 +70,7 @@ class ApplyThresholdValue(ImageOperation):
             data_c_values = threshold.index.unique('c').values
             data_z_values = threshold.index.unique('z').values
             # and the values for c and z in dataframe match image size:
-            if data_c_values == range(image_c_size) and data_z_values == range(image_z_size):
+            if np.array_equal(data_c_values, np.array(range(image_c_size))) and np.array_equal(data_z_values, np.array(range(image_z_size))):
                 # check threshold values are in range 0 - 255
                 if threshold["threshold"].values.max() > 255 or threshold["threshold"].values.min() < 0:
                     raise ValueError(f"invalid threshold value provided")
@@ -80,7 +83,7 @@ class ApplyThresholdValue(ImageOperation):
             # if c and z sizes dont match, return error
             else:
                 raise ValueError("'c' and 'z' dimensions in input DataFrame don't match input image")
-        # 
+
         else:
             raise ValueError("input DataFrame should include a single threshold value, or columns defining threshold 'c' and 'z' dimensions.")
 
