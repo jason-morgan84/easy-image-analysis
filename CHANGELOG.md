@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     * Note that the DataFrame DataPolicy checks the container (dcontainer = pandas.DataFrame), but not the contents. To avoid unexpected exceptions, ImageOperations receiving data should not explicitly check that the data received is the data expected. 
     * Array DataPolicies (ArrayInt, ArrayFloat) have been removed as redundant.
 - ImageOperation testing harness now includes any DataFrame output paramters in report.
+- Added ability to generate test data for ImageOperations with DataFrame inputs and centralised test data generation in generate_test_data.py.
 - For clarity, split graph_elements.py into node.py, port.py, connection.py
 
 ### ImageOperations

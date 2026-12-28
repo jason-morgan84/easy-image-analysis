@@ -61,9 +61,7 @@ ImageOperationDirectory (defined in image_operation_directory.py) holds a dictio
 2. They must not have imports that aren't in the permitted import list.
 3. They must have at least one image input defined in input_image_metadata.
 4. They must have at least one output defined (either in output_image_metadata or output_parameter_metadata).
-5. When executed with randomised sample data matching the input metadata, they must provide an output that matches the format of the output metadata.
-
-
+5. When executed with randomised sample data matching the input metadata, they must provide an output that matches the format of the output metadata (exceptions to this rule are described below).
 
 ![System Class Structure](/docs/image_operation_checking.svg)
 
@@ -217,7 +215,6 @@ In general, as long as the code only uses the permitted imports, doesn't generat
 
 The currently available input options for getting parameters from the user are:
 
-
 Integer (either slider or keyboard input):
 * ui_element should be "integer"
 * ui_element_options should include:
@@ -249,12 +246,14 @@ Text input:
 Check box:
 * ui_element should be "bool" 
 
-
-
-
 ## Testing ImageOperations
 
-To test your a new function, save it to the ImageOperations folder or a subfolder (note, folders for ImageOperations should not be nested more than a single folder deep). Then run in terminal (leaving function_folder blank if ImageOperation is not in a subfolder):
+ImageOperations are tested when imported. These tests can be repeated, with feedback, by running image_operation_tests, as described below. In general, these tests are carried out on *randomised* data, with key exceptions.
+1. For parameters defined as UI-inputs, the default value will be used.
+2. For data parameters passed through the graph as a DataFrame, default values do not exist and randomised values can't be realistically generated. For functions in this group to be tested, test values for each DataFrame should be defined in the ImageOperation as a dictionary test_data, with keys matching the relevant input parameter metadata.
+3. In functions in exception 2, where DataFrame inputs must match a relevant image input, include "no_random_tests = True". This will instead test your data on sample biological data in the "backend/images" folder.
+
+To test a new function, save it to the ImageOperations folder or a subfolder (note, folders for ImageOperations should not be nested more than a single folder deep). Then run in terminal (leaving function_folder blank if ImageOperation is not in a subfolder):
 ```
 python core/image_operation_tests.py function_name function_folder
 ```
@@ -264,7 +263,6 @@ This test function will test the ImageOperation on sample biological data transf
 The test function will carry out the same checks made during ImageOperation import by ImageOperationDirectory. A text file will be provided in image_operations/image_operation_test_output describing which of these tests were passed and which were failed.
 
 In these tests, a randomised data set is provided to the ImageOperation to test its function and output, followed by a real sample image adjusted to match your input image metadata. The outputted image(s) can be found in image_operations/image_operation_test_output.
-
 
 ## ImageOperation failure
 
