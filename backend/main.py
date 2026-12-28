@@ -69,6 +69,10 @@ app = FastAPI()
 update_response_queue = asyncio.Queue()
 main_loop = None
 
+# set up aysncio lock to debounce repeated update_graph calls and update_pending to make sure the last update_graph call isn't blocked by a lock
+update_graph_lock = asyncio.Lock()
+update_graph_pending = False
+
 # get_workflow function to return workflow for overriding durign unit testing
 def get_workflow() -> WorkFlow:
     return workflow
@@ -129,7 +133,7 @@ async def get_new_node(request: Request,
     # check node added
     if id in wf.nodes.keys() and wf.nodes[id].image_operation.id == image_operation_id:
         try:
-            background_tasks.add_task(update_graph,wf)
+            background_tasks.add_task(update_graph_locker, wf)
         except Exception as e:
             print(f"failed to create background task: {e}")
         output = {"status": "completed",
@@ -192,7 +196,7 @@ async def get_add_connection(request: Request,
 
     if new_connection_id in wf.connections.keys():
         try:
-            background_tasks.add_task(update_graph,wf)
+            background_tasks.add_task(update_graph_locker, wf)
         except Exception as e:
             print(f"failed to create background task: {e}")
 
@@ -222,9 +226,6 @@ async def get_set_params(request: Request,
     # edit node
     wf.edit_node(node_id, values)
 
-    # get any new error messages   
-
-
     # validates that port that should have been changed has a value matching what it should have been changed to
     validated = True
     for key, value in values.items():
@@ -238,7 +239,7 @@ async def get_set_params(request: Request,
     error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
     if validated:
         try:
-            background_tasks.add_task(update_graph,wf)
+            background_tasks.add_task(update_graph_locker, wf)
         except Exception as e:
             print(f"failed to create background task: {e}")
         return{"status": "completed", "node": node_id, "downstream_nodes": wf.get_downstream_nodes(node_id)}
@@ -549,20 +550,43 @@ async def stream_update_response(request: Request):
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
+# small helper function to make sure update_graph isn't called concurrently, which can result in unexpected errors running ImageOperations
+async def update_graph_locker(wf):
+    global update_graph_pending
+
+    # if update_graph is currently locked, set update_graph_pending as True but don't actually add an update to the queue
+    if update_graph_lock.locked(): 
+        update_graph_pending = True
+
+    # if the graph isn't locked
+    else:
+        async with update_graph_lock:
+            while True:
+                # set update_graph_pending to false before updating
+                update_graph_pending = False 
+                await asyncio.to_thread(update_graph, wf)
+
+                # if update_graph_pending is still true (ie, function hasn't been called again while running), break, else continue in loop
+                if not update_graph_pending:
+                    break
+
 # used in background_tasks to run update_graph while catching error messages and sending to error queue to send to UI
 def update_graph(wf):
     # get log length
     log_length = len(wf.workflow_logger)
+
     updated_nodes = wf.update_graph()
 
     # get any new error messages
     error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
 
     if main_loop is not None:
+        pass
         # if error list exists and main SSI loop exists, push error_list to queue if it exists, else push completed and updated nodes
         main_loop.call_soon_threadsafe(update_response_queue.put_nowait, 
-                                       {"status": "failed", "errors": error_list, "downstream_nodes": updated_nodes} if error_list 
-                                       else {"status": "completed", "downstream_nodes": updated_nodes})
+                                    {"status": "failed", "errors": error_list, "downstream_nodes": updated_nodes} if error_list 
+                                    else {"status": "completed", "downstream_nodes": updated_nodes})
+
 
 
 if __name__ == "__main__":
