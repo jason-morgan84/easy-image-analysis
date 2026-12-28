@@ -4,7 +4,7 @@ from core.shape import Shape
 from core.constants import DataPolicy
 from core.image_operation import ImageOperation
 from core.metadata import ImageMetadata, ParameterMetadata
-from core.data_checks import sample_data
+from core.generate_test_data import sample_data
 import types
 
 
@@ -55,7 +55,9 @@ def test_metadata_setters_wrong_metadata(attribute,metadata, message):
                              ("output_image",test_image_data_imageint,"output_image_metadata",{"output1": test_image_metadata_imageint},"expected data 'output_image' to be dictionary" ),
                              ("input_parameter",test_parameter_data_valueint,"input_parameter_metadata",{"input2":test_parameter_metadata_valueint},"expected data 'input_parameter' to be dictionary"),
                              ("output_parameter",test_parameter_data_valueint,"output_parameter_metadata",{"output2":test_parameter_metadata_valueint},"expected data 'output_parameter' to be dictionary")
-                         ])
+                         ],
+                         ids=["input_image","output_image","input_parameter","output_parameter"])
+
 def test_data_setters_not_dictionary(data_attribute, data, metadata_attribute, metadata, message):
     test_image_operation = ImageOperation(name="Test",
                 id="test",

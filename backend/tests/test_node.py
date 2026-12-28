@@ -5,7 +5,7 @@ from core.node import Node
 from core.error_handling import ActivationError
 from core.image_operation import ImageOperation
 from core.constants import DataPolicy
-from core.data_checks import sample_data
+from core.generate_test_data import sample_data
 from core.shape import Shape
 from core.metadata import ImageMetadata, ParameterMetadata
 import types

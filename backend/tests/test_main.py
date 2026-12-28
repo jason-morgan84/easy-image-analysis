@@ -6,7 +6,7 @@ from core.workflow import WorkFlow
 from core.metadata import ImageMetadata, ParameterMetadata
 from core.image_operation_directory import ImageOperationDirectory
 from core.data_policies import DataPolicy
-from core.data_checks import sample_data
+from core.generate_test_data import sample_data
 import numpy as np
 import base64
 import io

@@ -52,7 +52,10 @@ class Shape:
           return Shape(c = self.c, z = self.z, y = self.y, x = self.x)
 
      def copy(self):
-        return copy.copy(self)
+          return copy.copy(self)
+
+     def to_list(self):
+          return [self.c,self.z,self.y,self.x]
 
      # translates back and forward between dimension name and dimension index
      @classmethod

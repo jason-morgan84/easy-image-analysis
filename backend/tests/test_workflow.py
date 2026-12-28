@@ -1,15 +1,11 @@
 import pytest
 from core.workflow import WorkFlow, transpose
 from core.image_operation_directory import ImageOperationDirectory
-from core.image_operation import ImageOperation
 from core.constants import DataPolicy
-from core.connection import Connection
-from core.port import Port
 import copy
 from core.shape import Shape
-from core.data_checks import sample_data
+from core.generate_test_data import sample_data
 import core.io_image_operations
-import numpy as np
 
 # provide image_operation_directory arguement which is not ImageOperationDirectory class
 def test_initialise_not_image_operation_directory():

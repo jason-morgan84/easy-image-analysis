@@ -2,7 +2,7 @@ import pytest
 import numpy as np
 from core.constants import DataPolicy
 from core.data_policies import ImageInt, ImageFloat, ImageBinary, ValueInt, ValueFloat, DataFrame, ValueBool, ValueString
-from core.data_checks import sample_data
+from core.generate_test_data import sample_data
 
 """test validate class"""
 # test image or array formatted class without np.array

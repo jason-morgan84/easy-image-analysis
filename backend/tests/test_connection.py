@@ -4,7 +4,7 @@ import pytest
 from core.metadata import ParameterMetadata
 from core.error_handling import ConnectionError
 from core.constants import DataPolicy
-from core.data_checks import sample_data
+from core.generate_test_data import sample_data
 
 sample_metadata = ParameterMetadata(data_policy=DataPolicy.ValueInt)
 # Input not Port class

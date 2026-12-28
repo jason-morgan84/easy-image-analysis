@@ -5,11 +5,9 @@ import pkgutil
 import os
 import sys
 from core.error_handling import log, VersionError
-from core.data_checks import sample_data, check_data_dictionary_value
-from core.metadata import ParameterMetadata
+from core.generate_test_data import generate_test_data
 import ast
 import inspect
-import numpy as np
 
 class ImageOperationDirectory():
     """Key constants for importing ImageOperations"""
@@ -138,7 +136,10 @@ class ImageOperationDirectory():
 
                 """test code to ensure it runs and gives expected output given sample input"""
                 try:
-                    self.test_function(imported_function)
+                    generated_data = generate_test_data(imported_function)
+                    setattr(imported_function,"input_image", generated_data["images"])
+                    setattr(imported_function,"input_parameter",generated_data["parameters"])
+                    imported_function.run_code()
                 except Exception as e:
                     raise ImportError(f"failed module testing: {e}")
                 
@@ -191,74 +192,7 @@ class ImageOperationDirectory():
 
         # if dictionaries exist, their format will have been checked by ImageOperation clas      
 
-    def test_function(self, function, input_image_dictionary = None):
-        """tests functions by providing sample inputs (given requested input data_policy, shape etc). Actual outputs are checked in ImageOperation.run_code and any
-        errors will be chained here, then to input_list function where they're logged."""
-        # default values for each image dimension if function is indifferent to shape in that dimension
-        default_c = 3
-        default_z = 4
-        default_y = 50
-        default_x = 50
-        image_shape = [0,0,0,0]
 
-        input_images = {}
-        input_parameters = {}
-        #loops through input images
-        if not input_image_dictionary:
-            for key, value in function.input_image_metadata.items():
-                # gets data_policy of input image
-                image_data_policy = value.data_policy
-
-
-                # calculates dimensions of shape for pixel_array based on input_image shape and image_map arguements
-                image_shape[value.image_map.c] = default_c if value.image_shape_constraints.c == -1 else value.image_shape_constraints.c
-                image_shape[value.image_map.z] = default_z if value.image_shape_constraints.z == -1 else value.image_shape_constraints.z
-                image_shape[value.image_map.y] = default_y if value.image_shape_constraints.y == -1 else value.image_shape_constraints.y
-                image_shape[value.image_map.x] = default_x if value.image_shape_constraints.x == -1 else value.image_shape_constraints.x
-
-                # uses type.sample_data to set pixel_array as an array of the correct shape and data_policy of 0s
-                input_images[key] = sample_data(data_policy=image_data_policy,
-                                                shape = image_shape,
-                                                zero = False)
-        else:
-            input_images = input_image_dictionary
-
-        setattr(function,"input_image", input_images)
-
-        # gets test_input_parameter from image_operation
-        # check if test input parameters have been passed
-        # new logic:
-        # loop through input_parameter_metadata
-        # for each parameter, check if its a user input
-        # if its a user input, get respective default value
-        # if its not, generate a random value that matches data_policy
-        # set value
-
-        if function.input_parameter_metadata is not None:
-            input_parameter = {}
-            for key, value in function.input_parameter_metadata.items():
-                if value.user_input:
-                    if value.data_policy.format == "array":
-                        input_parameter[key] = np.array(value.ui_element_options["default"], value.data_policy.dtype)
-                    else:
-                        input_parameter[key] = value.data_policy.dtype(value.ui_element_options["default"])
-                else:
-                    input_parameter[key] = sample_data(data_policy=value.data_policy)
-
-            # check if generated input parameters are valid
-            try:
-                check_data_dictionary_value(data = input_parameter, 
-                                            metadata=function.input_parameter_metadata,
-                                            metadata_type=ParameterMetadata,
-                                            identifier = "input_parameter")
-            except Exception as e:
-                raise RuntimeError(f"error in test parameter data for function: {e}")
-
-            setattr(function,"input_parameter",input_parameter)
-       
-        
-        function.run_code()
-        return function.output_image, function.output_parameter
 
 
 

@@ -2,7 +2,6 @@ from core.image_operation_directory import ImageOperationDirectory
 from core.workflow import WorkFlow
 from core.frontend_operations import FrontendTypeDescription, create_frontend_node_description, create_image
 from core.constants import DataPolicy, log_file
-from core.data_checks import sample_data
 from core.metadata import ParameterMetadata
 from fastapi import FastAPI, Request, BackgroundTasks, Depends
 from fastapi.responses import StreamingResponse

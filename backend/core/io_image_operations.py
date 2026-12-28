@@ -4,8 +4,9 @@ from core.shape import Shape, transpose
 from core.constants import DataPolicy, project_root_dir, backend_path
 import tifffile
 from core.error_handling import ExportError
-from core.data_checks import sample_data
 import os
+import numpy as np
+import skimage as ski
 
 
 class LoadImage(ImageOperation):
@@ -103,6 +104,41 @@ class LoadImage(ImageOperation):
         try:
             self.run_code()
             return self.output_image["output"]
+        except Exception as e:
+            raise ImportError(f"failed to load image {path}: {e}")
+
+    def load_image_float(self, path, shape):
+        self.input_parameter = {"path": path, "shape": shape}
+        try:
+            self.run_code()
+            float_image = np.float64(self.output_image["output"]/255)
+            return float_image
+        except Exception as e:
+            raise ImportError(f"failed to load image {path}: {e}")
+
+    def load_image_binary(self, path, shape):
+        self.input_parameter = {"path": path, "shape": shape}
+        try:
+            self.run_code()
+            # convert to 0-1
+            binary_image = np.uint8(self.output_image["output"]/255)
+            return binary_image
+        except Exception as e:
+            raise ImportError(f"failed to load image {path}: {e}")
+
+    def load_image_segmented(self, path, shape):
+        self.input_parameter = {"path": path, "shape": shape}
+        try:
+            self.run_code()
+            # convert to 0-1
+            binary_image = self.output_image["output"]/255
+
+            # segment binary image
+            segmented_image = np.zeros_like(binary_image, np.uint8)
+            for z, z_slice in enumerate(binary_image[0]):
+                segmented_image[0][z] = ski.morphology.label(z_slice, connectivity = 1)
+            
+            return segmented_image
         except Exception as e:
             raise ImportError(f"failed to load image {path}: {e}")
 

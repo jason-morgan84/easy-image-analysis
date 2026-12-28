@@ -4,18 +4,15 @@ import sys
 # Ensures the 'backend' folder is always on Python's search path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from core.image_operation_directory import ImageOperationDirectory
-from core.data_checks import check_data_dictionary_value, check_metadata_dictionary, check_data_dictionary, sample_data
-from core.metadata import ImageMetadata, ParameterMetadata
-from core.io_image_operations import LoadImage, SaveImage, LoadImageBinary
-from core.constants import DataPolicy, project_root_dir, backend_path
-from core.shape import Shape, transpose
+from core.data_checks import check_data_dictionary_value, check_metadata_dictionary, check_data_dictionary
+from core.io_image_operations import SaveImage
+from core.constants import DataPolicy, backend_path
 from core.error_handling import ExportError
-import skimage as ski
+from core.image_operation_directory import ImageOperationDirectory
+from core.generate_test_data import generate_test_data
 import os
 import traceback
 import copy
-import numpy as np
 import pandas
 
 test_image_location = os.path.join(backend_path, "images")
@@ -70,8 +67,6 @@ def test_image_operation(image_operation_name, image_operation_folder, sample_im
     #global import_function_errors
     # carry out pre-import tests:
     function_errors = copy.deepcopy(import_function_errors)
-
-    
     error_text = None
     imported_function = None
     test_results = None
@@ -95,7 +90,10 @@ def test_image_operation(image_operation_name, image_operation_folder, sample_im
         # test imported function on sample data
         test_results = TestItem("Module tested with sample data")
         try:
-            test_sample_data(imported_function)
+            generated_data = generate_test_data(imported_function, randomised_images=False)
+            setattr(imported_function,"input_image", generated_data["images"])
+            setattr(imported_function,"input_parameter",generated_data["parameters"])
+            imported_function.run_code()
             test_results.results = "Pass"
         except Exception as sample_data_exception:
             error_text = traceback.format_exc()
@@ -126,8 +124,6 @@ def test_image_operation(image_operation_name, image_operation_folder, sample_im
                 lines.append(f"{"\t"*n}└─> {section}\n")
                 lines.append("\n")
     lines.append("* where present\n")
-
-
     
     # give path to saved output image/give output parameter data for test image
     if test_results:
@@ -150,72 +146,18 @@ def test_image_operation(image_operation_name, image_operation_folder, sample_im
     with open(os.path.join(test_image_output_location, f"test_{image_operation_name}.txt"), "w", encoding="utf-8") as file:
         file.writelines(lines)
 
+    # saves any output images
+    if imported_function and imported_function.output_image:
+        try:
+            for key, value in imported_function.output_image.items():
+                image_to_save = imported_function.output_image_metadata[key].data_policy._convert(value = value, data_policy=DataPolicy.ImageInt)
+                SaveImage().save_image(image = image_to_save, 
+                                    path = os.path.join(test_image_output_location, imported_function.id +"_"+ key + "_output.tif"))
+                print(os.path.join(test_image_output_location, imported_function.id +"_"+ key + "_output.tif"))
+        except Exception as e:
+            raise(ExportError(f"error saving image '{key}': {e}"))
+
     return function_errors
-
-# uses the same image test used for testing an imported ImageOperation (ImageOperationDirectory.test_function)
-def test_sample_data(imported_function):
-    if imported_function:
-        input_image = {}
-        # first modifies sample image data to function requirements
-        for key, value in imported_function.input_image_metadata.items():
-            # load input image(s) that matches image_type (binarised or non-binarised) and adjust to image data_policy
-            if value.data_policy == DataPolicy.ImageBinary:
-                image = LoadImageBinary().load_image(os.path.join(test_image_location, "test_image_binary.tif"), shape = "ZYX")
-            elif value.data_policy == DataPolicy.ImageSegmented:
-                loaded_image = LoadImageBinary().load_image(os.path.join(test_image_location, "test_image_binary.tif"), shape = "ZYX")
-                image = np.zeros_like(loaded_image, np.uint8)
-                for z, z_slice in enumerate(loaded_image[0]):
-                    image[0][z] = ski.morphology.label(z_slice, connectivity = 1)
-            else:
-                image = LoadImage().load_image(path = os.path.join(test_image_location, "test_image_8bit.tif"), shape = "ZCYX")
-                if value.data_policy == DataPolicy.ImageFloat:
-                    image = DataPolicy.ImageInt.to(data_policy=DataPolicy.ImageFloat, value=image)
-
-            # adjust to shape
-            shape = {}
-            shape["c"], shape["z"], shape["y"], shape["x"] = image.shape
-            
-            for dimension in Shape.dimensions:
-                if value.image_shape_constraints[dimension] != -1:
-                    shape[dimension] = value.image_shape_constraints[dimension]
-
-
-            image = image[0:shape["c"], 0:shape["z"], 0:shape["y"], 0:shape["x"]]
-            image = transpose(value=image,
-                              current_shape=Shape(c=0,z=1,y=2,x=3),
-                              new_shape=value.image_map)
-
-
-            # add to image dictionary
-            input_image[key] = image.copy()
-       
-        # then checks input image
-        try:
-            check_data_dictionary_value(data = input_image,
-                                        metadata=imported_function.input_image_metadata,
-                                        metadata_type=ImageMetadata,
-                                        identifier = "input_image")
-        except Exception as e:
-            raise RuntimeError(f"error creating test image data for function: {e}")
-
-        # then tests imported function with given image dictionary
-        try:
-            output_image, output_parameter = ImageOperationDirectory().test_function(function=imported_function, 
-                                                                                        input_image_dictionary = input_image)
-           
-        except Exception as e:
-            raise RuntimeError(f"function fails to run with sample data: {e}")
-                                               
-        # and saves the output image
-        if output_image:
-            try:
-                for key, value in output_image.items():
-                    image_to_save = imported_function.output_image_metadata[key].data_policy._convert(value = value, data_policy=DataPolicy.ImageInt)
-                    SaveImage().save_image(image = image_to_save, 
-                                        path = os.path.join(test_image_output_location, imported_function.id +"_"+ key + "_output.tif"))
-                    print(os.path.join(test_image_output_location, imported_function.id +"_"+ key + "_output.tif"))
-            except Exception as e:
-                raise(ExportError(f"error saving image '{key}': {e}"))
 
 if __name__ == "__main__":
     import sys
@@ -225,3 +167,4 @@ if __name__ == "__main__":
     print(f"Testing {folder}\\{name}")
     results = test_image_operation(name, folder)
     print(f"Test complete for '{name}'. Output report generated.")
+

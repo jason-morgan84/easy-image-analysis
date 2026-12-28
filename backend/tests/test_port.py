@@ -3,7 +3,7 @@ import numpy as np
 from core.constants import DataPolicy
 from core.shape import Shape
 from core.port import Port
-from core.data_checks import sample_data
+from core.generate_test_data import sample_data
 from core.metadata import ParameterMetadata, ImageMetadata
 
 """port_id setter"""

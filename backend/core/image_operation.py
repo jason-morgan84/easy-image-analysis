@@ -4,7 +4,6 @@ import numpy as np
 import copy
 import inspect
 
-
 class ImageOperation:
     def __init__(self, 
                  name,
@@ -245,7 +244,6 @@ class ImageOperation:
         except OSError:
             # avoids errors where core IO ImageOperations have no .py source when compiled
             pass
-
 
 
    

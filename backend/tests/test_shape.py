@@ -2,7 +2,7 @@ import pytest
 import numpy as np
 from core.shape import Shape, transpose
 from core.constants import DataPolicy
-from core.data_checks import sample_data
+from core.generate_test_data import sample_data
 
 
 """test Shape class"""
