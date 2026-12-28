@@ -29,18 +29,6 @@ Details of complete Backend and frontend unit testing.
 | Output value | Output value matches dtype arguement following implicit conversion (dtype(value))| Test pass| Test fail |
 | Value drift | Carry out repeated conversions between data types| No drift in values| Drift in values |
 
-**sample_data**
-|Component  | Test  | Expected Outcome  | Undesired Outcome |
-|:--        |:--    |:--                |:--                |  
-|dtype checks | Input value of non DataType type    |Type error |Value accepted| 
-|shape checks | Shape passed, but not as np.array, tuple or list   |Type error |Value accepted| 
-|shape checks | Shape passed, but not as array of integers   |Type error |Value accepted| 
-|type checks| Input value of DataType type | Output of expected type | Output of different type|
-|shape checks | For array dtype, does output have expected shape with randomized values | Shape matches shape arguement | shape doesn't match shape arguement|
-|shape checks | For array dtype, does output have expected shape with 0 values | Shape matches shape arguement | shape doesn't match shape arguement|
-|value constraint check | For array dtype with min, max values, do random values conform to min and max | values conform | values out of range/value error from underlying type |
-|output type checks| Check that output types match expecations for numpy = True and numpy = False | Correct outout types | incorrect output types |
-
 ### 1.1.2 Shape
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                |  
@@ -84,10 +72,41 @@ Details of complete Backend and frontend unit testing.
 |ui_element_options| test user_input true without user_interface_optoins default value| Value error: ui_element_options missing 'default' dictionary item for user_input |
 |ui_element_options| test user_input true without incompatible user_interface_optoins default value| Value error: ui_element_options default value of incompatible type |
 
+## 1.3 - generate_test_data.py
 
-## 1.3 – Backend Excecution Classes
+### 1.3.1 sample_data()
 
-### 1.3.1 data_checks.py
+|Component  | Test  | Expected Outcome  | Undesired Outcome |
+|:--        |:--    |:--                |:--                |  
+|dtype checks | Input value of non DataType type    |Type error |Value accepted| 
+|shape checks | Shape passed, but not as np.array, tuple or list   |Type error |Value accepted| 
+|shape checks | Shape passed, but not as array of integers   |Type error |Value accepted| 
+|type checks| Input value of DataType type | Output of expected type | Output of different type|
+|shape checks | For array dtype, does output have expected shape with randomized values | Shape matches shape arguement | shape doesn't match shape arguement|
+|shape checks | For array dtype, does output have expected shape with 0 values | Shape matches shape arguement | shape doesn't match shape arguement|
+|value constraint check | For array dtype with min, max values, do random values conform to min and max | values conform | values out of range/value error from underlying type |
+|output type checks| Check that output types match expecations for numpy = True and numpy = False | Correct outout types | incorrect output types |
+
+## 1.3.2 - generate_test_data
+
+|Component  | Test  | Expected Outcome  |
+|:--        |:--    |:--                |
+|sample images|Function requiring sample 8-bit int image|Image loaded<br>Image has expected shape|
+|sample images|Function requiring sample 8-bit float image|Image loaded<br>Image has expected shape|
+|sample images|Function requiring sample binary image|Image loaded<br>Image has expected shape|
+|sample images|Function requiring sample segmented image|Image loaded<br>Image has expected shape|
+|sample images|Function requiring transposition|Image loaded<br>Image has expected shape|
+|sample parameters|Function with DataFrame parameter and test_data|test_data used as expected|
+|sample parameters|Function with Value parameter and test_data|test_data used as expected|
+|sample parameters|Function with DataFrame parameter and no test_data|TypeError - random data could not be created for parameter|
+|sample parameters|Function with Value parameter and user_input|Default parameter created as expected|
+|sample parameters|Function with Value parameter and no user_input|Randomised parameter created as expected|
+
+
+
+## 1.4 – Backend Excecution Classes
+
+### 1.4.1 data_checks.py
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                |  
 |check_metadata| send metadata not as dictionary | TypeError: expected to be dictionary|No error|
@@ -99,8 +118,7 @@ Details of complete Backend and frontend unit testing.
 |check_data\check_type|set data where the dtype does not match dtype defined in metadata|TypeError: dictionary value of incorrect type|No Error|
 |check_data\check_image_shape|set image where the shape does not match shape defined in metadata|ValueError: image shape does not match metadata| No Error|
 
-
-### 1.3.2 ImageOperation
+### 1.4.2 ImageOperation
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                |  
 |input_image_metadata setter| check input_image_metadata exists (input_image_metadata) | ValueError: for ImageOperation, input_metadata is required| No error|
@@ -125,7 +143,7 @@ Details of complete Backend and frontend unit testing.
 |run_code|Code provided returns an parameter with array type that doesn't match metadata|TypeError:dictionary value of incorrect type| No error given |
 
 
-### 1.3.3 ImageOperationDirectory
+### 1.4.3 ImageOperationDirectory
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                |  
 |ImportList|Import ImageOperation with correct category| Correct category saved to ImageOperation | Incorrect category|
@@ -148,9 +166,9 @@ Details of complete Backend and frontend unit testing.
 |ImportConstraints|Import an ImageOperation with unacceptable import|  ImageOperation rejected and reported | ImageOperation accepted|
 |ImportConstraints|Import an ImageOperation with acceptable import|  ImageOperation imported | ImageOperation accepted|
 
-## 1.4 Backend Interface Classes
+## 1.5 Graph Element Classes
 
-### 1.4.1 Port Class
+### 1.5.1 Port Class
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                | 
 |port_id setter |create port without port_id | ValueError: "port_id required for port instantiation" | No error|
@@ -167,13 +185,13 @@ Details of complete Backend and frontend unit testing.
 * this error should be impossible to generate given current structure of Shape, it will give an error from Shape class instead. Leave in case of future changes to Shape class
 ** This error should also be impossible to generate given current structure of Metadata classes, wil give an error from ImageMetadata or ParameterMetadata instead.
 
-### 1.4.2 Connection Class
+### 1.5.2 Connection Class
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                | 
 | source_port     |source_port not Port class|Type error|source_port accepted|
 | target_port |target_port not Port class|Type error|target_port accepted|
 
-### 1.4.2 Node Class
+### 1.5.2 Node Class
 |Component  | Test  | Expected Outcome  | Undesired Outcome |
 |:--        |:--    |:--                |:--                | 
 | image_operation setter     |Provide image_operation thats not ImageOperation class|Type error|Input accepted|
@@ -195,7 +213,7 @@ Details of complete Backend and frontend unit testing.
 | port activation <br> post-tests | ~~Activate node where an ImageOperation output_parameter does not contain value ~~| ActivationError| node activates|
 * final two unit tests removed because this situation raises an error in ImageOperation which will result in it failing at the import stage
 
-## 1.5 WorkFlow Class
+## 1.6 WorkFlow Class
 
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
@@ -303,8 +321,8 @@ Details of complete Backend and frontend unit testing.
 |update_graph | create graph with single source. create nodes to select single channel then parallel routes. One z-projecting the image and calcuating a triangle threshold, the other taking the threshold and applying it to all z-slices, then saving output image | all nodes run<br> no errors <br> output image as expected |
 
 
-## 1.6 Hardcoded ImageOperations
-### 1.6.1 LoadImage
+## 1.7 Hardcoded ImageOperations
+### 1.7.1 LoadImage
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 |import image|non-tif path|ImportError: loading of non .tif files not currently implemented|
@@ -317,15 +335,15 @@ Details of complete Backend and frontend unit testing.
 |shape checking|import image with dimensions not in order CZYX| output image has dimensions in order CZYX|
 |output image|import image that should work|output image matches image expectations|
 
-### 1.6.2 SaveImage
+### 1.7.2 SaveImage
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 |check path |Non-tif save path| ExportError: saving of non .tif files not currently implemented|
 |check path |invalid save path| ExportError: failed saving image|
 |save image|try to save valid image to valid path|image saved as expected|
 
-## 1.7 Backend/Frontend functions
-### 1.7.1 import_lut
+## 1.8 Backend/Frontend functions
+### 1.8.1 import_lut
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 |test for png   | import non-png file | logged: lut file not imported as not .png <br> file not imported |
@@ -334,7 +352,7 @@ Details of complete Backend and frontend unit testing.
 |test png size   | import 1 x 128 pixel png | logged: discarded as not correct shape <br> file not imported |
 |import_lut  | imports expected number of luts correctly | expected number of luts imported |
 
-### 1.7.2 create_image
+### 1.8.2 create_image
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 |check input image  | send in non np.ndarray| TypeError: expected input_image as np.ndarray |
@@ -359,14 +377,14 @@ Details of complete Backend and frontend unit testing.
 |overlay|send in overlay with incorrect LUT| get error but image still created|
 
 
-### 1.7.3 create_frontend_node_description
+### 1.8.3 create_frontend_node_description
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 | check input | send in input not as image_operation | TypeError: expected image_operation type|
 |test output| send in corect input | output as expected|
 |test output| send in input where a dictionary key is not JSON serialisable | ValueError |
 
-### 1.7.4 main.py
+### 1.8.4 main.py
 |Component  | Test  | Expected Outcome  | 
 |:--        |:--    |:--                |
 |get_operations|test normal function | status_code = 200 <br> response is a dictionary <br> dictionary has right length <br> dictionary contains all ImageOperations|
