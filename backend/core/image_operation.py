@@ -1,6 +1,7 @@
 from core.metadata import ImageMetadata, ParameterMetadata
 from core.data_checks import check_metadata_dictionary, check_data_dictionary, check_data_dictionary_value
 import numpy as np
+import pandas as pd
 import copy
 import inspect
 
@@ -215,8 +216,12 @@ class ImageOperation:
 
         if self.input_parameter is not None:
             for key, value in self.input_parameter.items():
-                if not isinstance(value,np.ndarray) and value != current_input_parameter[key]:
-                    input_changed = True
+                if isinstance(value,np.ndarray): 
+                    if not np.array_equal(value,current_input_parameter[key]): input_changed = True
+                elif isinstance(value,pd.DataFrame):
+                    if not value.equals(current_input_parameter[key]): input_changed = True
+                else:
+                    if value != current_input_parameter[key]: input_changed = True
                 if isinstance(value,np.ndarray) and not np.array_equal(value,current_input_parameter[key]):
                     input_changed = True
 
