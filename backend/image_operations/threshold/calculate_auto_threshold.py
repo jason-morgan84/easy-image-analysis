@@ -58,8 +58,8 @@ class CalculateAutoThreshold(ImageOperation):
         if method not in threshold_methods.keys():
             raise ValueError(f"invalid threshold method provided")
 
-        output_data = pd.DataFrame(columns = ["z","segment","threshold"])
-        output_data = output_data.set_index(["z","segment"])
+        output_data = pd.DataFrame(columns = ["c","z","threshold"])
+        output_data = output_data.set_index(["c","z"])
         
         for c, channel in enumerate (input_image):
             for z, slice in enumerate (channel):
