@@ -91,16 +91,16 @@ Details of complete Backend and frontend unit testing.
 
 |Component  | Test  | Expected Outcome  |
 |:--        |:--    |:--                |
-|sample images|Function requiring sample 8-bit int image|Image loaded<br>Image has expected shape|
-|sample images|Function requiring sample 8-bit float image|Image loaded<br>Image has expected shape|
-|sample images|Function requiring sample binary image|Image loaded<br>Image has expected shape|
-|sample images|Function requiring sample segmented image|Image loaded<br>Image has expected shape|
-|sample images|Function requiring transposition|Image loaded<br>Image has expected shape|
-|sample parameters|Function with DataFrame parameter and test_data|test_data used as expected|
-|sample parameters|Function with Value parameter and test_data|test_data used as expected|
-|sample parameters|Function with DataFrame parameter and no test_data|TypeError - random data could not be created for parameter|
-|sample parameters|Function with Value parameter and user_input|Default parameter created as expected|
-|sample parameters|Function with Value parameter and no user_input|Randomised parameter created as expected|
+|generate images|Function requiring sample 8-bit int image|Image loaded<br>Image has expected shape|
+|generate images|Function requiring sample 8-bit float image|Image loaded<br>Image has expected shape|
+|generate images|Function requiring sample binary image|Image loaded<br>Image has expected shape|
+|generate images|Function requiring sample segmented image|Image loaded<br>Image has expected shape|
+|generate images|Function requiring transposition|Image loaded<br>Image has expected shape|
+|generate parameters|Function with DataFrame parameter and test_data|test_data used as expected|
+|generate parameters|Function with Value parameter and test_data|test_data used as expected|
+|generate parameters|Function with DataFrame parameter and no test_data|TypeError - random data could not be created for parameter|
+|generate parameters|Function with Value parameter and user_input|Default parameter created as expected|
+|generate parameters|Function with Value parameter and no user_input|Randomised parameter created as expected|
 
 
 

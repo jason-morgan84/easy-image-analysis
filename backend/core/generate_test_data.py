@@ -36,7 +36,7 @@ def sample_data(data_policy, shape = None, zero = False):
             range = max - min
             random_array = np.random.random(size = shape) # gives random array between 0 and 1 of desired shape
             random_array = (random_array * range) + min # gets array between min and max values
-            output = data_policy.dtype(random_array)
+            output = data_policy.dtype(random_array) if data_policy.dtype != np.uint8 else data_policy.dtype(np.round(random_array,0))
             return output
     else:
         if zero:
@@ -120,7 +120,7 @@ def generate_test_data(imported_function, randomised_images = True):
                     TypeError(f"random data could not be created for parameter '{key}': {e}")
             # otherwise, return error
             else:
-                raise ValueError(f"test data could not be created for parameter '{key}")
+                raise ValueError(f"test data could not be created for parameter '{key}'")
         # check if generated input parameters are valid
         try:
             check_data_dictionary_value(data = input_parameters, 
