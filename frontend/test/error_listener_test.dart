@@ -44,7 +44,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     // sets up MyHomePage widget
-    tester.binding.attachRootWidget(const MainView());
+    tester.binding.attachRootWidget(const MainWindow());
     await tester.pump();
 
     // push data to sseStremController

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:frontend/error_dialogue.dart';
+import 'package:frontend/menu_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:frontend/image_canvas.dart';
@@ -106,7 +107,7 @@ void main() async {
       return AppExitResponse.exit;
     },
   );
-  runWidget(const MainView());
+  runWidget(const MainWindow());
 }
 
 /// Exits the application when the user closes the window.
@@ -118,16 +119,16 @@ class ExitOnCloseDelegate with WindowControllerDelegate {
 }
 
 /// Displays a window and owns its [WindowController].
-class MainView extends StatefulWidget {
-  const MainView({super.key});
+class MainWindow extends StatefulWidget {
+  const MainWindow({super.key});
 
   @override
-  State<MainView> createState() => _MainView();
+  State<MainWindow> createState() => _MainWindow();
 }
 
-class _MainView extends State<MainView> {
+class _MainWindow extends State<MainWindow> {
   final WindowController mainWindowController = WindowController(
-    size: const Size(1650, 550),
+    size: const Size(1650, 565),
     title: 'Easy Image Analysis',
     delegate: ExitOnCloseDelegate(),
   );
@@ -146,7 +147,7 @@ class _MainView extends State<MainView> {
       initialWindows: [
         WindowEntry(
           controller: mainWindowController, 
-          builder: (context) => MyHomePage()
+          builder: (context) => MainView()
           )
         ]
       );
@@ -154,16 +155,16 @@ class _MainView extends State<MainView> {
 }
 
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({
+class MainView extends StatefulWidget {
+  const MainView({
     super.key
     });
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<MainView> createState() => _MainViewState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+class _MainViewState extends State<MainView> {
   final UpdateListenerService _updateService = UpdateListenerService();
   
   @override
@@ -218,55 +219,58 @@ class _MyHomePageState extends State<MyHomePage> {
         return MaterialUiCompatibilityBridge(child: child!);},
       home:
         Scaffold(
-        body: Stack(
-          children: [
-            Center(
-              child: Row(spacing: 5, mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // left image canvas
-                ListenableBuilder(
-                  listenable: leftCanvas,
-                  builder: (BuildContext context, Widget? child) 
-                  {
-                    return ImageCanvas(imageController: leftCanvas);
-                  },
-                ),
-                // right image canvas
-                ListenableBuilder(
-                  listenable: rightCanvas,
-                  builder: (BuildContext context, Widget? child) 
-                  {
-                    return ImageCanvas(imageController: rightCanvas);
-                  },
-                ),
-                // Workflow canvas
-                SizedBox(
-                  width: 600,   // Provide a defined width
-                  height: 512,  // Provide a defined height
-                  child: const WorkflowCanvas()
-                ),
-              ]),
-            ),
-            // error message - only visible when testErrorController.visible is true
-            
-            ListenableBuilder(
-              listenable: errorController, 
-              builder: (BuildContext context, Widget? child)
-              {
-                if (errorController.visible)
+        body: Column(spacing: 5,
+          children: [TopMenuBar(),
+           Stack(
+            children: [
+              Center(
+                child: Row(spacing: 5, mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // left image canvas
+                  ListenableBuilder(
+                    listenable: leftCanvas,
+                    builder: (BuildContext context, Widget? child) 
+                    {
+                      return ImageCanvas(imageController: leftCanvas);
+                    },
+                  ),
+                  // right image canvas
+                  ListenableBuilder(
+                    listenable: rightCanvas,
+                    builder: (BuildContext context, Widget? child) 
+                    {
+                      return ImageCanvas(imageController: rightCanvas);
+                    },
+                  ),
+                  // Workflow canvas
+                  SizedBox(
+                    width: 600,   // Provide a defined width
+                    height: 512,  // Provide a defined height
+                    child: const WorkflowCanvas()
+                  ),
+                ]),
+              ),
+              // error message - only visible when testErrorController.visible is true
+              
+              ListenableBuilder(
+                listenable: errorController, 
+                builder: (BuildContext context, Widget? child)
                 {
-                  return Stack(
-                    children:
-                    [
-                      ModalBarrier(color:Colors.black54, dismissible: false,),
-                      errorDialogue(context, errorController)
-                    ]);
-                  }
-                  else 
+                  if (errorController.visible)
                   {
-                    return const SizedBox.shrink();
-                  }
-                }),
+                    return Stack(
+                      children:
+                      [
+                        ModalBarrier(color:Colors.black54, dismissible: false,),
+                        errorDialogue(context, errorController)
+                      ]);
+                    }
+                    else 
+                    {
+                      return const SizedBox.shrink();
+                    }
+                  }),
+            ])
           ])
 
       )
