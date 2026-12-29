@@ -8,10 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 ### Added
-- Added dialog to view data outputs from nodes
-- Added DataData class to hold data for output in UI, and getDataData function to fetch data from API
+- Added dialog to view data outputs from nodes.
+- Added DataData class to hold data for output in UI, and getDataData function to fetch data from API.
 - Added ValueBool DataPolicy to hold boolean parameter data.
-- Added json attribute to Value Data Policies where needed to convert numpy data types to json-able formats for tranfer to UI
+- Added update_graph_locker function in main.py to use asynchio thread-locking to errors associated with concurrent graph updates.
 
 ### Changed
 - Migrated window controls from a single-viewport app to multiple OS-level windows via Flutter desktop multi-window APIs. This allows dialogues to be moved outside the main application window, and in future may allow the use of dockable Image Canvas. *Note: This is an experimental API, expect errors if updating this package.*
@@ -19,18 +19,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     * Value DataPolicies (ValueInt, ValueFloat, ValueString, ValueBool) now describe standard python types rather than numpy types ('int' rather than 'np.int64').
     * Value DataPolicies should now only be used for getting input parameters from the UI (although this is not strictly enforced).
     * The 'Table' DataPolicy and 'table' format have been renamed 'DataFrame' and 'dataframe' respectively.
-    * For transferring data through the graph, pandas DataFrames and the DataFrame policy should now be used (although, again, this is not strictly enforced).
+    * For transferring data through the graph, pandas DataFrames and the DataFrame policy should now be used (again, this is not strictly enforced).
     * This means all data can be transferred alongside unambiguous identifiers (row and column headings).
     * This also means transfer of node output data to the UI is consistent.
     * Note that the DataFrame DataPolicy checks the container (dcontainer = pandas.DataFrame), but not the contents. To avoid unexpected exceptions, ImageOperations receiving data should not explicitly check that the data received is the data expected. 
     * Array DataPolicies (ArrayInt, ArrayFloat) have been removed as redundant.
 - ImageOperation testing harness now includes any DataFrame output paramters in report.
 - Added ability to generate test data for ImageOperations with DataFrame inputs and centralised test data generation in generate_test_data.py.
+    * Note that it is not possible to generate randomised sample DataFrames for ImageOperations that require a DataFrame input. For these ImageOperations to pass import testing, they should have test DataFrames specified (see image_operations.md for more information).
 - For clarity, split graph_elements.py into node.py, port.py, connection.py
 
 ### ImageOperations
-- Measure Morphology - Measures morphological characteristics of all regions in image. Checkboxes for user to select measurements of interest (only area implemented for now)
-
+- Measure Morphology - Measures morphological characteristics of all regions in image. Checkboxes for user to select measurements of interest, from:
+    * area
+    * perimeter
+    * circularity
+    * convex hull area
+    * solidity
 ### Bug Fixes
 - Fixed bug in ImageOperationDirectory.test_function where sample images were always 0s
 

@@ -570,7 +570,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
             ],
             params: [
               for (var parameter in nodeDef.parameters.values)
-                  ParamSpec(parameter.name, parameter.type, label: parameter.label, defaultValue: parameter.options["default"])
+                  ParamSpec(parameter.name, parameter.type, label: parameter.label, defaultValue: parameter.options["default"]) // set showinNode to have visible parameter changers in node showInNode: true)
             ],
           ),
       ]);
