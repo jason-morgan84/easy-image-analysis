@@ -246,7 +246,7 @@ class SaveData(ImageOperation):
 
             try:
                 with open(path, "w") as f:
-                    f.write(data.to_csv())
+                    f.write(data.to_csv(lineterminator = "\n"))
             except Exception as e:
                 raise ExportError(f"failed saving data: {e}")
 
