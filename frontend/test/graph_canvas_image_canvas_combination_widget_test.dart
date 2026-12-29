@@ -124,9 +124,12 @@ void main() {
 
 
     final completer = Completer<List<dynamic>>();
-    final workflowCanvas = WorkflowCanvas(initDataFuture: completer.future);
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.grey),),
+        builder: (BuildContext context, Widget? child) {
+          // ignore: deprecated_member_use
+          return MaterialUiCompatibilityBridge(child: child!);},
         home: Scaffold(
           body: Row(
             children: [
@@ -137,7 +140,7 @@ void main() {
               SizedBox(
                 width: 600,
                 height: 512,
-                child: workflowCanvas
+                child: WorkflowCanvas(initDataFuture: completer.future)
               ),
             ],
           ),
@@ -176,7 +179,7 @@ void main() {
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.widgetWithText(TextField, '0'), '2');
+    await tester.enterText(find.text('0'), '2');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
 

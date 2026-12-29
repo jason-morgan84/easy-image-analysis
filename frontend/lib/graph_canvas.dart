@@ -531,6 +531,7 @@ class WorkflowCanvas extends StatefulWidget {
 class _WorkflowCanvasState extends State<WorkflowCanvas> {
   // Safe: Handled once per page lifecycle
   late CustomNodeEditorController controller;
+  bool _isControllerInitialized = false;
   late final Future<void> _initDataFuture;
   @override
   void initState() {
@@ -576,6 +577,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
       ]);
       // create node pallete based on registry
       controller = CustomNodeEditorController(registry: registry);
+      _isControllerInitialized = true;
 
       controller.canvasSettings.value = const CanvasSettings(
         gridStyle: GridStyle.none,     // none, dots, lines, cross
@@ -591,7 +593,9 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
 
   @override
   void dispose() {
-    controller.dispose();
+    if (_isControllerInitialized) {
+      controller.dispose();
+    }
     super.dispose();
   }
 

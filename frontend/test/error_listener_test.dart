@@ -36,7 +36,7 @@ void main() {
     AppHttp.client = originalClient;
   });
 
-  testWidgets('MyHomePage stream listener calls popDialogue on incoming SSE error', (tester) async {
+  testWidgets('stream listener calls popDialogue on incoming SSE error', (tester) async {
     // set up viewport
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 1.0;
@@ -44,7 +44,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     // sets up MyHomePage widget
-    await tester.pumpWidget(const MaterialApp(home: MainView()));
+    tester.binding.attachRootWidget(const MainView());
     await tester.pump();
 
     // push data to sseStremController

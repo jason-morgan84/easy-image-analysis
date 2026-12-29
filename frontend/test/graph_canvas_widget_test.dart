@@ -43,6 +43,10 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.grey),),
+        builder: (BuildContext context, Widget? child) {
+          // ignore: deprecated_member_use
+          return MaterialUiCompatibilityBridge(child: child!);},
         home: WorkflowCanvas(initDataFuture: completer.future),
       ),
     );
@@ -110,6 +114,10 @@ void main() {
     // set up canvas and palette with mock nodes
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.grey),),
+        builder: (BuildContext context, Widget? child) {
+          // ignore: deprecated_member_use
+          return MaterialUiCompatibilityBridge(child: child!);},
         home: WorkflowCanvas(
           initDataFuture: Future.value([mockNodeDefs, mockTypes]), // Replace <dynamic> with your PortType model class
         ),
