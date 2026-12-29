@@ -149,7 +149,7 @@ class ImageBinary(BasePolicy):
     @classmethod
     def _convert(cls, value, data_policy):
         if data_policy == DataPolicy.ImageFloat:
-            return data_policy.dtype(value*255).copy()
+            return data_policy.dtype(value).copy()
         elif data_policy == DataPolicy.ImageInt:
             return data_policy.dtype(value*255).copy()
         elif data_policy == DataPolicy.ImageBinary:
