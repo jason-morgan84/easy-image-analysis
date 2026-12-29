@@ -1215,4 +1215,78 @@ def test_get_data_python_value_output(extended_test_workflow):
     assert len(data["error"]) == 0 
     assert "Hello There" in data["data"]
 
+import asyncio
+import threading
+import pytest
+from unittest.mock import patch
+import main
+
+
+def test_update_graph_locker():
+    """
+    Verifies that if multiple updates arrive while update_graph is running:
+      1. update_graph never runs concurrently on two threads at once.
+      2. Intermediate updates are coalesced into a single trailing execution
+         that reads the final state.
+    """
+    run_1_started = threading.Event()
+    allow_run_1_to_finish = threading.Event()
+
+    recorded_values = []
+    active_threads = 0
+    overlap_detected = False
+    state = {"sigma": 3}
+
+    # create a mock update graph to be patched in
+    # aims to count the number of times its running at once to test concurrency
+    def fake_update_graph(wf):
+        nonlocal active_threads, overlap_detected
+
+        # increment active_threads, check its not more than 1
+        active_threads += 1
+        if active_threads > 1:
+            overlap_detected = True
+
+        # save the parameter value active when this run executes
+        recorded_values.append(wf["sigma"])
+
+        # pause on the first run to give time for overlapping updates
+        if len(recorded_values) == 1:
+            run_1_started.set()
+            allow_run_1_to_finish.wait(timeout=2.0)
+
+        # when the function finished, subtract 1 from active_threads again
+        active_threads -= 1
+
+    async def simulate_rapid_slider_drag():
+        # replaces main.update_graph with main.fake_update_graph (so a whole workflow doesn't need to be created to test update_graph_locker)
+        with patch.object(main, "update_graph", side_effect=fake_update_graph):
+            # start the first graph update (sigma = 3)
+            task1 = asyncio.create_task(main.update_graph_locker(state))
+
+            # wait until Run 1 is actively running (when it hits run_1_started.set() line in fake_update_graph)
+            await asyncio.to_thread(run_1_started.wait, 2.0)
+
+            # quickly send in other tasks while Run 1 is active
+            extra_tasks = []
+            for new_sigma in [4, 5, 6, 8]:
+                state["sigma"] = new_sigma
+                extra_tasks.append(asyncio.create_task(main.update_graph_locker(state)))
+
+            # let the event loop process the coalescing checks on extra_tasks
+            await asyncio.sleep(0.01)
+
+            # let run 1 finish (currently paused on allow_run_1_to_finish.wait(timeout=2.0) line)
+            allow_run_1_to_finish.set()
+
+            # wait for everything else to finish
+            await asyncio.gather(task1, *extra_tasks)
+
+    asyncio.run(simulate_rapid_slider_drag())
+
+    # checks no concurrent tasks run (active_threads never greater than 1)
+    assert overlap_detected is False
+
+    # checks only two tasks were completed (first and last)
+    assert recorded_values == [3,8] 
 
