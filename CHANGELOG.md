@@ -6,9 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
-## [unreleased]
+## [2.3.5] 2026-12-29
+
 ### Added
-- Added dialog to view data outputs from nodes.
+- Viewing output data in Nodes using a custom node context menu item and the Flutter desktop multi-window API.
 - Added DataData class to hold data for output in UI, and getDataData function to fetch data from API.
 - Added ValueBool DataPolicy to hold boolean parameter data.
 - Added update_graph_locker function in main.py to use asynchio thread-locking to errors associated with concurrent graph updates.
