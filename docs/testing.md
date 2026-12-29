@@ -342,6 +342,13 @@ Details of complete Backend and frontend unit testing.
 |check path |invalid save path| ExportError: failed saving image|
 |save image|try to save valid image to valid path|image saved as expected|
 
+### 1.7.3 SaveData
+|Component  | Test  | Expected Outcome  | 
+|:--        |:--    |:--                |
+|check path |Non-csv/txt save path| ValueError: data must be saved as a '.csv' or '.txt'|
+|check path |invalid save path| ExportError: failed saving image|
+|save data|try to save valid data to valid path|data saved as expected|
+
 ## 1.8 Backend/Frontend functions
 ### 1.8.1 import_lut
 |Component  | Test  | Expected Outcome  | 
