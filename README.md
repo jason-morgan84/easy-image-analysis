@@ -28,7 +28,7 @@ Quantitative microscopy relies on multi-step image analysis pipelines, yet resea
 * **Sandboxed python plugin system (`ImageOperation`):** Scientists can add new analysis steps (and learn programmatic image analysis) by dropping standalone `.py` modules into `backend/image_operations/`. Plugins are validated at startup via **AST import allow-listing**, semantic version gating, input immutability checks and synthetic/biological sample dry runs. Command-line plugin testing and development documentation helps build and test image analysis functions without worrying about input/output image formats or shapes.
 * **Responsive client–server architecture:** Built with a **Flutter (Dart)** frontend and a **FastAPI (Python)** backend featuring optimistic UI mutations with automatic rollback, `asyncio.Lock` request coalescing during rapid parameter adjustments, and Server-Sent Events (`StreamingResponse`) for real-time background execution updates.
 
-![Dynamic Parameter Controls and Pop-Out Data Table](docs/screenshots/data_window.png)
+![Dynamic Parameter Controls and Pop-Out Data Table](docs/screenshots/data_output.png)
 *Dynamically generated parameter controls (`Edit Measure Morphology`) alongside a detached native multi-window `DataTable` displaying region measurements (`z`, `segment`, `area`, `perimeter`).*
 
 ---
