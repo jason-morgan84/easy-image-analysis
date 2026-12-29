@@ -1,51 +1,54 @@
 # Table of Contents
 
-- [1. Document Changelog](#1-document-changelog)
-- [2. Premise and Aims](#2-premise-and-aims)
-  - [2.1 Educational](#21-educational)
-  - [2.2 Intuitive](#22-intuitive)
-  - [2.3 Expandable](#23-expandable)
-- [3. System Backend Architecture and Class Structure](#3-system-backend-architecture--class-structure)
-  - [3.1 Interaction between backend classes and frontend UI](#31-interaction-between-backend-classes-and-frontend-ui)
-  - [3.2 Class Hierarchy](#32-class-hierarchy)
-  - [3.3 Foundation Classes](#33-foundation-classes)
-    - [3.3.1 DataType classes](#331-datatype-classes)
-    - [3.3.2 Shape class](#332-shape-class)
-  - [3.4 Composition classes](#34-composition-classes)
-    - [3.3.1 Image Class](#331-image-class)
-    - [3.3.2 Parameters Class](#332-parameters-class)
-  - [3.4 Execution Classes](#34-execution-classes)
-    - [3.4.1 ImageOperation Class](#341-imageoperation-class)
-    - [3.4.2 ImagePackage](#342-imagepackage)
-    - [3.4.3 ParameterPackage](#343-parameterpackage)
-    - [3.4.4 ImageOperationDirectory Class](#344-imageoperationdirectory-class)
-  - [3.5 Interface Classes](#35-interface-classes)
-    - [3.5.1 Port Class](#351-port-class)
-    - [3.5.2 Node Class](#352-node-class)
-    - [3.5.3 Connection Class](#353-connection-class)
-  - [3.6 WorkFlow Class](#36-workflow-class)
-  - [3.7 Error Handling](#37-error-handling)
-- [4 System Frontend and UI](#4-system-frontend-and-ui)
-- [5 Development Plan](#5-development-plan)
-  - [Stage 0 - Planning](#stage-0---planning)
-  - [Stage 1 - Backend](#stage-1---backend)
-  - [Stage 2 - Frontend](#stage-2---frontend)
-- [6 Testing](#6-testing)
-  - [6.1 – Backend Foundation Classes](#61--backend-foundation-classes)
-    - [6.1.1 DataType](#611-datatype)
-    - [6.1.2 Shape](#612-shape)
-  - [6.2 – Backend Composition Classes](#62--backend-composition-classes)
-    - [6.2.1 Image](#621-image)
-    - [6.2.2 Parameters](#622-parameters)
-  - [Stage 6.3 – Backend Execution Classes](#stage-63--backend-excecution-classes)
-    - [6.3.1 ImageOperation](#631-imageoperation)
-    - [6.3.2 ImageOperationDirectory](#632-imageoperationdirectory)
-  - [6.4 Backend Interface Classes](#64-backend-interface-classes)
-    - [6.4.1 Port Class](#641-port-class)
-- [Versioning](#versioning)
-- [8 Other Notes](#8-other-notes)
-  - [7.1 Class design notes](#71-class-design-notes)
-  - [7.2 Node design notes](#72-node-design-notes)
+- [1. Overview](#1-overview)
+  - [1.1 Problem Statement](#11-problem-statement)
+  - [1.2 Goals](#12-goals)
+  - [1.3 Scope](#13-scope)
+  - [1.4 Technology](#14-technology)
+- [2. Architecture and Data Flow](#2-architecture-and-data-flow)
+  - [2.1 Backend Architecture](#21-backend-architecture)
+  - [2.2 Frontend–Backend Interaction](#22-frontendbackend-interaction)
+  - [2.3 Classes](#23-classes)
+    - [2.3.1 DataPolicy Classes](#231-datapolicy-classes)
+    - [2.3.2 Shape Class and Dimension Transposition](#232-shape-class-and-dimension-transposition)
+    - [2.3.3 Metadata Definitions (`metadata.py`)](#233-metadata-definitions-metadatapy)
+      - [2.3.3.1 ImageMetadata](#2331-imagemetadata)
+      - [2.3.3.2 ParameterMetadata](#2332-parametermetadata)
+    - [2.3.4 Execution and Plugin Classes](#234-execution-and-plugin-classes)
+      - [2.3.4.1 ImageOperation (`image_operation.py`)](#2341-imageoperation-image_operationpy)
+      - [2.3.4.2 ImageOperationDirectory (`image_operation_directory.py`)](#2342-imageoperationdirectory-image_operation_directorypy)
+    - [2.3.5 Graph Element Classes (`interface_classes.py`)](#235-graph-element-classes-interface_classespy)
+      - [2.3.5.1 Port](#2351-port)
+      - [2.3.5.2 Node](#2352-node)
+      - [2.3.5.3 Connection](#2353-connection)
+    - [2.3.6 WorkFlow Class (`workflow.py`)](#236-workflow-class-workflowpy)
+  - [2.4 Other Functions - Data Validation and Error Logging](#24-other-functions---data-validation-and-error-logging)
+    - [2.4.1 Data Validation and Sample Data Generation (`data_checks.py`)](#241-data-validation-and-sample-data-generation-data_checkspy)
+    - [2.4.2 Exception Classes and Logging (`error_handling.py`)](#242-exception-classes-and-logging-error_handlingpy)
+- [3. Error Handling](#3-error-handling)
+  - [3.1 Layered Exception Chaining](#31-layered-exception-chaining)
+  - [3.2 API Error Delivery (Synchronous vs. Asynchronous)](#32-api-error-delivery-synchronous-vs-asynchronous)
+  - [3.3 Frontend Recovery, Warnings and User Alerts](#33-frontend-recovery-warnings-and-user-alerts)
+- [4. Plugin Architecture and Security](#4-plugin-architecture-and-security)
+  - [4.1 Plugin Structure and Discovery](#41-plugin-structure-and-discovery)
+  - [4.2 Security and Import Sandboxing](#42-security-and-import-sandboxing)
+  - [4.3 Standalone Plugin Developer Test Harness (`image_operation_tests.py`)](#43-standalone-plugin-developer-test-harness-image_operation_testspy)
+- [5. REST API & Image Rendering Pipeline (`main.py` & `frontend_operations.py`)](#5-rest-api--image-rendering-pipeline-mainpy--frontend_operationspy)
+  - [5.1 REST & Streaming Endpoints](#51-rest--streaming-endpoints)
+  - [5.2 Graph Updates: Coalescing and Asynchronous SSE Streaming](#52-graph-updates-coalescing-and-asynchronous-sse-streaming)
+  - [5.3 Image & Overlay Rendering (`frontend_operations.py`)](#53-image--overlay-rendering-frontend_operationspy)
+- [6. Frontend Architecture & Multi-Window UI](#6-frontend-architecture--multi-window-ui)
+  - [6.1 Application Entry, Multi-Window Lifecycle & SSE Listener (`main.dart`)](#61-application-entry-multi-window-lifecycle--sse-listener-maindart)
+  - [6.2 Reactive State Management & HTTP Injection (`notifiers.dart`, `app_http.dart`)](#62-reactive-state-management--http-injection-notifiersdart-app_httpdart)
+  - [6.3 Node Graph Editor & Optimistic Rollback (`graph_canvas.dart`)](#63-node-graph-editor--optimistic-rollback-graph_canvasdart)
+  - [6.4 Interactive Image Canvas & Pop-Out Data Viewer (`image_canvas.dart`, `data_dialogue.dart`)](#64-interactive-image-canvas--pop-out-data-viewer-image_canvasdart-data_dialoguedart)
+- [7. Testing Strategy](#7-testing-strategy)
+  - [7.1 Testing Tiers](#71-testing-tiers)
+- [8. Building, Packaging and Versioning](#8-building-packaging-and-versioning)
+  - [8.1 Versioning & Release Governance](#81-versioning--release-governance)
+  - [8.2 Automated Build Pipeline (`build_release.ps1`)](#82-automated-build-pipeline-build_releaseps1)
+  - [8.3 Runtime Path Resolution & Process Lifecycle](#83-runtime-path-resolution--process-lifecycle)
+
 
 # 1 Overview
 ## 1.1 Problem Statement
@@ -355,14 +358,14 @@ A central design goal of EasyImageAnalysis is allowing researchers to extend the
 
 *For a step-by-step developer guide and sample templates for writing plugins, see image_operation.md.*
 
-# 4.1 Plugin Structure and Discovery
+## 4.1 Plugin Structure and Discovery
 
 Plugins are organised one folder deep under backend/image_operations/<category>/<operation>.py:
 * Package metadata (__init__.py): Each category subfolder defines a UI category label alongside optional ignore or test flags to isolate test fixtures from production builds.
 * I/O separation: Trusted built-in operations that require direct filesystem access or lack either an input or output image (LoadImage, SaveImage, LoadImageBinary in core/io_image_operations.py) are registered directly into ImageOperationDirectory and bypass import sandboxing.
 * External plugin requirements: Every user-contributed .py file must contain a version = "MAJOR.MINOR.PATCH" string and subclass ImageOperation, as well as implementing execute() and defining ImageMetadata and ParameterMetadata (which automatically generate UI input controls such as sliders, dropdowns, file pickers and text fields).
 
-# 4.2 Security and Import Sandboxing
+## 4.2 Security and Import Sandboxing
 
 Before any external .py plugins are registered in ImageOperationDirectory, import_file() enforces four security and compatibility checks:
 1. AST import checking (check_imports): Parses the plugin's Abstract Syntax Tree (ast.parse / ast.walk) before registration and inspects every ast.Import and ast.ImportFrom node. Any module outside the permitted_imports list in constants.py (currently core, math, numpy, pandas, scipy, skimage, ndimage, PIL) raises an ImportError, blocking file I/O, networking or subprocess execution.
@@ -372,131 +375,75 @@ Before any external .py plugins are registered in ImageOperationDirectory, impor
 
 Any plugin failing validation is not-loaded, but logged to backend/log.txt, without interrupting valid plugins or application startup.
 
-# 4.3 Standalone Plugin Developer Test Harness (image_operation_tests.py)
+## 4.3 Standalone Plugin Developer Test Harness (image_operation_tests.py)
 
 To give plugin authors quick feedback while developing new operations, core/image_operation_tests.py provides a command-line runner (python core/image_operation_tests.py <operation_name> <folder>):
 * 30-Point diagnostics: Runs the plugin through ImageOperationDirectory.import_file and maps any caught exception against 30 ordered TestItem checks to pinpoint the exact failure stage (import allow-list, version format, metadata types, missing default values, shape mismatches, input mutation, or runtime execution).
 * Real biological sample verification (test_sample_data): Loads real 8-bit or binary fluorescence microscopy TIFFs (backend/images/), crops and transposes them to match the plugin's image_shape_constraints and image_map, executes the operation and exports the resulting TIFF stacks to image_operations/image_operation_test_output/ for visual inspection.
 * Diagnostic report: Creates a formatted pass/fail breakdown (test_<operation_name>.txt) with indented exception-chain trees (└─>) so authors can trace errors without inspecting backend stack traces.
 
-# 5 Functions for backend/frontend communication
+# 5. REST API & Image Rendering Pipeline (`main.py` & `frontend_operations.py`)
 
-## 5.1 import_lut
+The backend exposes a local HTTP/SSE API on `127.0.0.1:8000` via **FastAPI**. Key data-holding objects (`WorkFlow` and `locked_canvas_map`) are provided to route handlers using FastAPI's `Depends(...)` system (`get_workflow`, `get_locked_canvas_map`), so that `pytest` unit tests can override states during API tests.
 
-Imports image files for use as LUTs.
-Image files must be 8bit RGB images of heigh 1 pixel and width 256 pixels.
-The folder scanned is defined in frontend_operations.py.
+## 5.1 REST & Streaming Endpoints
 
-## 5.2 create_image
+| Method | Endpoint | Purpose | Key Request Fields | Key Response Fields |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/check_ready` | Startup readiness probe; captures the active `asyncio` event loop for SSE | — | `status` (`"ready"`) |
+| `GET` | `/operations` | Lists all validated `ImageOperation` plugins as `FrontendNodeDescription`s | — | `{operation_name: {id, name, category, ports, parameters, docs, alerts}}` |
+| `GET` | `/types` | Lists all `DataPolicy` types, port colors, and inverted `compatibleWith` rules | — | `{type_name: {name, color, compatibleWith}}` |
+| `POST` | `/new_node` | Creates a `Node` in `WorkFlow` and schedules background graph update | `image_operation`, `id` | `status`, `downstream_nodes`, optional `warning` / `error` |
+| `POST` | `/remove` | Deletes nodes and/or connections from `WorkFlow` | `nodes` (list), `edges` (list) | `status`, optional `error` |
+| `POST` | `/add_connection` | Creates a `Connection` in `WorkFlow` and schedules background graph update | `id`, `source_node`, `source_port`, `target_node`, `target_port` | `status`, `downstream_nodes`, optional `warning` / `error` |
+| `POST` | `/set_params` | Updates `user_input` parameter values on a node and schedules graph update | `node_id`, `values` (dict) | `status`, `node`, `downstream_nodes`, optional `error` |
+| `POST` | `/image` | Returns a Z-slice, LUT-mapped, viewport-cropped (with pan and zoom) PNG (with optional segment overlay) from WorkFlow or `locked_canvas_map` snapshot | `node`, `port`, `z`, `zoom`, `centre_x`, `centre_y`, `canvas_x`, `canvas_y`, `canvas_id`, `overlay*` | `status`, `z_max`, `c_max`, `y_max`, `x_max`, `image_bytes` (base64 PNG), `error` |
+| `POST` | `/data` | Exports tabular (`DataFrame`) or scalar (`value`) port outputs as CSV text | `node`, `port` | `status`, `data` (CSV string), `error` |
+| `POST` | `/lock_image` | Snapshots or clears an output image for a given Node/Port active image (and optional overlay) in `locked_canvas_map` | `canvas_id`, `node_id`, `port_id`, `is_locked`, `overlay*` | `status`, `error` |
+| `GET` | `/update_response` | Persistent Server-Sent Events (`text/event-stream`) channel pushing async `update_graph` results | — | Streamed `data: {"status", "downstream_nodes", "errors"}` frames |
 
-Takes input of image, a dictionary of channels: LUTs for output, desired image centre, desired z slice and desired zoom level.
-Returns a numpy uint8 array defining RGB output image for use in front end.
-
-min and max zoom values as well as output frame size are defined in frontend_operations.py (for now.)
-
-## 5.3 create_frontend_node_description
-
-Creates an object of class FrontendNodeDescription that generates a description of a sample node for a given ImageOperation, which includes:
-* id: ImageOperation id
-* name: ImageOperation name
-* category: ImageOperation category
-* docs: ImageOperation docs
-* alerts: ImageOperation alerts
-* ports: list of all ports (data input/output via workflow) in format FrontendPortDescription
-* parameters list of all parameters (data input via UI) in format FrontendPortDescription
-
-This uses the class FrontendPortDescription, which includes:
-* name: port_name
-* id: port_id as it would be created by a node
-* dtype: port data dtype
-* is_input = whether port is input or output
-* user_input_method: for parameters. the defined user input method
-* user_input_options: for parameters, any options associated with user input methoduser_input_options
-
-## 5.4 FastAPI setup and functions in main.py
-
-Data will be transferred between the API and frontend using FastAPI in python and http in flutter.
-
-main.py does the following on startup:
-* creates the main class variables (ImageOperationDictionary, WorkFlow and log) and performs preliminary setup.
-* creates lists dictionary of all available ImageOperations (in dictionary of FrontendNodeDescription class) and all possible types (in dictionary of FrontendTypeDescription) and presents to front end for setup (using app.get("/operations") and app.get("/types"))
-
-It also has the following FastAPI functions to perform specific tasks:
-* get_new_node: on creation of a new node by the user, uses *workflow.add_node* to add a node with provided id to API workflow. Returns status as "completed" if new node is in workflow.nodes dictionary or "failed" if it isn't, along with list of downstream nodes affected by creation (in all predictable circumstances, this will be no nodes).
-* get_add_connection: on creation of a new connection by the user, uses *workflow.add_connection* to add a connection using id provided to API by frontend. Returns status as "completed" if new node is in workflow.nodes dictionary or "failed" if it isn't. If sucessful, also provides list of affected downstream nodes.
-* get_remove: on removal of node(s) or connection(s) by user, receives a list of all node and connection ids to be removed. Uses *workflow.remove*. **Note: this considers a success if all nodes and connections are not found in the relevant dictionaries, not that they were previously present and are now removed**. Returns status as "completed" if successful and "failed" if not.
-* get_set_params: on editing node UI parameter(s) by user, uses *workflow.edit_node* to change value(s). Returns "completed" if all provided node parameters are changed to their given values, along with list of affected downstream nodes, "failed" if not.
-* get_image: On request by frontend, uses *create_image* to convert output of a specific node and port to a RGB image, then converts that to a png and 64 bit string byte stream. When sucesfful, returns "completed", no. channels (c_max) and no. Z slices (z_max). **NOTE ON BEHAVIOUR**: Currently, to return a blank image on UI setup (when no port or node is provided), if get_image can't find the given node or port, it will return a "completed" alongside a blank (black) image and c_max = z_max = 1. If it's provided with incorrect data (an out of range z value for example) it will return "failed".
-
-# 6 System Frontend and UI
-
-## 6.2 Planned UI layout
-![UI diagram](/docs/UI.svg)
- 
-1.	Input* image view
-2.	Output* image view
-3.	Workflow view
-4.	Z-slice selector if Z-stack and mouse-over
-5.	Lock the windows – if windows are locked, changes to zoom/pan on one effects the other – otherwise, can move and zoom independently.
-6.	View node toggle
-7.	Add connector button
-8.	Node view, categorised by tabs
-9.	Menu bar
-10.	Channel options view toggle (allows selection of LUTs, what channels are visible etc)
-
-*both views can be toggled to view the outputs of other nodes by clicking the node (for the output view) or shift-clicking the node (for the input view). Zoom using mouse wheel, double right clicking/left clicking. Pan by dragging and/or scroll bars. 
-
-## 6.3 Widgets
-
-## 6.3.2 ImageCanvas
-
-## 6.4 Notifiers
-### 6.4.1 ImageStateController
-
-This defines the image content of any ImageCanvas widget (each ImageCanvas requires an ImageStateController). It holds the following variables:
-
-* nodeID - the ID of the current node shown
-* portID - the ID of the port within that node taht's being shown
-* z - the current z-slice shown
-* c - the channel(s) shown - not currently implemented beyond this
-* zoom
-* xCentre
-* yCentre
-* mockImage - flag that is set to true on startup and following API/connection errors. When mockImage is true, zoom and pan functions are disabled. mockImage is set to false when an image is sucesfully returned from the API.
-* isLocked - flag describing canvas lock state.
-
-On implementation of zoom and panning.
+## 5.2 Graph Updates: Coalescing and Asynchronous SSE Streaming
+Graph mutations (`/new_node`, `/add_connection`, `/set_params`) separate a synchronous response from asynchronous responses to graph updates:
+1. **Immediate response:** Direct graph structural changes are validated immediately and synchronously, so the frontend receives immediate confirmation (or an error payload triggering rollback) without waiting for image processing. This avoids a desync in graph structure between the API and UI.
+2. **Coalesced update_graph execution (`update_graph_locker`):** Validated graph updates call `update_graph_locker` via FastAPI `BackgroundTasks`. An `asyncio.Lock` (`update_graph_lock`) ensures that only one thread (`asyncio.to_thread`) executes `wf.update_graph()` at a time, while an `update_graph_pending` flag coalesces rapid consecutive parameter edits (such as dragging a slider) into a single trailing execution pass using the latest port values.
+3. **Server-Sent Events (`/update_response`):** When `update_graph` completes (sucessfully or with errors), it pushes a status update (`status`, `downstream_nodes` and (if present)`errors`) into an `asyncio.Queue` via `main_loop.call_soon_threadsafe(...)`, which `/update_response` streams to the Flutter client over `StreamingResponse`.
 
 
-It also holds a constant defining the ID of the canvas it's attached to, which is set at instantiation.
+### 5.3 Image & Overlay Rendering (`frontend_operations.py`)
+To avoid transferring large 3D/4D images over HTTP on every slice, zoom or graph change, `create_image(...)` performs server-side slicing, compositing, and viewport cropping:
+1. **Data source:** To allow images to be presented to the UI from the live graph or as a historical snapshot, `/image` checks `locked_canvas_map[canvas_id]` for snapshotted data first, before getting live `output_ports` data if the canvas is unlocked.
+2. **Image normalisation:** Transposes the tensor to `(C, Z, Y, X)` and casts to `DataPolicy.ImageInt` (`np.uint8`).
+3. **Segmentation overlays:** When `overlay` is active, `skimage.segmentation.find_boundaries` is used to get region outlines from an `ImageSegmented` tensor and appends them as an extra channel mapped to a given LUT (currently defaults to `Red`). If overlay generation fails, `create_image` records `"overlay_failed"` and still returns the un-overlaid base image.
+4. **Multi-channel LUTs and viewport cropping:** Extracts given slice `z`, crops (or zero-pads) the bounding box defined by `(centre_x, centre_y, zoom, canvas_x, canvas_y)`, then uses 256×3 RGB lookup tables (`import_luts`) to create an RGB image (in `np.uint16` to prevent value overflow), resizes the image to `(canvas_x, canvas_y)` using OpenCV (`INTER_NEAREST` for magnification `zoom > 1` to avoid blurred edges; `INTER_AREA` for `zoom < 1`) and encodes the RGB image as a base64 PNG string.
 
+# 6. Frontend Architecture & Multi-Window UI 
 
+The desktop client is built in **Flutter (Dart)** using an extended `node_program_editor` for graph and node display alongside Flutter's desktop multi-window APIs, with reactive `ChangeNotifiers`, for native OS window management.
 
-It contains one function, onLockImage. This is responsible for communicating with the API when an image has been locked, allowing the API to store the current data from that image in a way that is protected from any WorkFlow changes that might effect it:
-* Each canvas has its own "Lock Image" button.
-* When pressed, the button calls onLockImage().
-    - Button is a visible toggle
-* This communicates with the API, giving it the identifier of that canvas (left or right) and the current node/port.
-* The API then saves the entire output image (all channels, all z-slinces) to a dictionary (with key the canvas identifier)
-* On changing anything to do with that node (z-slice, channels, zoom, pan) the API checks if the canvas is locked.
-* If the canvas is locked (defined by dictionary key matching current canvas identifier being present), 
-  it uses the saved image to generate a new image for the frontend.
-* Once the canvas is unlocked, the key for that canvas is removed from the dictionary.
+## 6.1 Application Entry, Multi-Window Lifecycle & SSE Listener (`main.dart`)
+* **API management (`startBackend`):** On startup, `main()` checks for a packaged `backend/backend_server.exe`, launches it as a child process, checks `/check_ready` until FastAPI is accepting requests then registers an `AppLifecycleListener` (`onExitRequested`) to terminate the backend process cleanly on exit.
+* **Native multi-window management (`MainView` & `WindowManager`):** Rather than mounting as a single-viewport application, it starts via `runWidget(const MainView())` using Flutter's desktop windowing API (`WindowController` + `WindowManager`). Downstream child windows register with `WindowRegistry` so quantitative data viewers can be dragged freely outside the main workspace window.
+* **Real-time SSE synchronisation (`UpdateListenerService`):** Subscribes to FastAPI's `/update_response` (`text/event-stream`) handler. Whenever a background `update_graph` finishes, it checks update status (`completed` or `failed`). On failure, it provides the user an error dialogue. On success, it uses `downstream_nodes` to check whether image canvases need updating and refreshes any affected image or segmentation overlay.
 
-### 6.4.2 ErrorDialogController
-This acts as a notifier to define when an error dialog should be shown. It contains three variables:
-* visible (set as false at instantiation) - whether an error dialog should be shown
-* title - the title of any error dialog
-* message - the message of any error dialog
+## 6.2 Reactive State Management & HTTP Injection (`notifiers.dart`, `app_http.dart`)
+* **`AppHttp`:** Centralizes `baseUrl` and `http.Client` references so widget and controller tests can swap in `http.MockClient` without modifying production widgets.
+* **`ImageStateController` (`leftCanvas` & `rightCanvas`):** Tracks the active `nodeID`, `portID`, `z` slice index, `zoom` factor, viewport center `(xCentre, yCentre)`, `isLocked` state, `isMock` placeholder flag, and optional segmentation overlay source (`overlay`, `overlayNodeID`, `overlayPortID`). Calls `onLockImage()` (`/lock_image`) with automatic state rollback if backend locking fails.
+* **`ErrorDialogueController` (`errorController`):** Drives a modal `AlertDialog` overlay (`error_dialogue.dart`) with collapsible stack trace details (`ExpansionTile`) and a `mutedMessages` list to suppress expected startup warnings (such as empty-graph updates).
 
-It also contains two functions:
-* popDialog - sets visible to true. This accepts a title and message and notifies listeners to changes.
-* killDialog - sets visible to false and notifies listeners
+## 6.3 Node Graph Editor & Optimistic Rollback (`graph_canvas.dart`)
+* **Dynamic schema and node tagging (`NodeDescription` & `ParameterDescription`):** On startup, `WorkflowCanvas` fetches `/operations` and `/types` to build a `NodeRegistry` and `NodePalette` dynamically. Output ports are inspected and tagged (`imageOutput`, `segmentedOutput`, `dataOutput`, and `multiple*Output` variants), automatically injecting UI-only port-selector dropdowns to select a primary port for visualisation when multiple image/data ports exist (`primary_*_output_ui_only`) and tailoring right-click context actions (`View Left`, `View Right`, `Toggle Overlay Left/Right`, `Show Data`).
+* **Optimistic graph changes and Undo/Redo (`CustomNodeEditorController`):** Extends `NodeEditorController` to mirror UI graph edits (`addNode`, `connect`, `remove`, `setParams`)synchronously to FastAPI:
+  * If a backend mutation returns `status == "failed"` or a network error occurs, the controller immediately reverts the local UI change (`deleteNode`, `remove`, or `undo()`) and pops `errorController`.
+  * Overrides `undo()` and `redo()` to inspect history and dispatch matching API requests.
 
-Currently, ErrorDialogs are part of a stack in main.dart, controlled by errorController. If errorController.visible is false, an AlertDialog is not shown. If errorController.visible is True and AlertDialog is shown with an "OK" button that calls errorController.killDialog. errorDialog.popDialog is pulled by various functions when an error occurs or a warning needs to be given.
+## 6.4 Interactive Image Canvas & Pop-Out Data Viewer (`image_canvas.dart`, `data_dialogue.dart`)
+* **`ImageCanvas`:** Renders base64 PNG slices returned by `/image` (`ImageData`) inside a `Stack` overlay featuring:
+  * **Viewport pan and zoom gestures:** Single-tap to re-center (pan), double-tap to step up `zoomLevels` (`0.1x`–`10.0x`), right-click to step down `zoomLevels`, plus quick **Zoom to Fit** and **1.0x** toolbar buttons.
+  * **Z-stack slider and canvas lock:** Displays a slider to choose z-slice whenever `zMax > 1` and a lock toggle button (`lock_button_<canvasID>`) to freeze a reference image and its active overlay for side-by-side comparison.
+  * **Safe fallback (`isMock`):** Renders an in-memory 1×1 black PNG (`ImageData.blankImage`) on startup or `/image` failure, disabling pan/zoom/lock interactions until valid image data is loaded.
+* **`DataWindowContent` (`data_dialogue.dart`):** Fetches CSV payloads from `/data` (`DataData.fromCSV`), parses numeric cells and opens a scrollable, resizable native child window (`DialogWindowController`) displaying a Material `DataTable`, automatically unregistering from `WindowRegistry` via `UnregisterDialogWindowControllerDelegate` when closed.
 
-
-# 7 Testing and Quality Assurance Strategy
+# 7 Testing Strategy
 
 To ensure reliability across numerical operations, asynchronous API communication and reactive desktop UI states, four tiers of testing are used, spanning Python and Flutter.
 
