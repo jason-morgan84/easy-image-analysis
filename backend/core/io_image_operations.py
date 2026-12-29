@@ -165,9 +165,7 @@ class LoadImageBinary(LoadImage):
                                                      image_map=Shape(c=0, z=1, y=2, x=3))}
 
     def execute(self):
-        return super().execute()
-
-        
+        return super().execute()      
             
 class SaveImage(ImageOperation):
         def __init__(self):
@@ -183,7 +181,7 @@ class SaveImage(ImageOperation):
                                                         image_map=Shape(c=0, z=1, y=2, x=3))}, 
                 input_parameter_metadata={"path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                     user_input=True, 
-                                                                    ui_element="load",
+                                                                    ui_element="save",
                                                                     ui_element_options={"extensions":[".tif",".tiff"],
                                                                                         "default": str(os.path.join(project_root_dir,"output.tif" ))}), 
                 }
@@ -217,8 +215,46 @@ class SaveImage(ImageOperation):
             except Exception as e:
                 raise ImportError(f"failed to save image {path}: {e}")
 
+class SaveData(ImageOperation):
+        def __init__(self):
+            super().__init__(
+                name="Save Data",
+                id="save_data",
+                category="Input/Output",
+                version="3.0.0",
+                docs="Saves data as a csv",
+                alerts=None,
+                input_image_metadata={},
+                input_parameter_metadata={"data": ParameterMetadata(data_policy=DataPolicy.DataFrame),
+                                          "path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
+                                                                    user_input=True, 
+                                                                    ui_element="save",
+                                                                    ui_element_options={"extensions":[".csv",".txt"],
+                                                                                        "default": str(os.path.join(project_root_dir,"data.csv"))}), 
+                }
+                )
+            
+
+        def execute(self):
+            path = self.input_parameter["path"]
+            data = self.input_parameter["data"]
+
+            # check file type
+            _, file_type = os.path.splitext(path)
+            if file_type != ".txt" and file_type != ".csv":
+                raise ValueError(f"data must be saved as a '.csv' or '.txt'")
+
+            try:
+                with open(path, "w") as f:
+                    f.write(data.to_csv())
+            except Exception as e:
+                raise ExportError(f"failed saving data: {e}")
+
+
+
 start_nodes = ["load_image","load_image_binary","test_load_image_int", "test_load_image_float"]
 
 io_imageoperations = {"load_image": LoadImage(),
                       "save_image": SaveImage(), 
-                      "load_image_binary": LoadImageBinary()}
+                      "load_image_binary": LoadImageBinary(),
+                      "save_data": SaveData()}
