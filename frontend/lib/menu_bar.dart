@@ -30,7 +30,7 @@ class _MenuBar extends State<TopMenuBar>
             menuChildren: [
               MenuItemButton(onPressed: () async
                 {
-                  final savePath = await FileExplorer.save(context, initialFileName: "pipeline.pip");
+                  final savePath = await FileExplorer.save(context, initialFileName: "pipeline.pip",fileTypes: const [FileTypeFilter(label: 'Pipline Files (*.pip)', extensions: ['pip']),],);
                   if (savePath!= null){
                     fileController.fileCommand(command: "save", path: savePath);}
                 }, 
