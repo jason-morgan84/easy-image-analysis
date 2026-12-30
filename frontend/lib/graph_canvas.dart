@@ -8,6 +8,7 @@ import 'notifiers.dart';
 import 'app_http.dart';
 import 'package:frontend/data_dialogue.dart';
 import 'dart:io';
+import 'package:flutter_file_explorer/flutter_file_explorer.dart';
 
 // define a class to Type data imported from backend
 class TypeListItem{
@@ -77,7 +78,7 @@ class ParameterDescription{
     }
     else if ((json['user_input_method'] as String?) == "file_save")
     {
-      type = FilePathParam(extensions: List<String>.from(options["extensions"]), mode: FilePickMode.open);
+      type = FilePathParam(extensions: List<String>.from(options["extensions"]), mode: FilePickMode.save);
     }
     else if ((json['user_input_method'] as String?) == "bool")
     {
@@ -202,24 +203,6 @@ Future<List<TypeListItem>> getTypeList() async {
 }
 
 late Map<String,NodeDescription> nodeDefinitionsList;
-
-
-class MenuService {
-
-  MenuService() {
-    // 1. Attach the listener
-    fileController.addListener(_onMenuCommand);
-  }
-
-  void _onMenuCommand() {
-    print(fileController.command);
-  }
-
-  // 2. Always clean up when the service is destroyed
-  void dispose() {
-    fileController.removeListener(_onMenuCommand);
-  }
-}
 
 
 // extends NodeEditorController with custom commands for adding, deleting and editing nodes and
@@ -908,8 +891,16 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                 final canvas = 
                 NodeCanvas(
                   controller: controller, 
+                  // defines services for Node Editor menu (double click a node/right click and edit)
+                  services: NodeEditorServices(
+                    // the widget used for editing parameters defined as FilePathParam - allows a load/save dialogue to open
+                    pickFile: (context, param) async => param.mode == FilePickMode.open ? 
+                      await FileExplorer.open(context, fileTypes: [FileTypeFilter(label: param.extensions.join(", "), extensions: param.extensions)],):
+                      await FileExplorer.save(context, initialFileName: "",fileTypes: [FileTypeFilter(label: param.extensions.join(", "), extensions: param.extensions)],)
+                    ),
+                    // add custome Node right click context menu options, defined above
                   nodeMenuActions: [leftCanvasImageCommand, rightCanvasImageCommand,leftCanvasOverlayCommand,rightCanvasOverlayCommand, showDataCommand],);
-          
+
                 final output = Row(spacing: 2, children: [
                   Expanded(child:
                     Container(decoration: BoxDecoration(

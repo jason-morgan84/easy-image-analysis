@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [unreleased]
+
+### Added
+- Loading, saving and clearign Pipelines
+    * Menu bar with `File` menu with commands to Load, Save and Clear pipeline.
+    * Notifier fileMenuController to communicate commands from menu to graph_canvas.dart
+    * logic in graph_canvas.dart to load/save/clear pipelines and communicate this to API.
+    * code to clear and load API workflow state on load/clear
+    * API returns success state of clear/load. UI doesn't clear or load canvas on failure.
+- Added load/save dialogs to nodes with file path parameters
 
 ## [2.3.5] 2026-12-29
 
