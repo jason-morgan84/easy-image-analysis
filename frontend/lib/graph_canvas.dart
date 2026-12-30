@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'notifiers.dart';
 import 'app_http.dart';
 import 'package:frontend/data_dialogue.dart';
+import 'dart:io';
 
 // define a class to Type data imported from backend
 class TypeListItem{
@@ -202,6 +203,25 @@ Future<List<TypeListItem>> getTypeList() async {
 
 late Map<String,NodeDescription> nodeDefinitionsList;
 
+
+class MenuService {
+
+  MenuService() {
+    // 1. Attach the listener
+    fileController.addListener(_onMenuCommand);
+  }
+
+  void _onMenuCommand() {
+    print(fileController.command);
+  }
+
+  // 2. Always clean up when the service is destroyed
+  void dispose() {
+    fileController.removeListener(_onMenuCommand);
+  }
+}
+
+
 // extends NodeEditorController with custom commands for adding, deleting and editing nodes and
 // adding and deleting connections to call relevant backend functions
 class CustomNodeEditorController extends NodeEditorController
@@ -315,39 +335,70 @@ class CustomNodeEditorController extends NodeEditorController
   
   void onSetParams(NodeId id, Map<String, Object?> values) async
   {
-      var response = await AppHttp.client.post(
+    var response = await AppHttp.client.post(
       Uri.parse('${AppHttp.baseUrl}/set_params'),
-    headers: <String, String>{
-      'Content-Type': 'application/json; charset=UTF-8',
-    },
-    body: json.encode({"node_id": id.value, "values": values}),
-  );
-  if (response.statusCode == 200)
-  {
-    var responseDecode = json.decode(response.body);
-    if (responseDecode["status"] == "failed")
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: json.encode({"node_id": id.value, "values": values}),
+    );
+    if (response.statusCode == 200)
+    {
+      var responseDecode = json.decode(response.body);
+      if (responseDecode["status"] == "failed")
+      {
+        undo();
+        List<String> errorDetails = List<String>.from(responseDecode['error']);
+        errorController.popDialogue("Error", "API failed to update parameter.", errorDetails);
+      }
+    else
+      {
+
+      }
+    }
+    else
     {
       undo();
-      List<String> errorDetails = List<String>.from(responseDecode['error']);
-      errorController.popDialogue("Error", "API failed to update parameter.", errorDetails);
+      errorController.popDialogue("Error", "Connection failed changing parameter.",[]);
     }
-  else
-    {
-
-    }
-  }
-  else
-  {
-    undo();
-    errorController.popDialogue("Error", "Connection failed changing parameter.",[]);
-  }
-
   }
   
+  void onClear() async
+  {
+    var response = await AppHttp.client.post(
+      Uri.parse('${AppHttp.baseUrl}/clear'),
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: json.encode("clear"),
+    );
+    if (response.statusCode == 200)
+    {
+      var responseDecode = json.decode(response.body);
+      if (responseDecode["status"] == "failed")
+      {
+        undo(); // note - UI can't undo a clear, in the unlikely chance this fails, it will lead to a desync between API and UI
+        List<String> errorDetails = List<String>.from(responseDecode['error']);
+        errorController.popDialogue("Error", "API failed to clear pipeline.", errorDetails);
+      }
+    }
+    else
+    {
+      undo();
+      errorController.popDialogue("Error", "Connection failed clearing pipeline.",[]);
+    }
+  }
   CustomNodeEditorController({
     required super.registry,
     //this.onNodeAdd,
   });
+
+  @override
+  void clear()
+  {
+    super.clear();
+    onClear();
+  }
 
   @override
   void remove({
@@ -533,8 +584,39 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
   late CustomNodeEditorController controller;
   bool _isControllerInitialized = false;
   late final Future<void> _initDataFuture;
+  
+
+  void onMenuCommand() async {
+    if (fileController.command == "clear")
+    {
+      controller.clear();
+    }
+    else if (fileController.command == "save")
+    {
+      final logicJson = controller.exportLogic().toJsonString();         
+      final designJson = controller.exportDesign().toJsonString();
+      final output = [logicJson, designJson].join("****");
+      final file = File(fileController.path);
+      await file.writeAsString(output);
+    }
+    else if (fileController.command == "load")
+    {
+      final file = File(fileController.path);
+      if (await file.exists())
+      {
+        final input = await file.readAsString();
+        final logicJson = input.split("****")[0];
+        final designJson = input.split("****")[1];
+        controller.load(LogicDocument.fromJsonString(logicJson), DesignDocument.fromJsonString(designJson));
+      }
+
+    }
+
+  }
+
   @override
-  void initState() {
+  void initState() 
+  {
     super.initState();
     // initialises graph once on initialisation (avoids having graph accidently wiped on rebuild)
     _initDataFuture = (widget.initDataFuture ?? Future.wait([getNodeDefinitionsList(), getTypeList()])).then((data)
@@ -589,15 +671,22 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
         gridColor: null, majorGridColor: null, backgroundColor: null,
       );
     });
+
+  fileController.addListener(onMenuCommand);
   }
+  
+
 
   @override
   void dispose() {
     if (_isControllerInitialized) {
       controller.dispose();
     }
+    fileController.removeListener(onMenuCommand);
     super.dispose();
   }
+
+
 
   @override
   Widget build(BuildContext context) {
