@@ -32,7 +32,7 @@ class CalculateAutoThreshold(ImageOperation):
             input_parameter_metadata={"method": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                  user_input=True,
                                                                  ui_element="dropdown",
-                                                                 ui_element_options={"values":["Li", "Isodata", "Max Entropy", "Mean", "Minimum", "Triangle", "Otsu", "Yen"], "default": "Otsu"})},
+                                                                 ui_element_options={"values":["Li", "Isodata", "Max Entropy", "Mean", "Minimum", "Triangle", "Otsu", "Yen"], "default": "Otsu", "show_in_node": True})},
             output_parameter_metadata={ "threshold": ParameterMetadata(data_policy=DataPolicy.DataFrame)},
 
             )

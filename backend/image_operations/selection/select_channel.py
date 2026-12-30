@@ -34,7 +34,7 @@ class SelectChannel(ImageOperation):
             input_parameter_metadata={"channel": ParameterMetadata(data_policy=DataPolicy.ValueInt, 
                                                                  user_input=True,
                                                                  ui_element="integer", 
-                                                                 ui_element_options={"type": "slider", "min": 0, "max": 10, "step": 1, "slider": False, "default": 0})},
+                                                                 ui_element_options={"type": "slider", "min": 0, "max": 10, "step": 1, "slider": False, "default": 0, "show_in_node": True})},
             output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageInt,
                                                      image_shape_constraints=Shape(c=1, z=-1, y=-1, x=-1),
                                                      image_map=Shape(c=0, z=1, y=2, x=3))},

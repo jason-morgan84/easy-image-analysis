@@ -31,7 +31,7 @@ class AutoThresholdImage(ImageOperation):
             input_parameter_metadata={"method": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                  user_input=True,
                                                                  ui_element="dropdown",
-                                                                 ui_element_options={"values":["Li", "Isodata", "Max Entropy", "Mean", "Minimum", "Triangle", "Otsu", "Yen"], "default": "Otsu"})},
+                                                                 ui_element_options={"values":["Li", "Isodata", "Max Entropy", "Mean", "Minimum", "Triangle", "Otsu", "Yen"], "default": "Otsu", "show_in_node": True})},
             output_image_metadata={ "output": ImageMetadata(data_policy=DataPolicy.ImageBinary,
                                                             image_shape_constraints=Shape(c=-1, z=-1, y=-1, x=-1),
                                                             image_map=Shape(c=0, z=1, y=2, x=3))},

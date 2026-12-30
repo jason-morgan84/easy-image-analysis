@@ -53,6 +53,7 @@ class ParameterDescription{
   late Map<String,dynamic> options;
   late bool uiOnly;
   late bool readOnly;
+  late bool showInNode;
 
   ParameterDescription.fromDict(Map<String, dynamic> json) {
     name = (json['id'] as String);
@@ -60,6 +61,7 @@ class ParameterDescription{
     options = (json['user_input_options'] as Map<String,dynamic>);
     uiOnly = (json['ui_only'] as bool?) ?? false;
     readOnly = (json['ui_only'] as bool?) ?? false;
+    showInNode = (options['show_in_node'] as bool?) ?? false;
     if ((json['user_input_method'] as String?) == "integer")
     {
       type = IntParam(min: options["slider"] == true ? options["min"] ??  0 : options["min"], 
@@ -92,6 +94,10 @@ class ParameterDescription{
   
 }
 
+
+Set<String> categoryList = {};
+Set maximisedCategories = {'Input/Output'};
+
 // define class to hold descriptions of Nodes for canvas pallete (distinct from node lists in workflow), imported from backend
 class NodeDescription{
   String id = "";
@@ -116,6 +122,7 @@ class NodeDescription{
     id = (json['id'] as String?) ?? "";
     name = (json['name'] as String?) ?? "";
     category = (json['category'] as String?) ?? "";
+    categoryList.add(category);
     docs = (json['docs'] as String?) ?? "";
     alerts = (json['alerts'] as String?) ?? "";
     ports = json['ports'] != null
@@ -688,7 +695,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
             ],
             params: [
               for (var parameter in nodeDef.parameters.values)
-                  ParamSpec(parameter.name, parameter.type, label: parameter.label, defaultValue: parameter.options["default"]) // set showinNode to have visible parameter changers in node showInNode: true)
+                  ParamSpec(parameter.name, parameter.type, label: parameter.label, defaultValue: parameter.options["default"], showInNode: parameter.showInNode) // set showinNode to have visible parameter changers in node showInNode: true)
             ],
           ),
       ]);
@@ -746,8 +753,8 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   showFilters: false,                 // category chips + port type filter
                   //title: 'Image Operations',
                   filter: (def) => !def.tags.contains('hidden'),
-                  categoryOrder: ['Input/Output', 'Selection', 'Filters'],
-                  initiallyCollapsed: {'Selection', 'Filters'},
+                  categoryOrder: ['Input/Output'],
+                  initiallyCollapsed: categoryList.difference(maximisedCategories),
                   itemBuilder: null,                 // custom item (tap / drag still handled)
                   headerBuilder: null,               // custom category header
                   );
