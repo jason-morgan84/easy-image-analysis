@@ -21,7 +21,7 @@ class LoadImage(ImageOperation):
             input_image_metadata={},
             input_parameter_metadata={"path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                 user_input=True, ui_element="file_open",
-                                                                ui_element_options={"extensions":[".tif",".tiff"],
+                                                                ui_element_options={"extensions":["tif","tiff"],
                                                                                     "default": str(os.path.join(backend_path,"images","test_image_8bit.tif" ))}), 
                                       "shape": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                  user_input=True,
@@ -154,7 +154,7 @@ class LoadImageBinary(LoadImage):
         self.input_image_metadata={}
         self.input_parameter_metadata={"path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                             user_input=True, ui_element="file_open",
-                                                                ui_element_options={"extensions":[".tif",".tiff"],
+                                                                ui_element_options={"extensions":["tif","tiff"],
                                                                                     "default": str(os.path.join(backend_path,"images","test_image_binary.tif" ))}),  
                                     "shape": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                 user_input=True,
@@ -181,8 +181,8 @@ class SaveImage(ImageOperation):
                                                         image_map=Shape(c=0, z=1, y=2, x=3))}, 
                 input_parameter_metadata={"path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                     user_input=True, 
-                                                                    ui_element="save",
-                                                                    ui_element_options={"extensions":[".tif",".tiff"],
+                                                                    ui_element="file_save",
+                                                                    ui_element_options={"extensions":["tif","tiff"],
                                                                                         "default": str(os.path.join(project_root_dir,"output.tif" ))}), 
                 }
                 )
@@ -228,8 +228,8 @@ class SaveData(ImageOperation):
                 input_parameter_metadata={"data": ParameterMetadata(data_policy=DataPolicy.DataFrame),
                                           "path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                     user_input=True, 
-                                                                    ui_element="save",
-                                                                    ui_element_options={"extensions":[".csv",".txt"],
+                                                                    ui_element="file_save",
+                                                                    ui_element_options={"extensions":["csv","txt"],
                                                                                         "default": str(os.path.join(project_root_dir,"data.csv"))}), 
                 }
                 )
