@@ -363,7 +363,8 @@ class CustomNodeEditorController extends NodeEditorController
     }
   }
   
-  void onClear() async
+  // tells the API to clear the WorkFlow. returns `failed` on error.
+  Future <String> onClear() async
   {
     var response = await AppHttp.client.post(
       Uri.parse('${AppHttp.baseUrl}/clear'),
@@ -377,28 +378,67 @@ class CustomNodeEditorController extends NodeEditorController
       var responseDecode = json.decode(response.body);
       if (responseDecode["status"] == "failed")
       {
-        undo(); // note - UI can't undo a clear, in the unlikely chance this fails, it will lead to a desync between API and UI
         List<String> errorDetails = List<String>.from(responseDecode['error']);
         errorController.popDialogue("Error", "API failed to clear pipeline.", errorDetails);
+        return "failed";
+      }
+      else
+      {
+        return "completed";
       }
     }
     else
     {
-      undo();
       errorController.popDialogue("Error", "Connection failed clearing pipeline.",[]);
+      return "failed";
     }
   }
+
+  Future<String> onLoad(List<LogicNode> nodes, List<LogicEdge> edges) async
+  {
+    var response = await AppHttp.client.post(
+      Uri.parse('${AppHttp.baseUrl}/load'),
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: json.encode({"nodes":nodes, "edges":edges,"force_fail":"force_fail"}),
+    );
+    if (response.statusCode == 200)
+    {
+      var responseDecode = json.decode(response.body);
+      if (responseDecode["status"] == "failed")
+      {
+        
+        List<String> errorDetails = List<String>.from(responseDecode['error']);
+        errorController.popDialogue("Error", "API failed to load pipeline.", errorDetails);
+        return "failed";
+      }
+      else
+      {
+        return "completed";
+      }
+    }
+    else
+    {
+      errorController.popDialogue("Error", "Connection failed loading pipeline.",[]);
+      return "failed";
+    }
+
+  }
+
+
+
   CustomNodeEditorController({
     required super.registry,
     //this.onNodeAdd,
   });
 
-  @override
+  /*@override
   void clear()
   {
     super.clear();
     onClear();
-  }
+  }*/
 
   @override
   void remove({
@@ -589,7 +629,12 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
   void onMenuCommand() async {
     if (fileController.command == "clear")
     {
-      controller.clear();
+      // clears the graph if API returns sucessful clearane via onClear
+      if (await controller.onClear() == "completed")
+      {      
+        controller.clear();
+      }
+
     }
     else if (fileController.command == "save")
     {
@@ -607,8 +652,15 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
         final input = await file.readAsString();
         final logicJson = input.split("****")[0];
         final designJson = input.split("****")[1];
-        controller.load(LogicDocument.fromJsonString(logicJson), DesignDocument.fromJsonString(designJson));
+        final logic = LogicDocument.fromJsonString(logicJson);
+        // loads the graph file if API returns succesful load
+        if (await controller.onLoad(logic.nodes,logic.edges) == "completed")
+          {
+            controller.load(LogicDocument.fromJsonString(logicJson), DesignDocument.fromJsonString(designJson));
+          }
+        
       }
+      
 
     }
 
