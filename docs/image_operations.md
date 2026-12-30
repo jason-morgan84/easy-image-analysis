@@ -213,7 +213,7 @@ In general, as long as the code only uses the permitted imports, doesn't generat
 
 ### UI Inputs
 
-The currently available input options for getting parameters from the user are:
+The currently available input options for getting parameters from the user are shown below. Any parameter can be directly edited from the Node (rather than through the node editing menu) by setting ui_element_options key `show_in_node` to true.
 
 Integer (either slider or keyboard input):
 * ui_element should be "integer"
