@@ -55,8 +55,8 @@ class ParameterDescription{
   late bool readOnly;
 
   ParameterDescription.fromDict(Map<String, dynamic> json) {
-    name = (json['id'] as String?) ?? "";
-    label = (json['name'] as String?) ?? "";
+    name = (json['id'] as String);
+    label = [(json['name'] as String)[0].toUpperCase(),(json['name'] as String).substring(1)].join("");
     options = (json['user_input_options'] as Map<String,dynamic>);
     uiOnly = (json['ui_only'] as bool?) ?? false;
     readOnly = (json['ui_only'] as bool?) ?? false;
@@ -746,8 +746,8 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                   showFilters: false,                 // category chips + port type filter
                   //title: 'Image Operations',
                   filter: (def) => !def.tags.contains('hidden'),
-                  categoryOrder: ['Input/Outut', 'Selection', 'Filters'],
-                  initiallyCollapsed: {'Advanced'},
+                  categoryOrder: ['Input/Output', 'Selection', 'Filters'],
+                  initiallyCollapsed: {'Selection', 'Filters'},
                   itemBuilder: null,                 // custom item (tap / drag still handled)
                   headerBuilder: null,               // custom category header
                   );
