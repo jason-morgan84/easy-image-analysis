@@ -148,3 +148,18 @@ class ErrorDialogueController extends ChangeNotifier
 }
 
 ErrorDialogueController errorController = ErrorDialogueController();
+
+class fileMenuController extends ChangeNotifier
+{
+  String path = "";
+  String command = "";
+
+  void fileCommand({String command = "", String path = ""})
+  {
+    this.path = path;
+    this.command = command;
+    notifyListeners();
+  }
+}
+
+fileMenuController fileController = fileMenuController();
