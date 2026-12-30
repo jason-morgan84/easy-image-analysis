@@ -217,41 +217,44 @@ class _MainViewState extends State<MainView> {
       builder: (BuildContext context, Widget? child) {
     // ignore: deprecated_member_use
         return MaterialUiCompatibilityBridge(child: child!);},
-      home:
-        Scaffold(
-        body: Column(spacing: 5,
-          children: [TopMenuBar(),
-           Stack(
-            children: [
-              Center(
-                child: Row(spacing: 5, mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // left image canvas
-                  ListenableBuilder(
-                    listenable: leftCanvas,
-                    builder: (BuildContext context, Widget? child) 
-                    {
-                      return ImageCanvas(imageController: leftCanvas);
-                    },
-                  ),
-                  // right image canvas
-                  ListenableBuilder(
-                    listenable: rightCanvas,
-                    builder: (BuildContext context, Widget? child) 
-                    {
-                      return ImageCanvas(imageController: rightCanvas);
-                    },
-                  ),
-                  // Workflow canvas
-                  SizedBox(
-                    width: 600,   // Provide a defined width
-                    height: 512,  // Provide a defined height
-                    child: const WorkflowCanvas()
+      home: Scaffold(
+        body: Stack(
+          children: [
+            Column(
+              spacing: 5,
+              children: [
+                TopMenuBar(),
+                Center(
+                  child: Row(
+                    spacing: 5, 
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // left image canvas
+                      ListenableBuilder(
+                        listenable: leftCanvas,
+                        builder: (BuildContext context, Widget? child) 
+                        {
+                          return ImageCanvas(imageController: leftCanvas);
+                        },
+                      ),
+                      // right image canvas
+                      ListenableBuilder(
+                        listenable: rightCanvas,
+                        builder: (BuildContext context, Widget? child) 
+                        {
+                          return ImageCanvas(imageController: rightCanvas);
+                        },
+                      ),
+                      // Workflow canvas
+                      SizedBox(
+                        width: 600,   // Provide a defined width
+                        height: 512,  // Provide a defined height
+                        child: const WorkflowCanvas()
+                      ),
+                    ]),
                   ),
                 ]),
-              ),
               // error message - only visible when testErrorController.visible is true
-              
               ListenableBuilder(
                 listenable: errorController, 
                 builder: (BuildContext context, Widget? child)
@@ -271,9 +274,8 @@ class _MainViewState extends State<MainView> {
                     }
                   }),
             ])
-          ])
+          )
 
-      )
-    );
+      );
   }
 }
