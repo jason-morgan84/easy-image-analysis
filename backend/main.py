@@ -3,6 +3,8 @@ from core.workflow import WorkFlow
 from core.frontend_operations import FrontendTypeDescription, create_frontend_node_description, create_image
 from core.constants import DataPolicy, log_file
 from core.metadata import ParameterMetadata
+from core.node import Node
+from core.connection import Connection
 from fastapi import FastAPI, Request, BackgroundTasks, Depends
 from fastapi.responses import StreamingResponse
 from core.error_handling import log, GraphError, ExportError
@@ -173,7 +175,20 @@ async def get_remove(request: Request,
 async def get_clear(request: Request,
                      wf: WorkFlow = Depends(get_workflow)):
     
+    data = await request.json()
+    global locked_canvas_map
+    # sets force_fail for unit testing
+    force_fail = True if data == "force_fail" else False
     log_length = len(wf.workflow_logger)
+
+    # get snapshot in case of failure
+    snapshot = {
+        "nodes": copy.copy(wf.nodes),
+        "connections": copy.copy(wf.connections),
+        "lock_map": copy.copy(locked_canvas_map),
+        "max_id": copy.copy(wf.max_id)
+        }
+    
     # clear nodes
     try:
         wf.nodes = {}
@@ -187,7 +202,7 @@ async def get_clear(request: Request,
         log(wf.workflow_logger,GraphError,f"error clearing graph connections:{e}","main.py","get_clear","")
 
     # clear lock_map
-    global locked_canvas_map
+    
     try:
         locked_canvas_map = {}
     except Exception as e:
@@ -200,12 +215,86 @@ async def get_clear(request: Request,
         log(wf.workflow_logger,GraphError,f"error resetting graph max_id:{e}","main.py","get_clear","")
 
     error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
-    # note - UI can't undo a clear, in the unlikely chance this fails, it will lead to a desync between API and UI
-    if error_list:
+
+    # if any errors, or anything not cleared, revert and return failed
+    if error_list or force_fail or wf.nodes != {} or wf.connections != {} or wf.max_id != 0 or locked_canvas_map != {}:
+        # revert to snapshot
+        wf.nodes = snapshot["nodes"]
+        wf.connections = snapshot["connections"]
+        locked_canvas_map = snapshot["lock_map"]
+        wf.max_id = snapshot["max_id"]
+
+        # return error
         return{"status": "failed", "error": error_list}
     else:
         return{"status": "completed"}
 
+@app.post("/load")
+async def get_load(request: Request,
+                     wf: WorkFlow = Depends(get_workflow)):
+    global locked_canvas_map
+    
+    # gets data from request
+    data = await request.json()
+    nodes = data.get("nodes")
+    edges = data.get("edges")
+
+    # sets force_fail for unit testing
+    force_fail = True if data.get("force_fail") else False
+
+    log_length = len(wf.workflow_logger)
+
+    # get snapshot in case of failure
+    snapshot = {
+        "nodes": copy.copy(wf.nodes),
+        "connections": copy.copy(wf.connections),
+        "lock_map": copy.copy(locked_canvas_map),
+        "max_id": copy.copy(wf.max_id)
+        }
+
+    # clear nodes dictionary
+    wf.nodes = {}
+    # adds new nodes
+    for node in nodes:
+        # create node
+        wf.add_node(image_operation_id=node["type"],id=node["id"])
+
+        # get node parameter values as dictionary
+        parameters = {}
+        for key, value in node["params"].items():
+            parameters[key] = value
+
+        # set node input parameter values
+        wf.edit_node(node["id"], parameters)
+
+    # clear connections dictionary
+    wf.connections = {}
+
+    # add connection to dictionary
+    for connection in edges:
+        new_connection_id = ".".join(["connection", str(connection["id"])])
+        wf.add_connection(source_port=wf.nodes[connection["source"]["node"]].output_ports[connection["source"]["port"]],
+                            target_port=wf.nodes[connection["target"]["node"]].input_ports[connection["target"]["port"]],
+                            id=new_connection_id)
+
+    wf.max_id = len(wf.nodes) + len(wf.connections)
+
+    locked_canvas_map = {}
+    
+    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+
+    # if any errors, or anything not cleared, revert and return failed
+    if error_list or force_fail:
+        # revert to snapshot
+        wf.nodes = snapshot["nodes"]
+        wf.connections = snapshot["connections"]
+        locked_canvas_map = snapshot["lock_map"]
+        wf.max_id = snapshot["max_id"]
+
+        # return error
+        return{"status": "failed", "error": error_list}
+    else:
+        return{"status": "completed"}
     
 # get data for adding a connection
 @app.post("/add_connection")
