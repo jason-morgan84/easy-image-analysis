@@ -38,6 +38,7 @@ dependencies:
   node_program_editor: ^3.0.0
   path: ^1.9.0
   material_ui: any
+  flutter_file_explorer: ^0.2.3
 
 dev_dependencies:
   flutter_test:
