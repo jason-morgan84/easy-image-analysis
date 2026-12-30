@@ -14,7 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     * logic in graph_canvas.dart to load/save/clear pipelines and communicate this to API.
     * code to clear and load API workflow state on load/clear
     * API returns success state of clear/load. UI doesn't clear or load canvas on failure.
-- Added load/save dialogs to nodes with file path parameters
+- Added load/save dialogs to nodes with file path parameters.
+- Capitalised first letter of parameters in UI nodes
+- All node categories in pallette now start collapsed, except `Input/Output`. Initially maximised categories defined in graph_canvas.maximisedCategories.
+- Added show_in_node key to ImageOperation ui_element_options for data where user_input == True, allowing parameter to be edited directly in node. 
 
 ## [2.3.5] 2026-12-29
 
