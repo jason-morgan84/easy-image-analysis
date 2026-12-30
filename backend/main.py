@@ -169,6 +169,44 @@ async def get_remove(request: Request,
     else:
         return{"status": "failed", "error": error_list}
 
+@app.post("/clear")
+async def get_clear(request: Request,
+                     wf: WorkFlow = Depends(get_workflow)):
+    
+    log_length = len(wf.workflow_logger)
+    # clear nodes
+    try:
+        wf.nodes = {}
+    except Exception as e:
+        log(wf.workflow_logger,GraphError,f"error clearing graph nodes:{e}","main.py","get_clear","")
+
+    # clear connections
+    try:
+        wf.connections = {}
+    except Exception as e:
+        log(wf.workflow_logger,GraphError,f"error clearing graph connections:{e}","main.py","get_clear","")
+
+    # clear lock_map
+    global locked_canvas_map
+    try:
+        locked_canvas_map = {}
+    except Exception as e:
+        log(wf.workflow_logger,GraphError,f"error clearing graph locked_canvas_map:{e}","main.py","get_clear","")
+
+    # reset wf ids
+    try:
+        wf.max_id = 0
+    except Exception as e:
+        log(wf.workflow_logger,GraphError,f"error resetting graph max_id:{e}","main.py","get_clear","")
+
+    error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
+    # note - UI can't undo a clear, in the unlikely chance this fails, it will lead to a desync between API and UI
+    if error_list:
+        return{"status": "failed", "error": error_list}
+    else:
+        return{"status": "completed"}
+
+    
 # get data for adding a connection
 @app.post("/add_connection")
 async def get_add_connection(request: Request, 
