@@ -149,7 +149,7 @@ class ErrorDialogueController extends ChangeNotifier
 
 ErrorDialogueController errorController = ErrorDialogueController();
 
-class fileMenuController extends ChangeNotifier
+class FileMenuController extends ChangeNotifier
 {
   String path = "";
   String command = "";
@@ -162,4 +162,4 @@ class fileMenuController extends ChangeNotifier
   }
 }
 
-fileMenuController fileController = fileMenuController();
+FileMenuController fileController = FileMenuController();

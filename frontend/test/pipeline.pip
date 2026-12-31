@@ -1,0 +1,140 @@
+{
+  "format": "node_program_editor/logic",
+  "schemaVersion": 1,
+  "nodes": [
+    {
+      "id": "node.load_image.0",
+      "type": "load_image",
+      "params": {
+        "parameter.path": "C:\\Users\\jason\\Desktop\\easy-image-analysis\\backend\\images\\test_image_8bit.tif",
+        "parameter.shape": "ZCYX"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "image.output",
+          "type": "ImageInt",
+          "label": "output"
+        }
+      ]
+    },
+    {
+      "id": "node.select_channel.1",
+      "type": "select_channel",
+      "params": {
+        "parameter.channel": 2
+      },
+      "inputs": [
+        {
+          "id": "image.input",
+          "type": "ImageInt",
+          "label": "input",
+          "maxLinks": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image.output",
+          "type": "ImageInt",
+          "label": "output"
+        }
+      ]
+    },
+    {
+      "id": "node.gaussian_filter.2",
+      "type": "gaussian_filter",
+      "params": {
+        "parameter.sigma": 8
+      },
+      "inputs": [
+        {
+          "id": "image.input",
+          "type": "ImageInt",
+          "label": "input",
+          "maxLinks": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image.output",
+          "type": "ImageInt",
+          "label": "output"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "eph6sux0001h63x",
+      "source": {
+        "node": "node.load_image.0",
+        "port": "image"
+      },
+      "target": {
+        "node": "node.select_channel.1",
+        "port": "input_image"
+      }
+    },
+    {
+      "id": "ephjtcf0002re6f",
+      "source": {
+        "node": "node.select_channel.1",
+        "port": "output_image"
+      },
+      "target": {
+        "node": "node.gaussian_filter.2",
+        "port": "input_image"
+      }
+    }
+  ]
+}****{
+  "format": "node_program_editor/design",
+  "schemaVersion": 1,
+  "viewport": {
+    "x": 0.0,
+    "y": 0.0,
+    "zoom": 1.0
+  },
+  "canvas": {
+    "gridStyle": "none",
+    "gridSpacing": 20.0,
+    "majorEvery": 5,
+    "snapToGrid": true,
+    "snapEdgesToGrid": true,
+    "defaultEdgeStyle": {
+      "pathType": "smoothStep"
+    }
+  },
+  "nodes": {
+    "node.load_image.0": {
+      "x": 100.0,
+      "y": 40.0,
+      "w": 175.0,
+      "h": 52.0
+    },
+    "node.select_channel.1": {
+      "x": 100.0,
+      "y": 140.0,
+      "w": 175.0,
+      "h": 52.0
+    },
+    "node.gaussian_filter.2": {
+      "x": 100.0,
+      "y": 240.0,
+      "w": 175.0,
+      "h": 52.0
+    }
+  },
+  "edges": {
+    "eph6sux0001h63x": {
+      "style": {
+        "pathType": "smoothStep"
+      }
+    },
+    "ephjtcf0002re6f": {
+      "style": {
+        "pathType": "smoothStep"
+      }
+    }
+  }
+}

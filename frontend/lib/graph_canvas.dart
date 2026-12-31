@@ -354,7 +354,7 @@ class CustomNodeEditorController extends NodeEditorController
   }
   
   // tells the API to clear the WorkFlow. returns `failed` on error.
-  Future <String> onClear() async
+  void onClear() async
   {
     var response = await AppHttp.client.post(
       Uri.parse('${AppHttp.baseUrl}/clear'),
@@ -370,28 +370,27 @@ class CustomNodeEditorController extends NodeEditorController
       {
         List<String> errorDetails = List<String>.from(responseDecode['error']);
         errorController.popDialogue("Error", "API failed to clear pipeline.", errorDetails);
-        return "failed";
+        //return "failed";
       }
       else
       {
-        return "completed";
+        clear();
       }
     }
     else
     {
       errorController.popDialogue("Error", "Connection failed clearing pipeline.",[]);
-      return "failed";
     }
   }
 
-  Future<String> onLoad(List<LogicNode> nodes, List<LogicEdge> edges) async
+  void onLoad(LogicDocument logic, DesignDocument design) async
   {
     var response = await AppHttp.client.post(
       Uri.parse('${AppHttp.baseUrl}/load'),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },
-      body: json.encode({"nodes":nodes, "edges":edges,"force_fail":"force_fail"}),
+      body: json.encode({"nodes":logic.nodes, "edges":logic.edges}),
     );
     if (response.statusCode == 200)
     {
@@ -401,34 +400,22 @@ class CustomNodeEditorController extends NodeEditorController
         
         List<String> errorDetails = List<String>.from(responseDecode['error']);
         errorController.popDialogue("Error", "API failed to load pipeline.", errorDetails);
-        return "failed";
       }
       else
       {
-        return "completed";
+        load(logic, design);
       }
     }
     else
     {
       errorController.popDialogue("Error", "Connection failed loading pipeline.",[]);
-      return "failed";
     }
 
   }
 
-
-
   CustomNodeEditorController({
     required super.registry,
-    //this.onNodeAdd,
   });
-
-  /*@override
-  void clear()
-  {
-    super.clear();
-    onClear();
-  }*/
 
   @override
   void remove({
@@ -619,12 +606,8 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
   void onMenuCommand() async {
     if (fileController.command == "clear")
     {
-      // clears the graph if API returns sucessful clearane via onClear
-      if (await controller.onClear() == "completed")
-      {      
-        controller.clear();
-      }
-
+      // calls controller.onClear to clear graph on sucesfful API response
+      controller.onClear();
     }
     else if (fileController.command == "save")
     {
@@ -643,11 +626,11 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
         final logicJson = input.split("****")[0];
         final designJson = input.split("****")[1];
         final logic = LogicDocument.fromJsonString(logicJson);
-        // loads the graph file if API returns succesful load
-        if (await controller.onLoad(logic.nodes,logic.edges) == "completed")
-          {
-            controller.load(LogicDocument.fromJsonString(logicJson), DesignDocument.fromJsonString(designJson));
-          }
+        final design = DesignDocument.fromJsonString(designJson);
+        // calls controller.onClear to load graph on sucesfful API response
+        controller.onLoad(logic, design);
+
+
         
       }
       
