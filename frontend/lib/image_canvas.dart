@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:frontend/notifiers.dart';
@@ -131,9 +132,11 @@ class ImageCanvas extends StatefulWidget {
   @override
     State<ImageCanvas> createState() => _ImageCanvasState();
 }
+
 class _ImageCanvasState extends State<ImageCanvas> {
-  //int _c = 0;
   late Future<ImageData> _imageFuture;
+
+
   @override
   void initState() {
     super.initState();
@@ -145,6 +148,13 @@ class _ImageCanvasState extends State<ImageCanvas> {
   }
 
   @override
+  void dispose()
+  {
+    _trailingTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   void didUpdateWidget(covariant ImageCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
       _imageFuture = widget.imageFuture ?? getImageData(
@@ -153,7 +163,27 @@ class _ImageCanvasState extends State<ImageCanvas> {
       canvasY: widget.canvasWidth.toInt());
     }
 
+  // set up slider, current value and debounce timer variables
   double _currentSliderValue = 1;
+  int debounceTimer = 0;
+  int debounceBufferTime = 125;
+  Timer? _trailingTimer;
+
+  // function to update imageController z value if required
+  void updateOnSlider (double value)
+  {
+    final newZ = value.toInt() - 1;
+    if (newZ != widget.imageController.z)
+    {
+      widget.imageController.updateImageSelection(
+      nodeID: widget.imageController.nodeID, 
+      portID: widget.imageController.portID,
+      z: value.toInt()-1,
+      overlay: widget.imageController.overlay,
+      overlayNodeID: widget.imageController.overlayNodeID,
+      overlayPortID: widget.imageController.overlayPortID);
+    }
+  }
   @override
   Widget build(BuildContext context) {
   return Center(
@@ -268,20 +298,36 @@ class _ImageCanvasState extends State<ImageCanvas> {
                           value:(_currentSliderValue <= snapshot.data!.zMax.toDouble() && _currentSliderValue >= 1) ? _currentSliderValue : 1,
                           onChanged: (double value)
                           {
+                            final int currentTime = DateTime.now().millisecondsSinceEpoch;
                             setState(() 
                             {
-                            _currentSliderValue = value;
-                            // updates imageSelection to current port and node and slider value for z.
-                            widget.imageController.updateImageSelection(
-                              nodeID: widget.imageController.nodeID, 
-                              portID: widget.imageController.portID,
-                              z: value.toInt()-1,
-                              overlay: widget.imageController.overlay,
-                              overlayNodeID: widget.imageController.overlayNodeID,
-                              overlayPortID: widget.imageController.overlayPortID);
+                              _currentSliderValue = value;
                             });
-                          }
-                          )
+                            _trailingTimer?.cancel();
+                            // if more than debounceBufferTime has elapsed since last update, update and reset debounceTimer
+                            if ((currentTime - debounceTimer) > debounceBufferTime)
+                            {
+                              // update z to value
+                              updateOnSlider(value);
+                              debounceTimer = DateTime.now().microsecondsSinceEpoch;
+                            }
+                            else
+                            {
+                              // set a timer, if the slider is held beyond that timer without more changes, update the image
+                              _trailingTimer = Timer( Duration(milliseconds: debounceBufferTime),
+                                () => updateOnSlider(value));
+                            }
+                          },
+                          // when slider is released update image
+                          onChangeEnd: (double value) 
+                          {
+                            setState(() 
+                            {
+                              _currentSliderValue = value;
+                              updateOnSlider(value);
+                              _trailingTimer?.cancel();
+                            });
+                          },)
                         )
                       ),
                     // row for control buttons
