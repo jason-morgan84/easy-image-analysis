@@ -33,16 +33,16 @@ def test_load_image_incorrect_tif_path():
         testload.run_code()
 
 """type conversion""" 
-# try to import 16bit tif - ImportError: failed to convert imported image into defined dtype
+# try to import 16bit tif - imports as np.array of np.uint8
 def test_load_image_16bit_tif_path():
     testload = LoadImage()
     testload.input_parameter = {"path": os.path.join(test_image_location, "test_image_16bit.tif"),
                                 "shape": "CZYX"}
-    with pytest.raises(ImportError,match="failed to convert imported image into defined data_policy"):
-        testload.execute()
+    testload.execute()
 
-    with pytest.raises(RuntimeError,match="failed to convert imported image into defined data_policy"):
-        testload.run_code()
+    assert isinstance(testload.output_image["output"],np.ndarray)
+    assert testload.output_image["output"].dtype == np.uint8
+
 
 
 """shape checking"""
