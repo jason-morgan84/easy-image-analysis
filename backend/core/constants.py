@@ -36,7 +36,8 @@ permitted_imports = {
 
 # other imports that need including by collect when compiling a build but that aren't allowed in imports
 other_imports = {
-    "tifffile": "tifffile"
+    "tifffile": "tifffile",
+    "czifile": "czifile"
 }
 
 # defines DataPolicy enum listing all policies describing allowed data types in one place
