@@ -441,6 +441,11 @@ Details of complete Backend and frontend unit testing.
 |get_lock_image|pass no overlay_port_id|return status failed<br>missing overlay_port_id in error|
 |update_graph|run normally with a graph that will generate errors| check errors are pushed to error_queue|
 |stream_errors|run update_graph with a graph that will generate errors| errors are received with correct format/payload|
+|get_clear|request clear normally|graph is cleared|
+|get_clear|request clear with force_failure|graph is returned to snapshot|
+|get_load|request load normally|graph is loaded|
+|get_load|request load with force_failure|graph is returned to snapshot|
+
 *Note that remove returns completed if the item is not present in the workflow dictionaries after function run - for invalid node or connection keys, it will always return completed
 
 
@@ -492,6 +497,10 @@ Details of complete Backend and frontend unit testing.
 |undo/redo*|undo/redo addConnection|Connection removed then returned|
 |undo/redo*|undo/redo setParams|Parameter changed undone then redone|
 |undo/redo*|undo/redo remove|Items returned then removed|
+|onClear|Call onClear with completed status from API| graph cleared|
+|onClear|Call onClear with failed status from API| graph not cleared|
+|onLoad|Call onLoad with completed status from API| graph loaded|
+|onLoad|Call onLoad with failed status from API| graph not loaded|
 *undo/redo uses existing onNodeNode, onConnectionAdd, onSetParams and onRemove functions. These have been already been tested for proper behaviour on failure of API/connection so are not tested again here.
 
 #### 1.8.1.2 WorkflowCanvas Widget
