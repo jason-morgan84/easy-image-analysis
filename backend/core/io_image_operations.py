@@ -3,6 +3,7 @@ from core.metadata import ImageMetadata, ParameterMetadata
 from core.shape import Shape, transpose
 from core.constants import DataPolicy, project_root_dir, backend_path
 import tifffile
+import czifile
 from core.error_handling import ExportError
 import os
 import numpy as np
@@ -16,12 +17,12 @@ class LoadImage(ImageOperation):
             id="load_image",
             category="Input/Output",
             version="1.0.0",
-            docs="Loads an image given a path (as string) and shape as array of integers defining array dimensions of c, z, y and x in order",
+            docs="Loads a tif or czi image given a path (as string) and shape as array of integers defining array dimensions of c, z, y and x in order",
             alerts=None,
             input_image_metadata={},
             input_parameter_metadata={"path": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                 user_input=True, ui_element="file_open",
-                                                                ui_element_options={"extensions":["tif","tiff"],
+                                                                ui_element_options={"extensions":["tif","tiff","czi"],
                                                                                     "default": str(os.path.join(backend_path,"images","test_image_8bit.tif" ))}), 
                                       "shape": ParameterMetadata(data_policy=DataPolicy.ValueString, 
                                                                  user_input=True,
@@ -38,17 +39,35 @@ class LoadImage(ImageOperation):
 
         # check file type
         _, file_type = os.path.splitext(path)
-        if file_type != ".tif":
-            raise ImportError(f"loading of non .tif files not currently implemented")
+        # remove . from file_type, check if its in listed extensions in metadata
+        if file_type[1:] not in self.input_parameter_metadata["path"].ui_element_options["extensions"]:
+            raise ImportError(f"loading of '{file_type}' files not currently implemented")
+        
         # import image file
-        try:
-            imported_image = tifffile.imread(path)
-        except Exception as e:
-            raise ImportError(f"failed to import image from tiff file: {e}")
+        if file_type == ".tif" or file_type == ".tiff":
+            try:
+                imported_image = tifffile.imread(path)
+            except Exception as e:
+                raise ImportError(f"failed to import image from tiff file: {e}")
+
+        elif file_type == ".czi":
+            try:
+                with czifile.CziFile("D:\\Lab\\Images\\210818 Par1\\Image 24 stage 13.czi") as czi:
+                    image = czi.scenes[0]
+                    # gets shape from metadata
+                    shape = "".join(image.dims).lower()
+                    imported_image = image.asarray()
+            except Exception as e:
+                raise ImportError(f"failed to import image from czi file: {e}")
+
 
         # convert image file to correct data_policy
         try:
-            # imread imports as 8 bit 0-255 data, so validate as output_data_policy
+            # image imorted as 8 bit 0-255 data, so validate as ImageInt
+            if imported_image.dtype == "uint8":
+                pass
+            elif imported_image.dtype == "uint16":
+                imported_image = np.uint8((imported_image/65535)*255)
 
             DataPolicy.ImageInt.validate(imported_image)
 
@@ -62,10 +81,11 @@ class LoadImage(ImageOperation):
         For use in WorkFlow, the image must be converted to 4 dimensions, with currently missing dimensions of size 1"""
         # check number of image dimensions matches shape input
         if len(shape) != len(imported_image.shape):
-            raise ValueError(f"when loading image, number of dimensions in image pixel array does not match expected shape: '{shape}' does is not of length {(len(imported_image.shape))}")
+            raise ValueError(f"when loading image, number of dimensions in image pixel array does not match expected shape: '{shape}' is not of length {(len(imported_image.shape))}")
 
         # check shape only includes expected dimension identifiers (given list in Shape.dimensions)
         for dimension in shape:
+            print(shape,Shape.dimensions)
             if dimension not in Shape.dimensions:
                 raise ValueError(f"when loading image, shape includes unexpected dimension identifier '{dimension}'")
 

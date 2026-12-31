@@ -15,10 +15,10 @@ def test_load_image_non_tif_path():
     testload = LoadImage()
     testload.input_parameter = {"path": os.path.join(test_image_location, "test.png"),
                                 "shape": "CZYX"}
-    with pytest.raises(ImportError,match="loading of non .tif files not currently implemented"):
+    with pytest.raises(ImportError,match="loading of '.png' files not currently implemented"):
         testload.execute()
 
-    with pytest.raises(RuntimeError,match="loading of non .tif files not currently implemented"):
+    with pytest.raises(RuntimeError,match="loading of '.png' files not currently implemented"):
         testload.run_code()
 
 # invalid path - ImportError: failed to import image from tiff file
