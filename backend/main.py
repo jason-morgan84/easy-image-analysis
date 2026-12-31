@@ -231,7 +231,7 @@ async def get_clear(request: Request,
 
 @app.post("/load")
 async def get_load(request: Request,
-                     wf: WorkFlow = Depends(get_workflow)):
+                   wf: WorkFlow = Depends(get_workflow)):
     global locked_canvas_map
     
     # gets data from request
@@ -566,8 +566,6 @@ async def get_data(request: Request,
 
         error_list = [str(item.message).capitalize() for item in wf.workflow_logger[log_length:]]
         return {"status": "completed", "data": output_data, "error": error_list}
-
-
 
 @app.post("/lock_image")
 async def get_lock_image(request: Request,

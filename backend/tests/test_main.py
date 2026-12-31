@@ -1290,3 +1290,88 @@ def test_update_graph_locker():
     # checks only two tasks were completed (first and last)
     assert recorded_values == [3,8] 
 
+def test_get_clear_success(test_workflow):
+    payload = "clear"
+
+    log_length = len(test_workflow.workflow_logger)
+    response = client.post("/clear", json=payload)
+    error_list = [str(item.message).capitalize() for item in test_workflow.workflow_logger[log_length:]]
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+    assert len(error_list) == 0
+
+    # test that workflow is cleared
+    assert len(test_workflow.nodes) == 0
+    assert len(test_workflow.connections) == 0
+    assert test_workflow.max_id == 0
+
+def test_get_clear_failure(test_workflow):
+    payload = "force_fail"
+
+    # get initial workflow size
+    n_nodes = len(test_workflow.nodes)
+    n_connections = len(test_workflow.connections)
+    start_max_id = copy.copy(test_workflow.max_id)
+
+    response = client.post("/clear", json=payload)
+
+    # test it returns a failed response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+    # test that workflow is restored
+    assert len(test_workflow.nodes) == n_nodes
+    assert len(test_workflow.connections) == n_connections
+    assert test_workflow.max_id == start_max_id
+
+def test_get_load_success(test_workflow):
+    payload = {"nodes": [{'id': 'node.load_image.0', 'type': 'load_image', 'params': {'parameter.path': 'C:\\Users\\jason\\Desktop\\easy-image-analysis\\backend\\images\\test_image_8bit.tif', 'parameter.shape': 'ZCYX'}, 'inputs': [], 'outputs': [{'id': 'image.output', 'type': 'ImageInt', 'label': 'output'}]}, {'id': 'node.select_channel.1', 'type': 'select_channel', 'params': {'parameter.channel': 2}, 'inputs': [{'id': 'image.input', 'type': 'ImageInt', 'label': 'input', 'maxLinks': 1}], 'outputs': [{'id': 'image.output', 'type': 'ImageInt', 'label': 'output'}]}, {'id': 'node.gaussian_filter.2', 'type': 'gaussian_filter', 'params': {'parameter.sigma': 8}, 'inputs': [{'id': 'image.input', 'type': 'ImageInt', 'label': 'input', 'maxLinks': 1}], 'outputs': [{'id': 'image.output', 'type': 'ImageInt', 'label': 'output'}]}] , 
+               "edges": [{'id': 'eph6sux0001h63x', 'source': {'node': 'node.load_image.0', 'port': 'image.output'}, 'target': {'node': 'node.select_channel.1', 'port': 'image.input'}}, {'id': 'ephjtcf0002re6f', 'source': {'node': 'node.select_channel.1', 'port': 'image.output'}, 'target': {'node': 'node.gaussian_filter.2', 'port': 'image.input'}}]}
+
+    # get initial workflow size
+    n_nodes = len(test_workflow.nodes)
+    n_connections = len(test_workflow.connections)
+
+    log_length = len(test_workflow.workflow_logger)
+    response = client.post("/load", json=payload)
+    error_list = [str(item.message).capitalize() for item in test_workflow.workflow_logger[log_length:]]
+
+    # test it returns a sucessful response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "completed"
+    assert len(error_list) == 0
+
+    # test that workflow is loaded
+    assert len(test_workflow.nodes) == 3
+    assert len(test_workflow.connections) == 2
+    assert len(test_workflow.nodes) != n_nodes
+    assert len(test_workflow.connections) != n_connections
+
+def test_get_load_failure(test_workflow):
+    payload = {"nodes": [{'id': 'node.load_image.0', 'type': 'load_image', 'params': {'parameter.path': 'C:\\Users\\jason\\Desktop\\easy-image-analysis\\backend\\images\\test_image_8bit.tif', 'parameter.shape': 'ZCYX'}, 'inputs': [], 'outputs': [{'id': 'image.output', 'type': 'ImageInt', 'label': 'output'}]}, {'id': 'node.select_channel.1', 'type': 'select_channel', 'params': {'parameter.channel': 2}, 'inputs': [{'id': 'image.input', 'type': 'ImageInt', 'label': 'input', 'maxLinks': 1}], 'outputs': [{'id': 'image.output', 'type': 'ImageInt', 'label': 'output'}]}, {'id': 'node.gaussian_filter.2', 'type': 'gaussian_filter', 'params': {'parameter.sigma': 8}, 'inputs': [{'id': 'image.input', 'type': 'ImageInt', 'label': 'input', 'maxLinks': 1}], 'outputs': [{'id': 'image.output', 'type': 'ImageInt', 'label': 'output'}]}] , 
+               "edges": [{'id': 'eph6sux0001h63x', 'source': {'node': 'node.load_image.0', 'port': 'image.output'}, 'target': {'node': 'node.select_channel.1', 'port': 'image.input'}}, {'id': 'ephjtcf0002re6f', 'source': {'node': 'node.select_channel.1', 'port': 'image.output'}, 'target': {'node': 'node.gaussian_filter.2', 'port': 'image.input'}}],
+               "force_fail": "true"}
+
+    # get initial workflow size
+    n_nodes = len(test_workflow.nodes)
+    n_connections = len(test_workflow.connections)
+    start_max_id = copy.copy(test_workflow.max_id)
+
+    response = client.post("/load", json=payload)
+
+    # test it returns a failed response
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["status"] == "failed"
+
+    # test that workflow is restored
+    assert len(test_workflow.nodes) == n_nodes
+    assert len(test_workflow.connections) == n_connections
+    assert len(test_workflow.nodes) != 3
+    assert len(test_workflow.connections) != 2
+    assert test_workflow.max_id == start_max_id
