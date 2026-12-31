@@ -85,7 +85,6 @@ class LoadImage(ImageOperation):
 
         # check shape only includes expected dimension identifiers (given list in Shape.dimensions)
         for dimension in shape:
-            print(shape,Shape.dimensions)
             if dimension not in Shape.dimensions:
                 raise ValueError(f"when loading image, shape includes unexpected dimension identifier '{dimension}'")
 
