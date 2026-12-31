@@ -18,8 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Capitalised first letter of parameters in UI nodes
 - All node categories in pallette now start collapsed, except `Input/Output`. Initially maximised categories defined in graph_canvas.maximisedCategories.
 - Added show_in_node key to ImageOperation ui_element_options for data where user_input == True, allowing parameter to be edited directly in node.
-- Loading CZI images
-- Loading 16-bit integer images (converted to 8bit on load)
+- Can now load CZI images.
+- Can now load images as 16-bit integer images (converted to 8bit on load).
+- Added debouncing to z-slice slider in ImageCanvas to reduce requirements for generating images on rapid slider movements.
 
 ## [2.3.5] 2026-12-29
 
