@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'dart:convert';
 import 'app_http.dart';
@@ -19,6 +22,7 @@ class ImageStateController extends ChangeNotifier
   bool overlay = false; // set when canvas has a segmented overlay
   String overlayNodeID = "";
   String overlayPortID = "";
+  Uint8List? image;
   final String? canvasID;
 
   ImageStateController({required this.canvasID});
@@ -56,6 +60,12 @@ class ImageStateController extends ChangeNotifier
     notifyListeners();
   }
   
+  Future<File> saveImage({required String path}) async
+  {
+    final file = File(path);
+    return await file.writeAsBytes(image!, flush: true);
+  }
+
   Future<void> onLockImage() async 
   { 
     var response = await AppHttp.client.post(
