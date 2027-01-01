@@ -73,6 +73,7 @@ class ImageData {
         {
           final receivedImageData = ImageData.fromDict(responseDecode);
           canvasController.isMock = false;
+          canvasController.image = receivedImageData.imageBytes;
           return receivedImageData;
         }
         // if "overlay_failed" then an image was generated without a requested overlay.
@@ -85,6 +86,7 @@ class ImageData {
           errorController.popDialogue("Error", "Overlay could not be shown.", errorDetails);
           final receivedImageData = ImageData.fromDict(responseDecode);
           canvasController.isMock = false;
+          canvasController.image = receivedImageData.imageBytes;
           return receivedImageData;
         }
         // else (should be status as "failed") no image was sucessfully created
