@@ -457,9 +457,9 @@ async def get_image(request: Request,
         
         if (overlay_flag and not locked) or (locked and lock_map[canvas_id]["overlay_flag"]):
             # check overlay is a segmented image
-            if (overlay_metadata.data_policy != DataPolicy.ImageSegmented):
+            if (overlay_metadata.data_policy not in [DataPolicy.ImageSegmented, DataPolicy.ImageBinary]):
                 overlay_flag = False
-                log(wf.workflow_logger,ExportError,f"error creating overlay: overlay image not segmented","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
+                log(wf.workflow_logger,ExportError,f"error creating overlay: overlay image not binary or segmented","main.py","get_image",".".join([overlay_node_id,overlay_port_id]))
                 status = "overlay_failed"
 
             # convert whatever data type data is held in to ImageInt for create_overlay

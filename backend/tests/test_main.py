@@ -609,7 +609,7 @@ def test_get_image_overlay_non_segmented_data(test_workflow):
     assert response.status_code == 200 
     data = response.json()
     assert data["status"] == "overlay_failed"
-    assert "overlay image not segmented" in data["error"][0] 
+    assert "overlay image not binary or segmented" in data["error"][0] 
 
     # check for image
     # undo conversion of numpy image to base64

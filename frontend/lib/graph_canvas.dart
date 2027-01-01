@@ -30,6 +30,7 @@ class TypeListItem{
 final List<String> imageTypes = ["ImageInt","ImageFloat","ImageBinary","ImageSegmented"];
 final List<String> dataTypes = ["ValueInt","ValueFloat","String", "DataFrame"];
 final List<String> segmentedTypes = ["ImageSegmented"];
+final List<String> binaryTypes = ["ImageBinary"];
 
 // define class to hold port data as part of Node descriptions imported from backend
 class PortDescription{
@@ -143,6 +144,7 @@ class NodeDescription{
     List<PortDescription> outputImagePort = ports.values.where((port) => port.isInput == false && imageTypes.contains(port.type)).toList();
     List<PortDescription> outputDataPort = ports.values.where((port) => port.isInput == false && dataTypes.contains(port.type)).toList();
     List<PortDescription> outputSegmentedPort = ports.values.where((port) => port.isInput == false && segmentedTypes.contains(port.type)).toList();
+    List<PortDescription> outputBinaryPort = ports.values.where((port) => port.isInput == false && binaryTypes.contains(port.type)).toList();
 
     // adds tags to node, defining whether it has an image/data/segmented image output and whether it has multiple image/data/segmented outputs
     // whether it has image/data/segmented output defines what context menu options will appear (show data, show image, show overlay)
@@ -154,6 +156,8 @@ class NodeDescription{
       if (outputDataPort.length>1) "multipleDataOutput",
       if (outputSegmentedPort.isNotEmpty) "segmentedOutput",
       if (outputSegmentedPort.length>1) "multipleSegmentedOutput",
+      if (outputBinaryPort.isNotEmpty) "binaryOutput",
+      if (outputBinaryPort.length>1) "multipleBinaryOutput",
     ];
 
     // where multiple outputs of the same format are present, add parameter to choose the default
@@ -168,6 +172,10 @@ class NodeDescription{
     if (tags.contains("multipleSegmentedOutput"))
     {
       parameters["primary_segmented_output_ui_only"] = (ParameterDescription.fromDict({'id': "primary_segmented_output_ui_only", 'name': "Primary Segmented Output", 'user_input_method': "dropdown", 'user_input_options':{'values': outputSegmentedPort.map((port) => port.label).toList()}, 'ui_only': true}));
+    }
+    if (tags.contains("multipleBinaryOutput"))
+    {
+      parameters["primary_binary_output_ui_only"] = (ParameterDescription.fromDict({'id': "primary_binary_output_ui_only", 'name': "Primary Binary Output", 'user_input_method': "dropdown", 'user_input_options':{'values': outputBinaryPort.map((port) => port.label).toList()}, 'ui_only': true}));
     }
   }
 }
@@ -776,7 +784,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                       // if node is not tagged as multipleSegmentedOutput, only one output port with type ImageSegmented, so grab that
                       portId = controller.graph.node(node)!.definition.tags.contains("multipleSegmentedOutput") ? 
                         controller.graph.node(node)!.params["primary_segmented_output_ui_only"].toString() :
-                        controller.graph.node(node)!.ports.firstWhere((port) => port.isOutput && segmentedTypes.contains(port.type.name)).id;
+                        controller.graph.node(node)!.ports.firstWhere((port) => (port.isOutput && segmentedTypes.contains(port.type.name)) || (port.isOutput && binaryTypes.contains(port.type.name))).id;
 
                       // update imageController with same nodeId and PortID but new OverlayNodeId and OverlayPortId
                       imageControllerMap[direction]!.updateImageSelection(
@@ -866,12 +874,12 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> {
                 
                 final leftCanvasOverlayCommand = NodeMenuAction(icon: Icons.arrow_circle_left_outlined, 
                                                           label: "Toggle Overlay Left",
-                                                          isVisible: (node) => node.definition.tags.contains("segmentedOutput"),
+                                                          isVisible: (node) => node.definition.tags.indexWhere(["segmentedOutput","binaryOutput"].contains) > -1,//node.definition.tags.contains("segmentedOutput"),
                                                           onSelected: (controller, node) => showNode(node.id, true, "left"),); 
 
                 final rightCanvasOverlayCommand = NodeMenuAction(icon: Icons.arrow_circle_right_outlined, 
                                                           label: "Toggle Overlay Right",
-                                                          isVisible: (node) => node.definition.tags.contains("segmentedOutput"),
+                                                          isVisible: (node) => node.definition.tags.indexWhere(["segmentedOutput","binaryOutput"].contains) > -1,
                                                           onSelected: (controller, node) => showNode(node.id, true, "right"),);
 
                 final showDataCommand = NodeMenuAction(icon: Icons.table_rows_outlined, 
