@@ -1,4 +1,6 @@
 
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_file_explorer/flutter_file_explorer.dart';
 import 'package:frontend/notifiers.dart';
@@ -45,7 +47,46 @@ class _MenuBar extends State<TopMenuBar>
               MenuItemButton(onPressed: () 
                 {
                   fileController.fileCommand(command: "clear", path: "");
-                }, child: const Text('Clear Pipeline'))],
+                }, child: const Text('Clear Pipeline')),
+                PopupMenuDivider(),
+              SubmenuButton(
+                menuChildren:[
+                  MenuItemButton(onPressed: () async
+                  {
+                    final controller = leftCanvas;
+                    if (controller.isMock == false && controller.image != null)
+                    {
+                      final savePath = await FileExplorer.save(context, initialFileName: "image.png",fileTypes: const [FileTypeFilter(label: '*.png', extensions: ['png']),],);
+                      controller.saveImage(path: savePath!);
+                    }
+                    else
+                    {
+                      errorController.popDialogue("Missing Image", "Left canvas has no image present to save",[]);
+                    }
+                  }, child: const Text('Left Canvas')),
+                  MenuItemButton(onPressed: () async 
+                  {
+                    final controller = rightCanvas;
+                    if (controller.isMock == false && controller.image != null)
+                    {
+                      final savePath = await FileExplorer.save(context, initialFileName: "image.png",fileTypes: const [FileTypeFilter(label: '*.png', extensions: ['png']),],);
+                      controller.saveImage(path: savePath!);
+                    }
+                    else
+                    {
+                      errorController.popDialogue("Missing Image", "Right canvas has no image present to save",[]);
+                    }
+                  }, child: const Text('Right Canvas')),
+                  ],
+                 child: const Text('Save Image'),),
+                 PopupMenuDivider(),
+                 MenuItemButton(onPressed: () 
+                {
+                  exit(0);
+                }, child: const Text('Quit')),
+
+                ],
+                
             child: const Text('File'),
               )],
               ),
