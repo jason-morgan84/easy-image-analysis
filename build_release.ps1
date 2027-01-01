@@ -21,7 +21,7 @@ Pop-Location
 
 # moves working location to frontend and builds flutter windows release
 Push-Location frontend
-flutter build windows --release
+flutter build windows --release --no-tree-shake-icons
 Pop-Location
 
 # puts together final EasyImageAnalysis release folder
