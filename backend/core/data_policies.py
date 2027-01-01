@@ -167,7 +167,7 @@ class ImageSegmented(BasePolicy):
     format = "image"
     min_value = 0
     max_value = 255
-    warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat]
+    warned_conversions = [DataPolicy.ImageInt, DataPolicy.ImageFloat,DataPolicy.ImageBinary]
     colour = "#6f8a91"
     id = "segmented image image"
     default_lut_id = "Segmented"
@@ -178,6 +178,8 @@ class ImageSegmented(BasePolicy):
             return data_policy.dtype(value/255).copy()
         elif data_policy == DataPolicy.ImageInt:
             return data_policy.dtype(value).copy()
+        elif data_policy == DataPolicy.ImageBinary:
+            return np.uint8(np.logical_and(value,1))
         elif data_policy == DataPolicy.ImageSegmented:
             return value.copy()
         else:
