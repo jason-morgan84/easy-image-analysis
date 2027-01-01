@@ -231,6 +231,7 @@ async def get_clear(request: Request,
 
 @app.post("/load")
 async def get_load(request: Request,
+                   background_tasks: BackgroundTasks,
                    wf: WorkFlow = Depends(get_workflow)):
     global locked_canvas_map
     
@@ -294,6 +295,11 @@ async def get_load(request: Request,
         # return error
         return{"status": "failed", "error": error_list}
     else:
+        # update graph
+        try:
+            background_tasks.add_task(update_graph_locker, wf)
+        except Exception as e:
+            print(f"failed to create background task: {e}")
         return{"status": "completed"}
     
 # get data for adding a connection
@@ -711,8 +717,6 @@ def update_graph(wf):
         main_loop.call_soon_threadsafe(update_response_queue.put_nowait, 
                                     {"status": "failed", "errors": error_list, "downstream_nodes": updated_nodes} if error_list 
                                     else {"status": "completed", "downstream_nodes": updated_nodes})
-
-
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000, log_config=None)
