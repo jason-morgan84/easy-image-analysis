@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 import 'package:frontend/error_dialogue.dart';
+import 'package:frontend/settings.dart';
 import 'package:frontend/menu_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -212,70 +214,94 @@ class _MainViewState extends State<MainView> {
  
   @override
   Widget build(BuildContext context) {
+    // gets window size for canvas sizing
+    final Size windowSize = MediaQuery.sizeOf(context);
     return MaterialApp(
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.grey),),
       builder: (BuildContext context, Widget? child) {
     // ignore: deprecated_member_use
         return MaterialUiCompatibilityBridge(child: child!);},
+        //todo: TopMenuBar not aligned left, scroll bars aren't actually visible
       home: Scaffold(
         body: Stack(
           children: [
-            Column(
-              spacing: 5,
-              children: [
-                TopMenuBar(),
-                Center(
-                  child: Row(
-                    spacing: 5, 
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // left image canvas
-                      ListenableBuilder(
-                        listenable: leftCanvas,
-                        builder: (BuildContext context, Widget? child) 
-                        {
-                          return ImageCanvas(imageController: leftCanvas);
-                        },
-                      ),
-                      // right image canvas
-                      ListenableBuilder(
-                        listenable: rightCanvas,
-                        builder: (BuildContext context, Widget? child) 
-                        {
-                          return ImageCanvas(imageController: rightCanvas);
-                        },
-                      ),
-                      // Workflow canvas
-                      SizedBox(
-                        width: 600,   // Provide a defined width
-                        height: 512,  // Provide a defined height
-                        child: const WorkflowCanvas()
+            SingleChildScrollView(scrollDirection: Axis.horizontal, 
+              child: SingleChildScrollView(scrollDirection: Axis.vertical,
+                child:
+                Column(
+                  spacing: 5,
+                  children: 
+                  [
+                    SizedBox(width: windowSize.width, child:
+                    TopMenuBar()),
+                    Center(
+                      child: Row(
+                        spacing: 5, 
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: 
+                        [
+                          // left image canvas
+                          ListenableBuilder
+                          (
+                            listenable: leftCanvas,
+                            builder: (BuildContext context, Widget? child) 
+                            {
+                              return ImageCanvas(imageController: leftCanvas);
+                            },
+                          ),
+                          // right image canvas
+                          ListenableBuilder
+                          (
+                            listenable: rightCanvas,
+                            builder: (BuildContext context, Widget? child) 
+                            {
+                              return ImageCanvas(imageController: rightCanvas);
+                            },
+                          ),
+                          // Workflow canvas
+                          SizedBox
+                          (
+                            width: max
+                              (
+                                settings["graphSettings"]!["minWidth"]!.toDouble(), 
+                                windowSize.width - 2*settings["canvasSettings"]!["minWidth"]!.toDouble() - 20
+                              ),   
+                            height: max
+                              (
+                                settings["graphSettings"]!["minHeight"]!.toDouble(), 
+                                windowSize.height - 55
+                              ),  
+                            child: const WorkflowCanvas()
+                          ),
+                        ]),
                       ),
                     ]),
-                  ),
-                ]),
-              // error message - only visible when testErrorController.visible is true
-              ListenableBuilder(
-                listenable: errorController, 
-                builder: (BuildContext context, Widget? child)
-                {
-                  if (errorController.visible)
-                  {
-                    return Stack(
-                      children:
-                      [
-                        ModalBarrier(color:Colors.black54, dismissible: false,),
-                        errorDialogue(context, errorController)
-                      ]);
-                    }
-                    else 
+                  )
+                ),
+                  // error message - only visible when testErrorController.visible is true
+                  ListenableBuilder(
+                    listenable: errorController, 
+                    builder: (BuildContext context, Widget? child)
                     {
-                      return const SizedBox.shrink();
-                    }
-                  }),
-            ])
-          )
+                      if (errorController.visible)
+                      {
+                        return Stack(
+                          children:
+                          [
+                            ModalBarrier(color:Colors.black54, dismissible: false,),
+                            errorDialogue(context, errorController)
+                          ]);
+                        }
+                        else 
+                        {
+                          return const SizedBox.shrink();
+                        }
+                      }),
+                ])
+            )
+          );
+        
 
-      );
+
   }
 }
