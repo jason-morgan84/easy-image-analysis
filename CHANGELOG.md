@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [unreleased]
+
+### Added
+- Canvas images can now be saved as .png images via the file menu
+    * ImageStateController now holds image data as uint8list
+    * image_canvas.getImage now saves image data to relevant ImageStateController
+    * ImageStateController now has saveImage function to save an image to the given path
+
+### Changed
+- Allowed a segmented image to be automatically converted back to binary image, with a warning.
+- Add Overlay context menu item now shown for binary as well as segmented images
+- Graph now updated after pipeline Loaded
+
+### ImageOperations
+- Select All: Selects whole image as binary region
+- Logical Not: Performs logical NOT on binary image
+- Logical And: Performs logical AND on two binary images
+- Logical Or: Performs logical OR on two binary images
+- Logical XOR: Performs logical XOR on two binary images
+
 ## [2.3.6] 2026-12-31
 
 ### Added
