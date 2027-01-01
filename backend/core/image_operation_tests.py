@@ -153,7 +153,6 @@ def test_image_operation(image_operation_name, image_operation_folder, sample_im
                 image_to_save = imported_function.output_image_metadata[key].data_policy._convert(value = value, data_policy=DataPolicy.ImageInt)
                 SaveImage().save_image(image = image_to_save, 
                                     path = os.path.join(test_image_output_location, imported_function.id +"_"+ key + "_output.tif"))
-                print(os.path.join(test_image_output_location, imported_function.id +"_"+ key + "_output.tif"))
         except Exception as e:
             raise(ExportError(f"error saving image '{key}': {e}"))
 
