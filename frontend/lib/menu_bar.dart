@@ -57,7 +57,14 @@ class _MenuBar extends State<TopMenuBar>
                     if (controller.isMock == false && controller.image != null)
                     {
                       final savePath = await FileExplorer.save(context, initialFileName: "image.png",fileTypes: const [FileTypeFilter(label: '*.png', extensions: ['png']),],);
-                      controller.saveImage(path: savePath!);
+                      try
+                      {
+                        controller.saveImage(path: savePath!);
+                      }
+                      catch (e)
+                      {
+                        errorController.popDialogue("Save Error", "Error saving image: $e", []);
+                      }
                     }
                     else
                     {
@@ -70,7 +77,14 @@ class _MenuBar extends State<TopMenuBar>
                     if (controller.isMock == false && controller.image != null)
                     {
                       final savePath = await FileExplorer.save(context, initialFileName: "image.png",fileTypes: const [FileTypeFilter(label: '*.png', extensions: ['png']),],);
+                      try
+                      {
                       controller.saveImage(path: savePath!);
+                      }
+                      catch (e)
+                      {
+                        errorController.popDialogue("Save Error", "Error saving image: $e", []);
+                      }
                     }
                     else
                     {
